@@ -188,8 +188,8 @@ button,[data-action],input,select{ -webkit-tap-highlight-color:transparent }
 
 
 
-.unified-progress .compact-score{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.unified-progress .score-emoji{font-size:19px;line-height:1}.unified-progress .score-message{font-size:12px;color:#65796b}.unified-progress .comparison{gap:8px}.unified-progress .gain{font-size:12px;white-space:nowrap}.unified-progress .year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.unified-progress .year-month{border:1px solid #dfeae2;background:#f7faf8;border-radius:12px;padding:9px 7px;min-width:0;text-align:left;color:#244633}.unified-progress .year-month b{font-size:12px}.unified-progress .mini-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:8px}.unified-progress .mini-month i{height:6px;background:#edf2ee;border-radius:2px}.unified-progress .mini-month i.completed{background:#168451}.unified-progress .mini-month i.partial{background:#b3dfc1}.unified-progress .mini-month i.missed{background:#f5d7d7}.unified-progress .mini-month i.today{background:#dff2e7}.unified-progress .mini-month i.empty{background:transparent}.unified-progress .ai-text{margin-bottom:2px}.unified-progress .detailhead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}.track-today{display:none!important}.weekgrid .habitname{cursor:default}
-@media(max-width:370px){.unified-progress .score-message{font-size:11px}.unified-progress .year-grid{gap:5px}.unified-progress .year-month{padding:7px 5px}}
+.unified-progress .compact-score{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.unified-progress .score-emoji{font-size:19px;line-height:1}.unified-progress .score-message{font-size:12px;color:#65796b}.unified-progress .comparison{gap:8px}.unified-progress .gain{font-size:12px;white-space:nowrap}.unified-progress .ai-text{margin-bottom:2px}.unified-progress .detailhead{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}.track-today{display:none!important}.weekgrid .habitname{cursor:default}
+@media(max-width:370px){.unified-progress .score-message{font-size:11px}}
 
 /* V14: smooth, gapless, icon-only Cover Flow */
 .coverflow{perspective:750px;user-select:none;-webkit-user-select:none;touch-action:pan-y}
@@ -410,3 +410,41 @@ body { background: radial-gradient(ellipse at top right, #e7f4e9 0, transparent 
     scroll-behavior: auto !important;
   }
 }
+
+/* Year view of the Activity Calendar */
+.activity-calendar-card .year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5vw, 12px);
+  margin: 14px 0;
+}
+.activity-calendar-card .year-month {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: clamp(6px, 1.5vw, 12px);
+  border: 1px solid #d7e3da;
+  border-radius: 12px;
+  background: #f7faf8;
+  color: #244633;
+  text-align: left;
+  font-size: 13px;
+}
+.activity-calendar-card .year-month:hover {
+  background: #edf7ef;
+  border-color: #8fbaa0;
+}
+.activity-calendar-card .mini-month {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, 6px);
+  gap: 2px;
+}
+.activity-calendar-card .mini-month i { background: #edf2ee; border-radius: 2px; }
+.activity-calendar-card .mini-month .completed { background: #168451; }
+.activity-calendar-card .mini-month .partial { background: #b3dfc1; }
+.activity-calendar-card .mini-month .missed { background: #f5d7d7; }
+.activity-calendar-card .mini-month .today { background: #dff2e7; }
+.activity-calendar-card .mini-month .empty { background: transparent; }
