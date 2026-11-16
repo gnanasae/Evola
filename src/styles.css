@@ -635,3 +635,32 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .timeline-track > span { display: block; height: 100%; border-radius: inherit; background: #168451; }
 
 .today-list .home-manage-name, .today-list .home-manage-name:hover { cursor: default; background: transparent; }
+
+/* Activity editor */
+.activity-editor-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.activity-editor-header h1 { margin: 0; font-size: 23px; }
+.activity-editor-header .backbtn { background: #eff5f0; }
+.activity-editor .editor-label, .editor-repeat legend { font-size: 14px; font-weight: 650; }
+.editor-name { display: flex; align-items: center; gap: 9px; margin-top: 7px; padding: 0 11px; border: 1px solid #dce9df; border-radius: 10px; }
+.editor-name .field { min-width: 0; margin: 0; padding-inline: 0; min-height: 46px; border: 0; background: transparent; }
+.editor-name:focus-within { outline: 2px solid #168451; outline-offset: 1px; }
+.editor-name .field:focus { outline: none; }
+.editor-repeat { min-width: 0; border: 0; margin: 17px 0 9px; padding: 0; }
+.editor-repeat legend { margin-bottom: 8px; padding: 0; }
+.editor-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; }
+.editor-day { position: relative; cursor: pointer; }
+.editor-day span { display: grid; place-items: center; min-height: 44px; border: 1px solid #dce9df; border-radius: 9px; background: #f3f6f4; font-size: 12px; }
+.editor-day input:checked + span { background: #dcefe3; border-color: #168451; color: #134b32; font-weight: 700; }
+.editor-day input:focus-visible + span { outline: 2px solid #168451; outline-offset: 2px; }
+.editor-skips { padding: 4px 0; }
+.editor-skips summary { cursor: pointer; padding: 12px 0; font-weight: 650; }
+.editor-skips summary .muted { float: right; margin-top: 2px; font-weight: 400; }
+.editor-skip-entry { display: flex; gap: 8px; margin: 7px 0 9px; }
+.editor-skip-entry .field { margin: 0; min-width: 0; }
+.editor-skip-list { list-style: none; padding: 0; margin: 4px 0; }
+.editor-skip-list li { display: flex; align-items: center; justify-content: space-between; font-size: 13px; min-height: 38px; }
+.editor-options { border-block: 1px solid #e1ebe3; }
+.editor-options .setting-row { min-height: 48px; font-size: 14px; }
+.editor-options .editor-time[hidden] { display: none; }
+.activity-editor .fullbtn { margin-top: 15px; }
+.activity-editor .editor-error { margin: 9px 0 0; color: #a5333c; font-size: 13px; }
