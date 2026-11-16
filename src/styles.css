@@ -608,3 +608,28 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .bottom .nav { min-height: 50px !important; border-radius: 11px; color: #536d5e; }
 .bottom .nav.active { background: #e4f3e9 !important; color: #126b43 !important; }
 .bottom .nav:focus-visible { outline: 2px solid #168451; outline-offset: -2px; }
+
+/* Connected period controls and the weekly completion timeline */
+.unified-progress-card .global-view-switch {
+  background: #edf4ef !important; padding: 3px !important; gap: 2px !important;
+  border-radius: 12px !important;
+}
+.unified-progress-card .global-view-switch button { background: transparent !important; }
+.unified-progress-card .global-view-switch button.active {
+  background: #dcefe3 !important; color: #126b43 !important; box-shadow: none;
+}
+.simple-progress-score { padding-bottom: 0; }
+.period-completion { height: 5px; margin: 9px 0 15px; }
+.weekly-timeline { gap: 4px; }
+.weekly-timeline .timeline-day {
+  display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-width: 0; min-height: 62px; padding: 4px 0;
+  border: 1px solid transparent; border-radius: 10px; background: #f1f5f2;
+  color: #253b2f; font-size: 13px; line-height: 1;
+}
+.timeline-weekday { color: #4e6b59; font-size: 11px; }
+.weekly-timeline .timeline-today { background: #eaf5ed; }
+.weekly-timeline .timeline-day[aria-pressed="true"] { background: #dcefe3; border-color: #168451; }
+.weekly-timeline .timeline-day:focus-visible { outline: 2px solid #168451; outline-offset: 1px; }
+.timeline-track { display: block; height: 4px; width: 65%; max-width: 28px; border-radius: 3px; background: #c9dace; overflow: hidden; }
+.timeline-track > span { display: block; height: 100%; border-radius: inherit; background: #168451; }

@@ -35,6 +35,7 @@ function stats(date) {
 const shortDate = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', year:'numeric' });
 const longDate = new Intl.DateTimeFormat('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 const monthYear = new Intl.DateTimeFormat('en-GB', { month:'long', year:'numeric' });
+const weekdayShort = new Intl.DateTimeFormat('en-GB', { weekday:'short' });
 const monthShort = new Intl.DateTimeFormat('en-GB', { month:'short' });
 const format = date => shortDate.format(date);
 const formatLong = date => longDate.format(date);
@@ -132,12 +133,29 @@ function progress(section){
  if (section === 'score') {
    return `<div class="activity-progress-card">${globalPeriodNav('Progress')}
      <div class="simple-progress-score"><strong>${current.rate==null?'—':current.rate+'%'}</strong><span>${current.done} of ${current.total} completed</span></div>
+     <div class="progress period-completion" role="progressbar" aria-label="Period completion" aria-valuenow="${current.rate??0}" aria-valuetext="${current.done} of ${current.total} completed"><div style="width:${current.rate??0}%"></div></div>
    </div>`;
  }
  const r=periodRange();
  const renderDate=d=>{const key=iso(d),status=calendarStatus(d),mark=activityStatuses[status==='today'?'pending':status];return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}${mark?`, ${mark.label}`:', future date'}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span>${mark?`<span class="date-status" aria-hidden="true">${mark.symbol}</span>`:''}</button>`};
  let calendar='';
- if(period==='week')calendar=`<div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${Array.from({length:7},(_,i)=>renderDate(dateAdd(r.start,i))).join('')}</div>`;
+ if (period === 'week') {
+   calendar = `<div class="cal weekly-timeline" role="group" aria-label="Daily completion">
+     ${Array.from({length:7}, (_, index) => {
+       const date = dateAdd(r.start,index);
+       const key = iso(date);
+       const future = key > dayKey;
+       const selected = key === selectedDate;
+       const day = future ? null : stats(date);
+       const completion = future ? 'Future date' : day.total ? `${day.done} of ${day.total} completed` : 'No activities scheduled';
+       return `<button type="button" class="timeline-day${key===dayKey?' timeline-today':''}" data-date-select="${key}"
+         aria-label="${formatLong(date)}, ${completion}" aria-pressed="${selected}"${key===dayKey?' aria-current="date"':''}>
+         <span class="timeline-weekday">${weekdayShort.format(date)}</span><strong>${date.getDate()}</strong>
+         <span class="timeline-track" aria-hidden="true"><span style="width:${day?.rate??0}%"></span></span>
+       </button>`;
+     }).join('')}
+   </div>`;
+ }
  if(period==='month'){const month=r.start,blank=weekday(month),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();calendar=`<div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${Array.from({length:blank},()=>'<span></span>').join('')}${Array.from({length:days},(_,i)=>renderDate(new Date(month.getFullYear(),month.getMonth(),i+1))).join('')}</div>`;}
  if(period==='year')calendar=`<div class="year-grid" role="group" aria-label="Months of ${r.start.getFullYear()}">${Array.from({length:12},(_,m)=>{const first=new Date(r.start.getFullYear(),m,1),last=new Date(first.getFullYear(),m+1,0);let total=0,completed=0;for(let d=new Date(first);d<=last&&d<=today;d=dateAdd(d,1)){const st=stats(d);total+=st.total;completed+=st.done}const pct=total?Math.round(completed/total*100):null;const selected=selectedDate&&dateFrom(selectedDate).getFullYear()===first.getFullYear()&&dateFrom(selectedDate).getMonth()===m;const shade=pct===null?'no-data':pct===100?'full':pct>0?'some':'none';return `<button type="button" class="year-month ${shade} ${selected?'selected':''}" data-month-select="${m}" aria-label="View ${monthYear.format(first)}${pct===null?', no scheduled check-ins':`, ${pct}% completed`}" aria-pressed="${!!selected}"><span class="year-month-name">${monthShort.format(first)}</span><span class="year-month-bar" aria-hidden="true"><i style="width:${pct||0}%"></i></span></button>`}).join('')}</div>`;
  const sel = selectedDate ? dateFrom(selectedDate) : null;
