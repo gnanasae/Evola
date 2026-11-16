@@ -550,3 +550,31 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .weekly-names .weekly-name{height:38px!important}
 
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden} #backup-message:empty{display:none}
+
+/* Shared period, check-in targets, and calendar status marks */
+.calendar-heading { margin: 0 0 13px; }
+.home-activity-actions { gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.home-activity-actions .btn { min-height: 40px; }
+.home-activity { gap: 4px; min-height: 54px; }
+.home-checkin {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 5px 0;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.home-checkin:has(input:disabled) { cursor: default; }
+.home-checkin:focus-within { outline: 2px solid #168451; outline-offset: -2px; }
+.home-activity .home-checkin input { width: 23px; height: 23px; margin: 0 3px; }
+.home-activity .home-edit { min-width: 44px; min-height: 44px; }
+.home-activity .drag-handle:focus-visible,
+.home-activity .home-edit:focus-visible { outline: 2px solid #168451; }
+.seg[hidden] { display: none; }
+.activity-calendar-card .cal .date { display: grid; align-content: center; justify-items: center; gap: 2px; line-height: 1; }
+.activity-calendar-card .date-status { display: block; font-weight: 700; font-size: 12px; }
+.status-box.pending, .status-box.rest { color: #526c5a; }
+.weekly-scroll { touch-action: pan-x pan-y !important; }
