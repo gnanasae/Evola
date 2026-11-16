@@ -578,3 +578,33 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .activity-calendar-card .date-status { display: block; font-weight: 700; font-size: 12px; }
 .status-box.pending, .status-box.rest { color: #526c5a; }
 .weekly-scroll { touch-action: pan-x pan-y !important; }
+
+/* Home, Progress, and the shared bottom navigation */
+.today-title { margin: 0 0 4px; font-size: 23px; }
+.today-count { margin-top: 15px; color: #476455; font-size: 13px; font-weight: 650; }
+.today-track { height: 5px; margin: 8px 0 12px; }
+.today-list .home-activity { border: 0; min-height: 52px; }
+.today-list .home-checkin { padding: 5px 8px; }
+.today-list .home-checkin:hover { background: #f3f8f4; }
+.today-list .home-activity.done .home-checkin { background: #eff7f1; }
+.today-list .home-activity.done .label { text-decoration: none; color: #546d5d; }
+.today-list .home-checkin input { flex-shrink: 0; margin-inline-start: auto; }
+.unified-progress-card .global-date-nav { margin-bottom: 12px; }
+.unified-progress-card .global-view-switch {
+  display: flex; background: #edf4ef; padding: 3px; gap: 2px; border-radius: 12px;
+}
+.unified-progress-card .global-view-switch button { width: auto; min-width: 0; padding-inline: 7px; }
+.simple-progress-score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 10px; padding: 2px 0 14px; }
+.simple-progress-score strong { color: #168451; font-size: 36px; line-height: 1; }
+.simple-progress-score span { color: #476455; font-size: 13px; }
+.unified-progress-card .activity-calendar-card { border-top: 1px solid #e0ebe3; padding-top: 12px !important; }
+.unified-progress-card .simple-date-detail .detailhead {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: #eef5f0; border: 0; color: inherit; text-align: left; min-height: 44px;
+  padding: 8px 10px; border-radius: 10px;
+}
+.simple-date-detail .weekly-detail { margin-top: 10px; }
+.bottom .navinner { gap: 6px; }
+.bottom .nav { min-height: 50px !important; border-radius: 11px; color: #536d5e; }
+.bottom .nav.active { background: #e4f3e9 !important; color: #126b43 !important; }
+.bottom .nav:focus-visible { outline: 2px solid #168451; outline-offset: -2px; }
