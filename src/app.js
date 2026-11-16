@@ -305,54 +305,90 @@ document.addEventListener('pointerdown',e=>{const handle=e.target.closest('.drag
 document.addEventListener('pointermove',e=>{const t=touchDrag;if(!t||e.pointerId!==t.pointer)return;const delta=e.clientY-t.y;if(!t.active&&Math.hypot(e.clientX-t.x,delta)>5){t.active=true;t.row.classList.add('dragging');t.row.style.position='relative';t.row.style.zIndex='10'}if(!t.active)return;e.preventDefault();t.row.style.transform=`translateY(${delta}px) scale(1)`;const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.sortable-row');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));if(el&&el!==t.row&&el.parentElement===t.row.parentElement){el.classList.add('drop-target');t.target=Number(el.dataset.sortId)}else{t.target=null}if(e.clientY<90)window.scrollBy(0,-12);else if(e.clientY>innerHeight-105)window.scrollBy(0,12)},{passive:false});
 document.addEventListener('pointerup',e=>{const t=touchDrag;if(!t||e.pointerId!==t.pointer)return;const target=t.target;const active=t.active;const id=t.id;clearDrag();if(active&&target!==null)moveActivity(id,target)});
 document.addEventListener('pointercancel',clearDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrag()});
-const onboardPages=[{title:'Small steps.\nBetter every day.',description:'Build better habits, one day at a time.'},{title:'Your day.\nYour routine.',description:'Plan activities and stay consistent.'},{title:'See your growth.',description:'Track progress, build streaks, and celebrate achievements.'}];
-let onboardIndex=0,setupStage='choose',selectedPresets=new Set(['wake','workout','read']),customPresets=[],setupDraft=[];
 function suggestedActivityIcon(name){const n=String(name||'').toLowerCase().trim();const rules=[[/wash|face|shower|bath|skincare|brush|teeth|floss|hygiene/, '🫧'],[/yoga|stretch|pilates/, '🧘'],[/meditat|mindful|breath|pray/, '🪷'],[/run|jog|sprint/, '🏃'],[/gym|workout|exercise|weight|fitness|lift/, '🏋️'],[/walk|steps|hike/, '🚶'],[/cycl|bike|bicycle/, '🚴'],[/swim/, '🏊'],[/read|book|novel/, '📖'],[/study|learn|course|homework/, '📚'],[/water|hydrat|drink/, '💧'],[/sleep|bed|rest|nap/, '😴'],[/wake|morning|sunrise/, '🌅'],[/cook|meal|breakfast|lunch|dinner|food/, '🍳'],[/clean|tidy|laundry|organize/, '🧹'],[/code|program|develop|computer/, '💻'],[/journal|write|diary/, '✍️'],[/music|sing|guitar|piano/, '🎵'],[/garden|plant|flower/, '🌱'],[/pet|dog|cat/, '🐾'],[/shop|grocery/, '🛒'],[/work|office|email/, '💼'],[/save|budget|money|finance/, '💰'],[/medicine|vitamin|pill/, '💊'],[/call|family|friend/, '📞']];return rules.find(([re])=>re.test(n))?.[1]||'✨'}
-const activityPresets=[{id:'wake',name:'Wake up early',icon:'☀️',time:'06:00'},{id:'workout',name:'Workout',icon:'💪',time:'07:00'},{id:'meditate',name:'Meditation',icon:'🧘',time:'07:30'},{id:'read',name:'Read a book',icon:'📖',time:'20:00'},{id:'water',name:'Drink water',icon:'💧',time:'09:00'},{id:'sleep',name:'Sleep on time',icon:'🌙',time:'22:00'},{id:'walk',name:'Morning walk',icon:'🚶',time:'06:30'},{id:'healthy',name:'Healthy eating',icon:'🍎',time:'08:00'},{id:'journal',name:'Journaling',icon:'📝',time:'21:00'},{id:'learn',name:'Learn a skill',icon:'📚',time:'19:00'},{id:'clean',name:'Clean your space',icon:'🧹',time:'18:00'},{id:'screen',name:'Reduce screen time',icon:'📵',time:'20:30'}];
-function setOnboard(n){
- onboardIndex=Math.max(0,Math.min(2,n));
- const track=document.getElementById('slideTrack');
- if(track)track.style.transform=`translate3d(-${onboardIndex*100}%,0,0)`;
- document.getElementById('onboardTitle').textContent=onboardPages[onboardIndex].title;
- document.getElementById('onboardDescription').textContent=onboardPages[onboardIndex].description;
- document.getElementById('onboardDots').innerHTML=onboardPages.map((_,i)=>`<span class="${i===onboardIndex?'on':''}" aria-label="Slide ${i+1}"></span>`).join('');
- document.getElementById('welcomeContinue').textContent=onboardIndex===2?'Get started →':'Continue →';
-}
+const starterActivities = [
+  { name:'Drink water', icon:'💧' },
+  { name:'Morning walk', icon:'🚶' },
+  { name:'Read 10 pages', icon:'📖' },
+  { name:'Meditation', icon:'🧘' },
+];
+const welcomeSurface = document.getElementById('welcome');
 let replayingWelcome = false;
-function showWelcome(replay = false){replayingWelcome = replay;document.getElementById('setupOverlay').hidden=true;document.getElementById('welcome').hidden=false;document.body.classList.add('welcome-open');setOnboard(0)}
-function finishOnboard(){if(replayingWelcome){document.getElementById("welcome").hidden=true;document.body.classList.remove("welcome-open");document.querySelector('[data-action="welcome"]')?.focus();return;}document.getElementById('welcome').hidden=true;setupStage='choose';showSetup()}
-function showSetup(){document.getElementById('setupOverlay').hidden=false;document.body.classList.add('welcome-open');renderSetup()}
-function finishSetup(skip=false){if(!skip){const old=state.habits;state.habits=setupDraft.map((a,i)=>({id:i+1,name:a.name,icon:a.icon,days:a.days,paused:false,created:dayKey,time:a.time,reminder:false,skips:[]}));state.records={};save()}document.getElementById('setupOverlay').hidden=true;document.getElementById('welcome').hidden=true;document.body.classList.remove('welcome-open');try{localStorage.setItem('evola_welcome_seen_v1','yes');localStorage.setItem('evola_setup_done_v1','yes')}catch{}page='Home';activityScreen='list';render();window.scrollTo(0,0)}
-function closeWelcome(){finishOnboard()}
-function renderSetup(){const el=document.getElementById('setupContent');if(setupStage==='choose'){el.innerHTML=`<h1>Choose your activities</h1><p>Start with a few suggestions. Add your own or skip for now.</p><div class="preset-grid">${activityPresets.map(a=>`<button class="preset ${selectedPresets.has(a.id)?'on':''}" data-preset="${a.id}"><span class="symbol">${a.icon}<span class="tick">${selectedPresets.has(a.id)?'✓':''}</span></span><span class="preset-name">${a.name}</span></button>`).join('')}</div><label class="small"><b>Add your own activity</b></label><div class="setup-custom"><input class="field" id="customActivity" maxlength="60" placeholder="e.g. Learn a new skill"><button class="btn" data-setup="add-custom">+</button></div>${customPresets.map((a,i)=>`<div class="setup-chosen">${esc(a.name)} <button data-remove-custom="${i}" aria-label="Remove">×</button></div>`).join('')}<div class="setup-actions"><button class="btn" data-setup="finish-direct">Start Evola (${selectedPresets.size+customPresets.length}) →</button><button class="ghost" data-setup="skip">Skip for now</button></div>`}}
-document.getElementById('welcomeContinue').addEventListener('click',()=>onboardIndex<2?setOnboard(onboardIndex+1):finishOnboard());document.getElementById('onboardSkip').addEventListener('click',finishOnboard);
-// Sliding pages are controlled by full-screen swipes and Continue.
-// The entire welcome page accepts horizontal swipes, while vertical scrolling and buttons stay native.
-const welcomeSurface=document.getElementById('welcome');
-let welcomeGesture=null;
-welcomeSurface.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||e.target.closest('button,input,a,select,textarea')){welcomeGesture=null;return}
-  welcomeGesture={x:e.touches[0].clientX,y:e.touches[0].clientY};
-},{passive:true});
-welcomeSurface.addEventListener('touchend',e=>{
-  if(!welcomeGesture||e.changedTouches.length!==1)return;
-  const dx=e.changedTouches[0].clientX-welcomeGesture.x;
-  const dy=e.changedTouches[0].clientY-welcomeGesture.y;
-  welcomeGesture=null;
-  if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.25){
-    setOnboard(onboardIndex+(dx<0?1:-1));
-    // Prevent a completed swipe from also activating a side icon.
-    suppressCoverClickUntil=Date.now()+400;
+let starterSelection = new Set();
+
+function renderWelcome(choose = false) {
+  document.getElementById('welcomeContent').innerHTML = choose ? `
+    <h1 id="welcomeHeading" tabindex="-1">Choose your activities</h1>
+    <p>Pick a few to start. You can add more anytime.</p>
+    <div class="welcome-choices">${starterActivities.map(({name, icon}, index) => `
+      <label class="welcome-choice">
+        <span aria-hidden="true">${icon}</span><span>${name}</span>
+        <input type="checkbox" data-starter="${index}" ${starterSelection.has(index)?'checked':''}>
+      </label>`).join('')}</div>
+    <button class="btn welcome-primary" type="button" data-welcome="finish">Go to Home</button>
+    <button class="welcome-secondary" type="button" data-welcome="back">Back</button>` : `
+    <h1 id="welcomeHeading" tabindex="-1">Welcome to Evola</h1>
+    <p>Check off your daily activities and see your progress over time.</p>
+    <button class="btn welcome-primary" type="button" data-welcome="choose">Get started</button>
+    <button class="welcome-secondary" type="button" data-welcome="skip">Skip setup</button>`;
+  document.getElementById('welcomeHeading')?.focus({preventScroll:true});
+}
+
+function showWelcome(replay = false, choose = false) {
+  replayingWelcome = replay;
+  starterSelection = new Set([0, 1]);
+  welcomeSurface.hidden = false;
+  document.body.classList.add('welcome-open');
+  document.querySelector('main').inert = true;
+  document.querySelector('nav.bottom').inert = true;
+  renderWelcome(choose);
+}
+
+function finishWelcome(useSelection) {
+  welcomeSurface.hidden = true;
+  document.body.classList.remove('welcome-open');
+  document.querySelector('main').inert = false;
+  document.querySelector('nav.bottom').inert = false;
+  if (replayingWelcome) {
+    document.querySelector('[data-action="welcome"]')?.focus();
+    return;
   }
-},{passive:true});
-welcomeSurface.addEventListener('touchcancel',()=>{welcomeGesture=null},{passive:true});
-let suppressCoverClickUntil=0;
-welcomeSurface.addEventListener('click',e=>{
-  if(e.target.closest('.slide-viewport')&&Date.now()<suppressCoverClickUntil){e.stopImmediatePropagation();e.preventDefault()}
-},true);
-document.getElementById('setupOverlay').addEventListener('click',e=>{const b=e.target.closest('[data-preset],[data-remove-custom],[data-setup]');if(!b)return;if(b.dataset.preset){selectedPresets.has(b.dataset.preset)?selectedPresets.delete(b.dataset.preset):selectedPresets.add(b.dataset.preset);renderSetup();return}if(b.dataset.removeCustom!==undefined){customPresets.splice(Number(b.dataset.removeCustom),1);renderSetup();return}const action=b.dataset.setup;if(action==='add-custom'){const inp=document.getElementById('customActivity');const name=inp.value.trim();if(name)customPresets.push({name,icon:suggestedActivityIcon(name),time:'07:00'});renderSetup()}if(action==='skip')finishSetup(true);if(action==='back'){setupStage='choose';renderSetup()}if(action==='to-schedule'){setupDraft=[...activityPresets.filter(a=>selectedPresets.has(a.id)),...customPresets].map(a=>({...a,days:[1,1,1,1,1,1,1]}));if(!setupDraft.length)return;setupStage='schedule';renderSetup()}if(action==='finish-direct'){setupDraft=[...activityPresets.filter(a=>selectedPresets.has(a.id)),...customPresets].map(a=>({...a,days:[1,1,1,1,1,1,1]}));if(!setupDraft.length)return;finishSetup()}if(action==='finish')finishSetup()});
-document.getElementById('setupOverlay').addEventListener('change',e=>{const t=e.target;if(t.dataset.setupTime!==undefined)setupDraft[Number(t.dataset.setupTime)].time=t.value;if(t.dataset.setupDays!==undefined)setupDraft[Number(t.dataset.setupDays)].days=t.value==='weekdays'?[1,1,1,1,1,0,0]:t.value==='weekends'?[0,0,0,0,0,1,1]:[1,1,1,1,1,1,1]});
-document.getElementById('topSettings').addEventListener('click',()=>{page='Settings';render();window.scrollTo(0,0)});render();try{if(localStorage.getItem('evola_welcome_seen_v1')!=='yes')showWelcome();else if(localStorage.getItem('evola_setup_done_v1')!=='yes')showSetup()}catch{showWelcome()}
+  let existingRoutine = false;
+  try { existingRoutine = localStorage.getItem('evola_v1') !== null; } catch {}
+  if (!existingRoutine) {
+    state.habits = useSelection ? starterActivities.flatMap((activity, index) =>
+      starterSelection.has(index) ? [{ ...activity, id:index+1, days:[1,1,1,1,1,1,1],
+        paused:false, created:dayKey, reminder:false, time:'07:00', skips:[] }] : []) : [];
+    save();
+  }
+  try {
+    localStorage.setItem('evola_welcome_seen_v1','yes');
+    localStorage.setItem('evola_setup_done_v1','yes');
+  } catch {}
+  page='Home';activityScreen='list';render();
+  window.scrollTo(0,0);
+  document.querySelector('[data-action="add"]')?.focus({preventScroll:true});
+}
+
+welcomeSurface.addEventListener('change', event => {
+  const input = event.target.closest('[data-starter]');
+  if (!input) return;
+  const index = Number(input.dataset.starter);
+  if (input.checked) starterSelection.add(index);
+  else starterSelection.delete(index);
+});
+welcomeSurface.addEventListener('click', event => {
+  const action = event.target.closest('[data-welcome]')?.dataset.welcome;
+  if (action === 'choose' || action === 'back') renderWelcome(action === 'choose');
+  if (action === 'finish' || action === 'skip') finishWelcome(action === 'finish');
+});
+document.getElementById('topSettings').addEventListener('click',()=>{page='Settings';render();window.scrollTo(0,0)});
+render();
+try {
+  if (localStorage.getItem('evola_setup_done_v1') !== 'yes') {
+    showWelcome(false, localStorage.getItem('evola_welcome_seen_v1') === 'yes');
+  }
+} catch { showWelcome(); }
 
 async function restoreBackup(file) {
   if (!file) return;

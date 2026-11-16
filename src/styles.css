@@ -664,3 +664,30 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .editor-options .editor-time[hidden] { display: none; }
 .activity-editor .fullbtn { margin-top: 15px; }
 .activity-editor .editor-error { margin: 9px 0 0; color: #a5333c; font-size: 13px; }
+
+/* First-run welcome and starter activities */
+.welcome-flow[hidden] { display: none; }
+.welcome-flow {
+  position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex;
+  background: #f3f8f5; padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+}
+.welcome-panel {
+  width: min(100%,420px); margin: auto; padding: clamp(16px,5vw,25px);
+  background: #fff; color: #172f23; border: 1px solid #dbe8df; border-radius: 20px;
+  box-shadow: 0 8px 24px #264d300b;
+}
+.welcome-panel-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; font-size: 19px; }
+.welcome-panel-brand img { border-radius: 11px; }
+.welcome-panel h1 { margin: 0 0 7px; font-size: 25px; letter-spacing: -.5px; }
+.welcome-panel p { margin: 0 0 18px; color: #4f6958; line-height: 1.5; font-size: 14px; }
+.welcome-panel button { width: 100%; min-height: 45px; }
+.welcome-panel .welcome-secondary { margin-top: 5px; border: 0; background: transparent; color: #4f6958; border-radius: 10px; }
+.welcome-panel :focus-visible { outline: 2px solid #168451; outline-offset: 2px; }
+.welcome-choices { display: grid; gap: 5px; margin-bottom: 15px; }
+.welcome-choice {
+  display: grid; grid-template-columns: 23px minmax(0,1fr) 23px; align-items: center;
+  gap: 8px; min-height: 46px; padding: 0 9px; border: 1px solid #dbe8df; border-radius: 9px;
+  font-size: 14px; cursor: pointer;
+}
+.welcome-choice:has(input:checked) { background: #eff6f1; }
+.welcome-choice input { width: 19px; height: 19px; margin: 0; accent-color: #168451; }
