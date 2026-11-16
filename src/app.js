@@ -102,7 +102,7 @@ function activityDayStatus(h,d){if(!scheduled(h,d))return 'rest';const k=iso(d);
 const activityStatuses = {
   completed: { label:'Completed', symbol:'✓' },
   missed: { label:'Missed', symbol:'×' },
-  pending: { label:'Pending', symbol:'·' },
+  pending: { label:'Pending', symbol:'' },
   partial: { label:'Partially completed', symbol:'◐' },
   rest: { label:'Not scheduled', symbol:'–' },
 };
@@ -137,7 +137,7 @@ function progress(section){
    </div>`;
  }
  const r=periodRange();
- const renderDate=d=>{const key=iso(d),status=calendarStatus(d),mark=activityStatuses[status==='today'?'pending':status];return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}${mark?`, ${mark.label}`:', future date'}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span>${mark?`<span class="date-status" aria-hidden="true">${mark.symbol}</span>`:''}</button>`};
+ const renderDate=d=>{const key=iso(d),status=calendarStatus(d),mark=activityStatuses[status==='today'?'pending':status];return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}${mark?`, ${mark.label}`:', future date'}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span>${mark?`<span class="date-status" aria-hidden="true">${mark.symbol || '□'}</span>`:''}</button>`};
  let calendar='';
  if (period === 'week') {
    calendar = `<div class="cal weekly-timeline" role="group" aria-label="Daily completion">
