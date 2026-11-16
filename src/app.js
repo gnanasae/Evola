@@ -57,13 +57,14 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
     <div class="today-count">${summary.done} of ${summary.total} complete</div>
     <div class="progress today-track" role="progressbar" aria-label="Today's activities completed" aria-valuenow="${summary.rate}"><div style="width:${summary.rate}%"></div></div>
     <div class="today-list">${habits.map(habit => {
-      const complete = done(habit, dayKey);
+      const complete = !manage && done(habit, dayKey);
+      const name = `<span class="activity-icon" aria-hidden="true">${esc(habit.icon)}</span>
+        <span class="label">${esc(habit.name)}</span>`;
       return `<div class="activity sortable-row home-activity ${complete?'done':''}" data-sort-id="${habit.id}">
-        <label class="home-checkin">
-          <span class="activity-icon" aria-hidden="true">${esc(habit.icon)}</span>
-          <span class="label">${esc(habit.name)}</span>
-          <input type="checkbox" aria-label="Complete ${esc(habit.name)}" data-check="${habit.id}" data-date="${dayKey}" ${complete?'checked':''} ${scheduled(habit,today)?'':'disabled'}>
-        </label>
+        ${manage ? `<div class="home-checkin home-manage-name">${name}</div>` :
+          `<label class="home-checkin">${name}
+            <input type="checkbox" aria-label="Complete ${esc(habit.name)}" data-check="${habit.id}" data-date="${dayKey}" ${complete?'checked':''}>
+          </label>`}
         ${manage?`<span class="drag-handle" role="button" aria-label="Move ${esc(habit.name)} with the up or down arrow keys" tabindex="0">⠿</span>
           <button class="home-edit" data-edit="${habit.id}" aria-label="Edit ${esc(habit.name)}">⋯</button>`:''}
       </div>`;

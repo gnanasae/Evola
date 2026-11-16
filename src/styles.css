@@ -633,3 +633,5 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .weekly-timeline .timeline-day:focus-visible { outline: 2px solid #168451; outline-offset: 1px; }
 .timeline-track { display: block; height: 4px; width: 65%; max-width: 28px; border-radius: 3px; background: #c9dace; overflow: hidden; }
 .timeline-track > span { display: block; height: 100%; border-radius: inherit; background: #168451; }
+
+.today-list .home-manage-name, .today-list .home-manage-name:hover { cursor: default; background: transparent; }
