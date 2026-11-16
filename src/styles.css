@@ -506,7 +506,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .weekly-days>.weekly-row:first-child{height:36px!important}
 .weekly-days .weekly-day{width:36px!important;min-width:36px!important;max-width:36px!important;height:36px!important;box-sizing:border-box!important;border-radius:7px!important}
 .weekly-days .weekly-cell{width:36px!important;min-width:36px!important;max-width:36px!important;height:38px!important;box-sizing:border-box!important;border-radius:7px!important;background:transparent!important}
-.weekly-days .weekly-cell.selected:not(.today){background:transparent!important}
+
 .weekly-days .weekly-cell.today{background:#e7f4ec!important}
 .weekly-names .weekly-label{height:36px!important;min-height:36px!important;max-height:36px!important}
 .weekly-names .weekly-name{height:38px!important;min-height:38px!important;max-height:38px!important;box-sizing:border-box!important}
