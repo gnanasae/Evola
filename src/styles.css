@@ -499,7 +499,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 
 /* Fixed-width compact grid: do not stretch across desktop width. */
 .weekly-detail{display:grid!important;grid-template-columns:110px minmax(0,1fr)!important;gap:5px!important;width:100%!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
-.weekly-names{width:110px!important;min-width:110px!important;max-width:110px!important;overflow:hidden!important}
+.weekly-names{width:100%!important;min-width:0!important;max-width:none!important;overflow:hidden!important}
 .weekly-scroll{width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;touch-action:pan-x!important}
 .weekly-days{width:270px!important;min-width:270px!important;max-width:270px!important;display:block!important}
 .weekly-days>.weekly-row{display:grid!important;grid-template-columns:repeat(7,36px)!important;gap:3px!important;width:270px!important;min-width:270px!important;max-width:270px!important;height:38px!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
