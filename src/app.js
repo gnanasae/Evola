@@ -220,8 +220,49 @@ function progress(section){
 function progressPage(){
   return `<section class="card unified-progress-card">${progress('score')}${progress('calendar')}</section>`;
 }
-function settings(){let s=state.settings;return `<section class="card"><div class="head"><div class="title">Settings</div><button class="btn outline tiny" data-page="Home">← Back</button></div><div class="muted topspace">Personalize your Evola experience</div><div class="divider"></div><div class="section">NOTIFICATIONS</div><label class="setting-row"><span><div class="setting-label">🔔 Daily reminders</div><div class="muted">Activity reminder preference</div></span><input class="switch" type="checkbox" data-setting="reminders" ${s.reminders?'checked':''}></label><label class="setting-row"><span><div class="setting-label">▤ Daily summary</div><div class="muted">Daily completion recap preference</div></span><input class="switch" type="checkbox" data-setting="summary" ${s.summary?'checked':''}></label><div class="divider"></div><div class="section">PREFERENCES</div><div class="setting-row"><span class="setting-label">▦ Start of week</span><select class="field" data-setting="weekStart"><option value="monday" ${s.weekStart==='monday'?'selected':''}>Monday</option><option value="sunday" ${s.weekStart==='sunday'?'selected':''}>Sunday</option></select></div><div class="setting-row"><span class="setting-label">◷ Time format</span><select class="field" data-setting="timeFormat"><option value="12" ${s.timeFormat==='12'?'selected':''}>12-hour</option><option value="24" ${s.timeFormat==='24'?'selected':''}>24-hour</option></select></div><div class="divider"></div><div class="section">DATA & APP</div><div class="setting-row"><div><div class="setting-label">Activity backup</div><div class="muted">Move your routine and history between browsers.</div></div><div class="btnrow"><button class="btn outline tiny" data-action="export-backup">Export</button><button class="btn outline tiny" data-action="import-backup">Import</button></div></div><input type="file" id="backup-file" accept=".json,application/json" hidden><p id="backup-message" class="small" role="status"></p><div class="setting-row"><span class="setting-label"><svg class="evola-sprout-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M31 52V29"/><path d="M31 32C19 32 13 25 14 17C25 17 31 23 31 32Z" fill="#DDF2E7"/><path d="M31 36C49 35 56 24 54 11C39 11 30 20 31 36Z" fill="#C9EBD7"/><path d="M23 52H39"/></svg> View welcome</span><button class="btn outline tiny" data-action="welcome">Open</button></div><div class="setting-row"><span class="setting-label">↺ Reset progress</span><button class="btn outline tiny" data-action="reset">Reset</button></div>${resetOpen?`<div class="insight">This permanently clears locally recorded activity completions, not your routine.<div class="btnrow topspace"><button class="btn outline tiny" data-action="cancel-reset">Cancel</button><button class="btn tiny" data-action="confirm-reset">Confirm reset</button></div></div>`:''}<div class="setting-row"><span class="setting-label">ⓘ About Evola</span><button class="btn outline tiny" data-action="about">${aboutOpen?'Hide':'View'}</button></div>${aboutOpen?'<div class="insight">Evola helps you build routines and track consistency. Data is stored in this browser only. Notification delivery requires a future hosted integration.</div>':''}</section>`}
+function settings(){let s=state.settings;return `<section class="card"><div class="head"><div class="title">Settings</div><button class="btn outline tiny" data-page="Home">← Back</button></div><div class="muted topspace">Personalize your Evola experience</div><div class="divider"></div>${appearanceControls()}<div class="section">NOTIFICATIONS</div><label class="setting-row"><span><div class="setting-label">🔔 Daily reminders</div><div class="muted">Activity reminder preference</div></span><input class="switch" type="checkbox" data-setting="reminders" ${s.reminders?'checked':''}></label><label class="setting-row"><span><div class="setting-label">▤ Daily summary</div><div class="muted">Daily completion recap preference</div></span><input class="switch" type="checkbox" data-setting="summary" ${s.summary?'checked':''}></label><div class="divider"></div><div class="section">PREFERENCES</div><div class="setting-row"><span class="setting-label">▦ Start of week</span><select class="field" data-setting="weekStart"><option value="monday" ${s.weekStart==='monday'?'selected':''}>Monday</option><option value="sunday" ${s.weekStart==='sunday'?'selected':''}>Sunday</option></select></div><div class="setting-row"><span class="setting-label">◷ Time format</span><select class="field" data-setting="timeFormat"><option value="12" ${s.timeFormat==='12'?'selected':''}>12-hour</option><option value="24" ${s.timeFormat==='24'?'selected':''}>24-hour</option></select></div><div class="divider"></div><div class="section">DATA & APP</div><div class="setting-row"><div><div class="setting-label">Activity backup</div><div class="muted">Move your routine and history between browsers.</div></div><div class="btnrow"><button class="btn outline tiny" data-action="export-backup">Export</button><button class="btn outline tiny" data-action="import-backup">Import</button></div></div><input type="file" id="backup-file" accept=".json,application/json" hidden><p id="backup-message" class="small" role="status"></p><div class="setting-row"><span class="setting-label"><svg class="evola-sprout-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M31 52V29"/><path d="M31 32C19 32 13 25 14 17C25 17 31 23 31 32Z" fill="#DDF2E7"/><path d="M31 36C49 35 56 24 54 11C39 11 30 20 31 36Z" fill="#C9EBD7"/><path d="M23 52H39"/></svg> View welcome</span><button class="btn outline tiny" data-action="welcome">Open</button></div><div class="setting-row"><span class="setting-label">↺ Reset progress</span><button class="btn outline tiny" data-action="reset">Reset</button></div>${resetOpen?`<div class="insight">This permanently clears locally recorded activity completions, not your routine.<div class="btnrow topspace"><button class="btn outline tiny" data-action="cancel-reset">Cancel</button><button class="btn tiny" data-action="confirm-reset">Confirm reset</button></div></div>`:''}<div class="setting-row"><span class="setting-label">ⓘ About Evola</span><button class="btn outline tiny" data-action="about">${aboutOpen?'Hide':'View'}</button></div>${aboutOpen?'<div class="insight">Evola helps you build routines and track consistency. Data is stored in this browser only. Notification delivery requires a future hosted integration.</div>':''}</section>`}
+function appearance() {
+  const { glassTint, glassTransparency } = state.settings;
+  return {
+    tint: typeof glassTint === 'string' && /^#[a-f\d]{6}$/i.test(glassTint) ? glassTint : '#76bdf0',
+    transparency: Number.isInteger(glassTransparency) && glassTransparency >= 25 && glassTransparency <= 85
+      ? glassTransparency : 75,
+  };
+}
+
+function appearanceControls() {
+  const { tint, transparency } = appearance();
+  return `<div class="section">APPEARANCE</div>
+    <label class="setting-row glass-setting" for="glassTint"><span>Glass tint</span>
+      <input id="glassTint" type="color" value="${tint}"></label>
+    <div class="setting-row glass-setting"><label for="glassTransparency">Transparency</label>
+      <div class="glass-range"><input id="glassTransparency" type="range" min="25" max="85" value="${transparency}" aria-valuetext="${transparency}%">
+      <output id="glassValue" for="glassTransparency">${transparency}%</output></div></div>
+    <div class="divider"></div>`;
+}
+
+function applyAppearance() {
+  const { tint, transparency } = appearance();
+  document.documentElement.style.setProperty('--glass-tint', tint);
+  document.documentElement.style.setProperty('--glass-fill', `${100-transparency}%`);
+}
+
+document.addEventListener('input', ({target}) => {
+  if (target.id !== 'glassTint' && target.id !== 'glassTransparency') return;
+  state.settings[target.id] = target.type === 'range' ? target.valueAsNumber : target.value;
+  if (target.type === 'range') {
+    const value = `${target.value}%`;
+    target.setAttribute('aria-valuetext', value);
+    document.getElementById('glassValue').value = value;
+  }
+  applyAppearance();
+});
+document.addEventListener('change', ({target}) => {
+  if (target.id === 'glassTint' || target.id === 'glassTransparency') save();
+});
+
 function render(revealDate = false) {
+  applyAppearance();
   const skippedDatesOpen = document.getElementById('editSkippedDates')?.open;
   const oldGrid = document.getElementById('weeklyDetailScroll');
   const oldSelection = oldGrid?.querySelector('.weekly-day.selected')?.dataset.dateSelect;
