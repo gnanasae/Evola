@@ -693,3 +693,64 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 }
 .welcome-choice:has(input:checked) { background: #eff6f1; }
 .welcome-choice input { width: 19px; height: 19px; margin: 0; accent-color: #168451; }
+
+/* Optional lightweight themes */
+:root[data-theme="ocean"] {
+  --theme-page:#eef5fb; --theme-surface:#fff; --theme-soft:#e9f2fa; --theme-picked:#d5e8f8;
+  --theme-line:#cbddeb; --theme-text:#1a3249; --theme-muted:#4a6277;
+  --theme-accent:#225e94; --theme-on-accent:#fff;
+}
+:root[data-theme="lavender"] {
+  --theme-page:#f4f0fa; --theme-surface:#fff; --theme-soft:#f0eafa; --theme-picked:#e7daf7;
+  --theme-line:#decff0; --theme-text:#312443; --theme-muted:#615274;
+  --theme-accent:#694299; --theme-on-accent:#fff;
+}
+:root[data-theme="dusk"] {
+  color-scheme:dark;
+  --theme-page:#131922; --theme-surface:#1c2531; --theme-soft:#263346; --theme-picked:#334867;
+  --theme-line:#40546b; --theme-text:#edf4ff; --theme-muted:#b7c9dd;
+  --theme-accent:#a3c7ff; --theme-on-accent:#16243a;
+  --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
+}
+:root[data-theme]:not([data-theme="mint"]) {
+  background:var(--theme-page);color:var(--theme-text);accent-color:var(--theme-accent);
+  --theme-error-default:#9b3541; --theme-error-bg-default:#fce7ea; --theme-error-line-default:#e6a2ab;
+}
+[data-theme]:not([data-theme="mint"]) :is(.app,.welcome-flow) {background:var(--theme-page)}
+[data-theme]:not([data-theme="mint"]) :is(.card,.welcome-panel,.bottom) {
+  background:var(--theme-surface);border-color:var(--theme-line);color:var(--theme-text);box-shadow:none;
+}
+[data-theme]:not([data-theme="mint"]) :is(.muted,.tag,.today-count,.simple-progress-score span,.timeline-weekday,.weekly-label,.dow,.welcome-panel p,.welcome-secondary,.timeline-day,.weekly-day,.global-date-label,.global-arrow,.global-status-guide summary,.setting-label,.home-edit,.drag-handle,.nav) {
+  color:var(--theme-muted)!important;
+}
+[data-theme]:not([data-theme="mint"]) :is(.title,.label,.weekly-name,.simple-date-detail,.editor-options,.welcome-choice,.app input,.app select,.activity-editor-header h1) {color:var(--theme-text)}
+[data-theme]:not([data-theme="mint"]) :is(.brand strong,.simple-progress-score strong,.section,.global-today) {color:var(--theme-accent)}
+[data-theme]:not([data-theme="mint"]) :is(.btn:not(.outline):not(.ghost),.status-box.completed,.date.completed) {
+  background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;border-color:var(--theme-accent)!important;
+}
+[data-theme]:not([data-theme="mint"]) :is(.btn.outline,.field,.backbtn,.insight,.editor-name,.welcome-choice,.editor-day span,.timeline-day,.weekly-day,.simple-date-detail .detailhead,.global-view-switch,.date,.year-month) {
+  background:var(--theme-soft)!important;border-color:var(--theme-line)!important;color:var(--theme-text);
+}
+[data-theme]:not([data-theme="mint"]) :is(.editor-name .field,.global-view-switch button:not(.active),.home-manage-name) {background:transparent!important}
+[data-theme]:not([data-theme="mint"]) :is(.unified-progress-card .global-view-switch button.active,.bottom .nav.active,.timeline-day[aria-pressed="true"],.weekly-day.selected,.weekly-cell.selected,.editor-day input:checked + span,.welcome-choice:has(input:checked),.date.partial,.date.selected,.activity-calendar-card .year-grid .year-month.selected,.activity-calendar-card .year-grid .year-month.full,.activity-calendar-card .year-grid .year-month.some) {
+  background:var(--theme-picked)!important;border-color:var(--theme-accent)!important;color:var(--theme-text)!important;
+}
+[data-theme]:not([data-theme="mint"]) :is(.weekly-day.selected,.weekly-cell.selected) {box-shadow:none}
+[data-theme]:not([data-theme="mint"]) .weekly-day.selected {outline:1px solid var(--theme-accent);outline-offset:-1px}
+[data-theme]:not([data-theme="mint"]) :is(.weekly-day.today:not(.selected),.weekly-cell.today:not(.selected),.today-list .home-checkin:hover,.today-list .home-activity.done .home-checkin) {background:var(--theme-soft)!important}
+[data-theme]:not([data-theme="mint"]) :is(.today-list .home-activity.done .label,.activity-calendar-card .year-grid .year-month,.global-view-switch button:not(.active)) {color:var(--theme-text)!important}
+[data-theme]:not([data-theme="mint"]) .activity-calendar-card .year-grid .year-month:not(.full,.some,.selected) {background:var(--theme-soft)!important}
+[data-theme]:not([data-theme="mint"]) :is(.status-box.pending,.status-box.rest,.status-box.partial) {border-color:var(--theme-line)!important;color:var(--theme-muted)}
+[data-theme]:not([data-theme="mint"]) :is(.weekly-days .weekly-cell .status-box.rest,.status-box.partial) {background:var(--theme-soft)!important}
+[data-theme]:not([data-theme="mint"]) :is(.status-box.missed,.date.missed) {
+  background:var(--theme-error-bg,var(--theme-error-bg-default))!important;
+  border-color:var(--theme-error-line,var(--theme-error-line-default))!important;
+  color:var(--theme-error,var(--theme-error-default))!important;
+}
+[data-theme]:not([data-theme="mint"]) :is(.deletebtn,.editor-error) {color:var(--theme-error,var(--theme-error-default))}
+[data-theme]:not([data-theme="mint"]) :is(.progress,.timeline-track,.activity-calendar-card .year-grid .year-month-bar) {background:var(--theme-line)}
+[data-theme]:not([data-theme="mint"]) :is(.progress > div,.timeline-track > span,.activity-calendar-card .year-grid .year-month-bar i) {background:var(--theme-accent)}
+[data-theme]:not([data-theme="mint"]) :is(.divider,.global-status-guide,.unified-progress-card .activity-calendar-card,.activity-calendar-card .detail,.editor-options,.editor-name) {border-color:var(--theme-line)}
+[data-theme]:not([data-theme="mint"]) .divider {background:var(--theme-line)}
+[data-theme]:not([data-theme="mint"]) :is(.home-checkin input,.editor-options input,.welcome-choice input,.switch) {accent-color:var(--theme-accent)}
+[data-theme]:not([data-theme="mint"]) :focus-visible {outline-color:var(--theme-accent)!important}
