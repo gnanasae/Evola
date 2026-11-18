@@ -760,8 +760,9 @@ body, .welcome-flow { background: var(--evola-canvas); }
   }
 }
 body, .welcome-flow {
+  background-color: #edf0fa;
   background-repeat: no-repeat;
-  background-size: 100% max(100svh, 680px);
+  background-size: 100% 100%;
 }
 .card, .welcome-panel {
   background: linear-gradient(145deg, var(--evola-paper), color-mix(in srgb, var(--evola-paper) 55%, transparent)), var(--evola-paper);
@@ -802,6 +803,36 @@ body, .welcome-flow {
 .weekly-days .weekly-day.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent), inset 0 1px var(--evola-accent); }
 .weekly-days .weekly-cell.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent); }
 .weekly-days .weekly-row:last-child .weekly-cell.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent), inset 0 -1px var(--evola-accent); }
+.weekly-days .weekly-day { color: var(--evola-ink); border-color: var(--evola-accent) !important; }
+.weekly-days .weekly-day:not(.today):not(.selected) { background: var(--evola-tint) !important; }
+.weekly-days .weekly-day:focus-visible { outline-color: var(--evola-accent); }
+.status-box.completed, .activity-calendar-card .date.completed {
+  background: var(--evola-accent);
+  border-color: var(--evola-accent);
+  color: white;
+}
+.status-box.partial, .activity-calendar-card .date.partial {
+  background: var(--evola-selected);
+  border-color: var(--evola-accent);
+  color: var(--evola-ink);
+}
+.status-box.pending { border-color: var(--evola-line); }
+.status-box.rest, .weekly-days .weekly-cell .status-box.rest {
+  background: var(--evola-tint) !important;
+  border-color: var(--evola-line) !important;
+  color: var(--evola-muted);
+}
+.activity-calendar-card .date:is(.rest,.future,.today) { background: var(--evola-tint); color: var(--evola-muted); }
+.activity-calendar-card .date.selected { border-color: var(--evola-accent); }
+.activity-calendar-card .year-grid .year-month {
+  background: var(--evola-tint) !important;
+  border-color: var(--evola-line) !important;
+  color: var(--evola-ink) !important;
+}
+.activity-calendar-card .year-grid .year-month:is(.full,.some,.selected) { background: var(--evola-selected) !important; }
+.activity-calendar-card .year-grid .year-month.selected { border-color: var(--evola-accent) !important; }
+.activity-calendar-card .year-grid .year-month-bar { background: var(--evola-selected); }
+.activity-calendar-card .year-grid .year-month-bar i { background: var(--evola-accent); }
 .today-track, .period-completion, .timeline-track { background: var(--evola-selected); }
 .home-checkin input, .welcome-choice input, .glass-setting input { accent-color: var(--evola-accent); }
 .glass-setting { font-weight: 600; }
