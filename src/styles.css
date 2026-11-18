@@ -691,3 +691,49 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 }
 .welcome-choice:has(input:checked) { background: #eff6f1; }
 .welcome-choice input { width: 19px; height: 19px; margin: 0; accent-color: #168451; }
+
+/* Light, translucent surfaces shared by the app and onboarding */
+:root {
+  --evola-paper: #ffffffbc;
+  --evola-raised: #ffffffeb;
+  --evola-line: #27563e24;
+  --evola-tint: #3684620d;
+  --evola-selected: #338a5f25;
+  --evola-ink: #17382a;
+  --evola-muted: #496658;
+  --evola-accent: #176c49;
+  --evola-canvas: radial-gradient(ellipse at 12% 0%, #e0f1e5, #f6faf5 68%) no-repeat #f6faf5;
+  background: #f6faf5;
+  color: var(--evola-ink);
+}
+body, .welcome-flow { background: var(--evola-canvas); }
+.card, .welcome-panel {
+  background: var(--evola-paper);
+  border-color: var(--evola-line);
+  box-shadow: none;
+}
+.bottom {
+  background: var(--evola-raised);
+  border-color: var(--evola-line);
+}
+.muted, .tag, .today-count, .simple-progress-score span, .welcome-panel p { color: var(--evola-muted); }
+.brand strong, .simple-progress-score strong { color: var(--evola-accent); }
+.btn:not(.outline):not(.ghost) { background: var(--evola-accent); }
+.btn.outline, .editor-name, .editor-skip-entry .field, .editor-time .field {
+  background: var(--evola-paper);
+  border-color: var(--evola-line);
+}
+.editor-name .field { background: transparent; }
+.editor-day span, .welcome-choice, .weekly-timeline .timeline-day,
+.unified-progress-card .simple-date-detail .detailhead { background: var(--evola-tint); }
+.editor-day input:checked + span, .welcome-choice:has(input:checked),
+.weekly-timeline .timeline-day[aria-pressed="true"] { background: var(--evola-selected); }
+.today-list .home-checkin:hover, .today-list .home-activity.done .home-checkin { background: var(--evola-tint); }
+.today-list .home-manage-name:hover { background: transparent; }
+.bottom .nav.active, .unified-progress-card .global-view-switch button.active {
+  background: var(--evola-selected) !important;
+  color: var(--evola-accent) !important;
+}
+.unified-progress-card .global-view-switch { background: var(--evola-tint) !important; }
+.today-track, .period-completion, .timeline-track { background: #36846229; }
+.today-track > div, .period-completion > div, .timeline-track > span { background: var(--evola-accent); }
