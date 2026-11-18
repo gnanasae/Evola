@@ -753,12 +753,21 @@ body, .welcome-flow { background: var(--evola-canvas); }
     --evola-selected: color-mix(in srgb, var(--glass-tint) 34%, transparent);
     --evola-accent: color-mix(in srgb, var(--glass-tint) 29%, #152c4a);
     --evola-canvas:
-      radial-gradient(ellipse at 4% 8%, color-mix(in srgb, var(--glass-tint) 47%, white), transparent 68%),
-      radial-gradient(ellipse at 96% 90%, color-mix(in srgb, var(--glass-tint) 24%, #eee8ff), transparent 67%),
-      #f4f8ff;
+      radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--glass-tint) 68%, white), transparent 63%),
+      radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--glass-tint) 27%, #7de1d1), transparent 65%),
+      radial-gradient(ellipse at 100% 88%, color-mix(in srgb, var(--glass-tint) 20%, #a99ce8), transparent 68%),
+      linear-gradient(145deg, #eef8ff, #edf0fa);
   }
 }
-.card, .welcome-panel { box-shadow: inset 0 1px 0 #ffffffe3; }
+body, .welcome-flow {
+  background-repeat: no-repeat;
+  background-size: 100% max(100svh, 680px);
+}
+.card, .welcome-panel {
+  background: linear-gradient(145deg, var(--evola-paper), color-mix(in srgb, var(--evola-paper) 55%, transparent)), var(--evola-paper);
+  border-color: #ffffffc9;
+  box-shadow: inset 0 1px 0 #ffffffe3, 0 10px 26px #263f6910;
+}
 .bottom {
   width: min(calc(100% - 24px), 310px) !important;
   left: 50%;
@@ -766,23 +775,33 @@ body, .welcome-flow { background: var(--evola-canvas); }
   bottom: max(10px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   padding: 5px !important;
-  border: 1px solid #ffffffd4;
+  border: 1px solid #ffffffef;
   border-radius: 999px;
   background: var(--evola-raised);
-  box-shadow: inset 0 1px 1px white, 0 6px 20px #243f642b;
+  box-shadow: inset 0 2px 2px #fffffff0, inset 0 -2px 4px #ffffffc9,
+    inset 0 -5px 10px #5c91cc35, 0 10px 24px #243f6440;
 }
 @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) {
   .bottom {
-    background: linear-gradient(160deg, #ffffff80, var(--evola-paper) 70%, var(--evola-selected));
-    -webkit-backdrop-filter: blur(14px) saturate(145%);
-    backdrop-filter: blur(14px) saturate(145%);
+    background: radial-gradient(ellipse at 16% 0%, #ffffffc9, transparent 62%),
+      linear-gradient(160deg, #f5fbff8c, var(--evola-paper) 69%, var(--evola-selected));
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+    backdrop-filter: blur(16px) saturate(155%);
   }
 }
 .bottom .nav { border-radius: 999px; color: var(--evola-muted); }
-.bottom .nav.active { box-shadow: inset 0 1px 1px #ffffffb3; }
+.bottom .nav.active {
+  background: linear-gradient(165deg, #ffffffa6, var(--evola-selected)) !important;
+  box-shadow: inset 0 1px 2px #ffffffed, inset 0 -1px 2px #598dc347, 0 2px 6px #324e7526;
+}
 .bottom .nav:focus-visible, .weekly-timeline .timeline-day:focus-visible { outline-color: var(--evola-accent); }
 .timeline-weekday, .weekly-timeline .timeline-day { color: var(--evola-ink); }
 .weekly-timeline .timeline-day[aria-pressed="true"], .editor-day input:checked + span { border-color: var(--evola-accent); }
+.weekly-days .weekly-day.today, .weekly-days .weekly-cell.today { background: var(--evola-tint) !important; }
+.weekly-days .weekly-day.selected, .weekly-days .weekly-cell.selected { background: var(--evola-selected) !important; }
+.weekly-days .weekly-day.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent), inset 0 1px var(--evola-accent); }
+.weekly-days .weekly-cell.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent); }
+.weekly-days .weekly-row:last-child .weekly-cell.selected { box-shadow: inset 1px 0 var(--evola-accent), inset -1px 0 var(--evola-accent), inset 0 -1px var(--evola-accent); }
 .today-track, .period-completion, .timeline-track { background: var(--evola-selected); }
 .home-checkin input, .welcome-choice input, .glass-setting input { accent-color: var(--evola-accent); }
 .glass-setting { font-weight: 600; }
