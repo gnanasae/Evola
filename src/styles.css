@@ -712,11 +712,54 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-accent:#a3c7ff; --theme-on-accent:#16243a;
   --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
 }
+:root[data-theme="aurora"] {
+  --theme-page:#f7f7ff; --theme-surface:#f7f7ff; --theme-soft:#f4f1ff; --theme-picked:#ddd8ff; --theme-line:#ddd8ff; --theme-text:#222b50; --theme-muted:#414c73; --theme-accent:#503ea0; --theme-light:#d9dcff; --theme-glow:#cef4ed;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="sorbet"] {
+  --theme-page:#fff9ed; --theme-surface:#fff9ed; --theme-soft:#fff1ed; --theme-picked:#ffd9dc; --theme-line:#ffd9dc; --theme-text:#472632; --theme-muted:#694352; --theme-accent:#a33d63; --theme-light:#fac7cf; --theme-glow:#ffdfb8;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="ink"] {
+  --theme-page:#111828; --theme-surface:#111828; --theme-soft:#202e42; --theme-picked:#294d63; --theme-line:#294d63; --theme-text:#eef8ff; --theme-muted:#bbcadf; --theme-accent:#9ae5ce; --theme-light:#2d345f; --theme-glow:#1a4246;
+  --theme-on-accent:#111828; color-scheme:dark;
+}
+:root[data-theme="glacier"] {
+  --theme-page:#f3fbff; --theme-surface:#f3fbff; --theme-soft:#effaff; --theme-picked:#ccecf5; --theme-line:#ccecf5; --theme-text:#18364c; --theme-muted:#38586c; --theme-accent:#095f85; --theme-light:#bce8fb; --theme-glow:#d5f8f4;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="matcha"] {
+  --theme-page:#fafaf0; --theme-surface:#fafaf0; --theme-soft:#f0f6e6; --theme-picked:#d2e8bc; --theme-line:#d2e8bc; --theme-text:#253a24; --theme-muted:#445842; --theme-accent:#396432; --theme-light:#d7e9b6; --theme-glow:#e6efd3;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="rose"] {
+  --theme-page:#fff7fa; --theme-surface:#fff7fa; --theme-soft:#fff2f8; --theme-picked:#f5d4e5; --theme-line:#f5d4e5; --theme-text:#422936; --theme-muted:#694858; --theme-accent:#913d64; --theme-light:#efc5de; --theme-glow:#fbe0e4;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="dune"] {
+  --theme-page:#fffaef; --theme-surface:#fffaef; --theme-soft:#fff6e4; --theme-picked:#f3dbac; --theme-line:#f3dbac; --theme-text:#45301e; --theme-muted:#63482d; --theme-accent:#835318; --theme-light:#f4d394; --theme-glow:#fce7c9;
+  --theme-on-accent:#fff;
+}
+:root[data-theme="orchid"] {
+  --theme-page:#211629; --theme-surface:#211629; --theme-soft:#392741; --theme-picked:#603e70; --theme-line:#603e70; --theme-text:#fbf1ff; --theme-muted:#d6bbde; --theme-accent:#f3b5f5; --theme-light:#503458; --theme-glow:#47243e;
+  --theme-on-accent:#211629; color-scheme:dark;
+}
+:root[data-theme="lagoon"] {
+  --theme-page:#102c33; --theme-surface:#102c33; --theme-soft:#173e45; --theme-picked:#245c64; --theme-line:#245c64; --theme-text:#e6fcff; --theme-muted:#afd5d8; --theme-accent:#77e7dd; --theme-light:#1c5365; --theme-glow:#194d4c;
+  --theme-on-accent:#102c33; color-scheme:dark;
+}
+:root[data-theme="mono"] {
+  --theme-page:#222; --theme-surface:#222; --theme-soft:#303030; --theme-picked:#484848; --theme-line:#484848; --theme-text:#f1f1f1; --theme-muted:#c6c6c6; --theme-accent:#f8f8f8; --theme-light:#393939; --theme-glow:#2a2a2a;
+  --theme-on-accent:#222; color-scheme:dark;
+}
 :root[data-theme]:not([data-theme="mint"]) {
   background:var(--theme-page);color:var(--theme-text);accent-color:var(--theme-accent);
   --theme-error-default:#9b3541; --theme-error-bg-default:#fce7ea; --theme-error-line-default:#e6a2ab;
 }
-[data-theme]:not([data-theme="mint"]) :is(.app,.welcome-flow) {background:var(--theme-page)}
+[data-theme]:not([data-theme="mint"]) :is(.app,.welcome-flow) {
+  background:radial-gradient(ellipse at top right,var(--theme-light,transparent),transparent 62%),
+    radial-gradient(ellipse at bottom left,var(--theme-glow,transparent),transparent 66%),var(--theme-page);
+}
 [data-theme]:not([data-theme="mint"]) :is(.card,.welcome-panel,.bottom) {
   background:var(--theme-surface);border-color:var(--theme-line);color:var(--theme-text);box-shadow:none;
 }
@@ -754,3 +797,17 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 [data-theme]:not([data-theme="mint"]) .divider {background:var(--theme-line)}
 [data-theme]:not([data-theme="mint"]) :is(.home-checkin input,.editor-options input,.welcome-choice input,.switch) {accent-color:var(--theme-accent)}
 [data-theme]:not([data-theme="mint"]) :focus-visible {outline-color:var(--theme-accent)!important}
+[data-theme]:not([data-theme="mint"]) :is(.today-card,.unified-progress-card,.activity-editor,.welcome-panel) {
+  background:radial-gradient(ellipse at top right,var(--theme-light,transparent),transparent 64%),
+    radial-gradient(ellipse at bottom left,var(--theme-glow,transparent),transparent 66%),var(--theme-surface);
+}
+[data-theme]:not([data-theme="mint"]) :is(.track-calendar-input,.global-today) {
+  background:var(--theme-soft);border-color:var(--theme-line);color:var(--theme-text);
+}
+[data-theme]:not([data-theme="mint"]) :is(.guide-chevron,.manage-chevron,.empty,.note,.welcome-panel .welcome-secondary) {color:var(--theme-muted)!important}
+[data-theme]:not([data-theme="mint"]) .evola-sprout-mark {stroke:var(--theme-accent)!important}
+[data-theme]:not([data-theme="mint"]) .evola-sprout-mark path[fill] {fill:var(--theme-picked)}
+[data-theme]:not([data-theme="mint"]) .editor-name:focus-within {outline-color:var(--theme-accent)}
+:root:is([data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
+  --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
+}

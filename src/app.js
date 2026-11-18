@@ -226,6 +226,16 @@ const themes = {
   ocean: 'Ocean',
   lavender: 'Lavender',
   dusk: 'Dusk · Dark',
+  aurora: 'Aurora',
+  sorbet: 'Sunset Sorbet',
+  ink: 'Midnight Ink',
+  glacier: 'Glacier',
+  matcha: 'Matcha',
+  rose: 'Rose Quartz',
+  dune: 'Golden Dune',
+  orchid: 'Orchid Night',
+  lagoon: 'Deep Lagoon',
+  mono: 'Graphite',
 };
 
 function selectedTheme() {
@@ -243,7 +253,14 @@ function themePicker() {
 }
 
 function applyTheme() {
-  document.documentElement.dataset.theme = selectedTheme();
+  const root = document.documentElement;
+  const theme = selectedTheme();
+  if (root.dataset.theme === theme) return;
+  root.dataset.theme = theme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.content = theme === 'mint' ? '#f3f8f5' : getComputedStyle(root).getPropertyValue('--theme-page').trim();
+  }
 }
 
 document.addEventListener('change', ({target}) => {
