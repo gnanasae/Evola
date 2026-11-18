@@ -528,13 +528,13 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .home-progress-card .home-insight .insight-sparkle{width:14px!important;height:14px!important;flex:0 0 14px!important;align-self:center!important}
 .home-progress-card .home-insight span{font-size:13px!important;line-height:19px!important}
 /* Weekly Activity Details */
-.weekly-detail{grid-template-columns:110px minmax(0,1fr)!important;gap:5px!important}
-.weekly-days,.weekly-days>.weekly-row{width:270px!important;min-width:270px!important;max-width:270px!important}
-.weekly-days>.weekly-row{grid-template-columns:repeat(7,36px)!important;gap:3px!important;height:38px!important}
-.weekly-days>.weekly-row:first-child{height:36px!important}
-.weekly-days .weekly-day{height:36px!important;width:36px!important;background:#f0f2f1!important;border-radius:7px!important}
+.weekly-detail{grid-template-columns:clamp(116px,27vw,166px) minmax(0,1fr)!important;gap:12px!important}
+.weekly-days,.weekly-days>.weekly-row{width:100%!important;min-width:288px!important;max-width:none!important}
+.weekly-days>.weekly-row{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px!important;height:43px!important}
+.weekly-days>.weekly-row:first-child{height:40px!important}
+.weekly-days .weekly-day{height:40px!important;width:100%!important;min-width:0!important;max-width:none!important;background:#f0f2f1!important;border-radius:7px!important}
 .weekly-days .weekly-day.today{background:#e3f3e9!important;border-color:#168653!important}
-.weekly-days .weekly-cell{width:36px!important;height:38px!important}
+.weekly-days .weekly-cell{width:100%!important;min-width:0!important;max-width:none!important;height:43px!important}
 .weekly-days .weekly-day.today,.weekly-days .weekly-cell.today{background:#eef7f1!important}
 .weekly-days .weekly-day.selected,.weekly-days .weekly-cell.selected{background:#dcefe3!important}
 .weekly-days .weekly-day.selected,.weekly-days .weekly-day.today{border-radius:7px 7px 0 0!important}
@@ -545,9 +545,11 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .weekly-days .weekly-row:last-child .weekly-cell:is(.selected,.today){border-radius:0 0 7px 7px!important}
 .weekly-days .weekly-row:only-child .weekly-day:is(.selected,.today){border-radius:7px!important}
 .weekly-days .weekly-day:focus-visible{outline:2px solid #168451;outline-offset:-3px}
-.weekly-days .weekly-cell .status-box{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;max-width:21px!important;max-height:21px!important}
-.weekly-names .weekly-label{height:36px!important}
-.weekly-names .weekly-name{height:38px!important}
+.weekly-days .weekly-cell .status-box{width:19px!important;height:19px!important;min-width:19px!important;min-height:19px!important;max-width:19px!important;max-height:19px!important}
+.weekly-days .weekly-cell .status-box.pending{border-color:#c6d6cc}
+.weekly-names .weekly-label{height:40px!important;min-height:40px!important;max-height:40px!important}
+.weekly-names .weekly-name{height:43px!important;min-height:43px!important;max-height:43px!important}
+@media (max-width:380px){.weekly-detail{gap:7px!important}}
 
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden} #backup-message:empty{display:none}
 
