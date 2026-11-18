@@ -809,7 +809,3 @@ body, .welcome-flow {
 .glass-range { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .glass-range input { width: clamp(70px, 27vw, 160px); margin: 0; }
 .glass-range output { min-width: 3ch; color: var(--evola-muted); text-align: end; font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-transparency: reduce) {
-  :root { --evola-paper: #f9fbff; --evola-canvas: #f4f8ff; }
-  .bottom { background: #f2f7ff; backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
