@@ -305,3 +305,11 @@ stablePointer('pointerup',302);
 assert.deepEqual(copy(stable.audit.state.habits.map(h=>h.id)),[2,1,3],'drop uses the frozen target rather than animated hit testing');
 
 assert.equal(stableRows[0].row.parentElement.classList.contains('is-dropping'),false,'drop marker is removed on release');
+
+const smartIcons=app(fixture());
+for(const [name,expected] of [['Cycle to work','🚴'],['Coffee break','☕'],['Learn Spanish','🌐'],['Read a novel','📖'],['Photography practice','📷']]){
+ smartIcons.audit.startEdit(null);smartIcons.audit.draft({name});smartIcons.click({action:'save-edit'});
+ assert.equal(smartIcons.audit.state.habits.at(-1).icon,expected,'suggest matching icon for '+name);
+}
+smartIcons.audit.startEdit(null);smartIcons.audit.draft({name:'Cycle to work'});smartIcons.click({pickIcon:'🎯'});smartIcons.click({action:'save-edit'});
+assert.equal(smartIcons.audit.state.habits.at(-1).icon,'🎯','manual icon overrides automatic suggestion');
