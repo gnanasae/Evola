@@ -48,7 +48,7 @@ function app(saved) {
       home, progress:()=>progressPage(),
     };`,context);
   return {audit:context.audit, document, fields, storage,
-    click(dataset,className=''){const target={dataset,classList:{contains:name=>name===className},closest(){return this;}};
+    click(dataset,className=''){const target={dataset,classList:{contains:name=>name===className},closest(selector){if(selector==='.weekly-days')return ['weekly-day','weekly-cell'].includes(className)?{}:null;return this;}};
       const event={target,preventDefault(){this.defaultPrevented=true},stopImmediatePropagation(){this.stopped=true}};for(const fn of events.click??[]){fn(event);if(event.stopped)break;}},
     change(dataset,value,type='select-one',id=''){const target={dataset,value,type,id,checked:value,checkValidity:()=>true};
       for(const fn of events.change??[])fn({target});},
@@ -103,10 +103,10 @@ assert.equal(test.fields.get('editError').hidden,false);
 test.audit.draft({days:[1,1,1,1,1,1,1]});
 test.click({action:'save-edit'});
 assert.equal(test.audit.state.habits.length,4);
-assert.equal(test.audit.state.habits[3].id,4);
-assert.equal(test.audit.state.habits[3].icon,'📖');
+assert.equal(test.audit.state.habits[0].id,4);
+assert.equal(test.audit.state.habits[0].icon,'📖');
 test.audit.moveActivity(1,4);
-assert.deepEqual(copy(test.audit.state.habits.map(h=>h.id)),[2,3,4,1]);
+assert.deepEqual(copy(test.audit.state.habits.map(h=>h.id)),[1,4,2,3]);
 assert.equal(test.audit.state.records['2026-11-16'][1],true);
 test.audit.startEdit(1);test.click({action:'delete-edit'});
 assert.equal(test.audit.state.habits.some(h=>h.id===1),false);
@@ -149,7 +149,7 @@ assert.equal(blankTime.audit.state.habits[0].time,'07:00','disabled reminder rec
 const newAcrossMidnight=app(fixture());
 newAcrossMidnight.audit.startEdit(null);newAcrossMidnight.audit.draft({name:'Read'});
 newAcrossMidnight.advance('2026-11-20T08:00:00');newAcrossMidnight.click({action:'save-edit'});
-assert.equal(newAcrossMidnight.audit.state.habits.at(-1).created,'2026-11-20','new activity creation is its save date');
+assert.equal(newAcrossMidnight.audit.state.habits.find(h=>h.name==='Read').created,'2026-11-20','new activity creation is its save date');
 
 // Exercise the Home event handler, including completion order, undo and mode guards.
 const home=app(fixture());
@@ -309,10 +309,10 @@ assert.equal(stableRows[0].row.parentElement.classList.contains('is-dropping'),f
 const smartIcons=app(fixture());
 for(const [name,expected] of [['Cycle to work','🚴'],['Coffee break','☕'],['Learn Spanish','🌐'],['Read a novel','📖'],['Photography practice','📷']]){
  smartIcons.audit.startEdit(null);smartIcons.audit.draft({name});smartIcons.click({action:'save-edit'});
- assert.equal(smartIcons.audit.state.habits.at(-1).icon,expected,'suggest matching icon for '+name);
+ assert.equal(smartIcons.audit.state.habits[0].icon,expected,'suggest matching icon for '+name);
 }
 smartIcons.audit.startEdit(null);smartIcons.audit.draft({name:'Cycle to work'});smartIcons.click({pickIcon:'🎯'});smartIcons.click({action:'save-edit'});
-assert.equal(smartIcons.audit.state.habits.at(-1).icon,'🎯','manual icon overrides automatic suggestion');
+assert.equal(smartIcons.audit.state.habits[0].icon,'🎯','manual icon overrides automatic suggestion');
 
 const appearance=app(fixture());
 appearance.click({appearance:'iconStyle',value:'outline'});
@@ -421,3 +421,28 @@ console.log('Blank-screen swipe checks passed for app whitespace and document ba
 const mouseSwipe=app(fixture());mouseSwipe.fields.get('welcome').hidden=true;
 for(const [type,x] of [['pointerdown',280],['pointermove',140],['pointerup',60]])mouseSwipe.fire(type,{target:mouseSwipe.document.body,pointerType:'mouse',button:0,pointerId:20,isPrimary:true,cancelable:true,clientX:x,clientY:500});
 assert.equal(mouseSwipe.fields.get('app-status').textContent,'Progress page','primary mouse drag works on blank background');
+
+
+// Any weekly cell selects its date; outside taps clear selection without editing.
+const columnTap=app(fixture());columnTap.click({page:'Progress'});
+const columnRecords=copy(columnTap.audit.state.records);
+assert.equal((columnTap.audit.progress().match(/class="weekly-cell[^"\n]*" data-date-select=/g)||[]).length,21,'all activity cells carry their column date');
+columnTap.click({dateSelect:'2026-11-18'},'weekly-cell');
+assert.equal(columnTap.audit.selected,'2026-11-18','tap within a cell selects the day');
+assert.equal((columnTap.audit.progress().match(/class="weekly-cell[^"\n]*selected/g)||[]).length,3,'entire selected column is highlighted');
+columnTap.click({});
+assert.equal(columnTap.audit.selected,'','tap outside clears selection');
+assert.doesNotMatch(columnTap.audit.progress(),/class="weekly-(?:day|cell)[^"]*selected/,'no column remains selected');
+columnTap.click({dateSelect:'2026-11-20'},'weekly-cell');
+assert.equal(columnTap.audit.selected,'2026-11-20','future column can be inspected');
+assert.deepEqual(copy(columnTap.audit.state.records),columnRecords,'column selection is read-only');
+columnTap.click({period:'month'});columnTap.click({dateSelect:'2026-11-18'});columnTap.click({});
+assert.equal(columnTap.audit.selected,'2026-11-18','month selection is preserved on outside taps');
+console.log('Column selection checks passed: whole-cell selection, full-column highlight, outside clearing and read-only records.');
+
+
+const newest=app(fixture()),oldOrder=copy(newest.audit.state.habits.map(h=>h.id)),oldRecords=copy(newest.audit.state.records);
+newest.audit.startEdit(null);newest.audit.draft({name:'Evening stretch'});newest.click({action:'save-edit'});
+assert.equal(newest.audit.state.habits[0].name,'Evening stretch','newly added activity appears first');
+assert.deepEqual(copy(newest.audit.state.habits.slice(1).map(h=>h.id)),oldOrder,'existing manual order stays intact');
+assert.deepEqual(copy(newest.audit.state.records),oldRecords,'adding at top preserves check-in history');

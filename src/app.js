@@ -217,7 +217,7 @@ function moveProgressPeriod(delta) {
 function weeklyDetailGrid(start){
  const days=Array.from({length:7},(_,i)=>dateAdd(start,i));
  const habits=state.habits.filter(h=>days.some(d=>scheduled(h,d)));
- return `<div class="weekly-detail"><div class="weekly-names"><div class="weekly-label">Activity</div>${habits.map(h=>`<div class="weekly-name"><span>${activityIcon(h.icon)}</span><span title="${esc(h.name)}">${esc(h.name)}</span></div>`).join('')}</div><div class="weekly-scroll" id="weeklyDetailScroll"><div class="weekly-days"><div class="weekly-row weekly-header">${days.map(d=>{const key=iso(d),st=stats(d),label=key>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled';return `<button class="weekly-day ${key===dayKey?'today':''} ${key===selectedDate?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}, ${label}" aria-pressed="${key===selectedDate}"${key===dayKey?' aria-current="date"':''}><span>${weekdayShort.format(d).slice(0,1)}</span><b>${d.getDate()}</b><small>${key>dayKey||!st.total?'—':st.rate+'%'}</small></button>`}).join('')}</div>${habits.map(h=>`<div class="weekly-row">${days.map(d=>`<div class="weekly-cell ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}">${statusBox(activityDayStatus(h,d))}</div>`).join('')}</div>`).join('')}</div></div></div>${habits.length?'':'<p class="muted">No activities scheduled this week.</p>'}`;
+ return `<div class="weekly-detail"><div class="weekly-names"><div class="weekly-label">Activity</div>${habits.map(h=>`<div class="weekly-name"><span>${activityIcon(h.icon)}</span><span title="${esc(h.name)}">${esc(h.name)}</span></div>`).join('')}</div><div class="weekly-scroll" id="weeklyDetailScroll"><div class="weekly-days"><div class="weekly-row weekly-header">${days.map(d=>{const key=iso(d),st=stats(d),label=key>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled';return `<button class="weekly-day ${key===dayKey?'today':''} ${key===selectedDate?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}, ${label}" aria-pressed="${key===selectedDate}"${key===dayKey?' aria-current="date"':''}><span>${weekdayShort.format(d).slice(0,1)}</span><b>${d.getDate()}</b><small>${key>dayKey||!st.total?'—':st.rate+'%'}</small></button>`}).join('')}</div>${habits.map(h=>`<div class="weekly-row">${days.map(d=>`<div class="weekly-cell ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}" data-date-select="${iso(d)}">${statusBox(activityDayStatus(h,d))}</div>`).join('')}</div>`).join('')}</div></div></div>${habits.length?'':'<p class="muted">No activities scheduled this week.</p>'}`;
 }
 function progressLegend(){return `<div class="progress-legend" aria-label="Progress colors"><span><i class="legend-completed"></i>Completed</span><span><i class="legend-partial"></i>In progress · light to dark</span><span><i class="legend-missed" aria-hidden="true">×</i>Missed</span></div>`}
 function progress(section){
@@ -329,6 +329,7 @@ function navigatePage(next,fromSwipe=false){
  if(!['Home','Progress','Settings'].includes(next)||next===page)return;
  const previous=page;
  page=next;activityScreen='list';expanded=false;periodPickerOpen=false;completedExpanded=false;
+ if(next==='Progress'&&period==='week')selectedDate=periodOffset===0?dayKey:(selectedDate||iso(periodRange().start));
  render();window.scrollTo(0,0);
  const view=document.getElementById('view');
  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -373,7 +374,7 @@ document.addEventListener('click',e=>{if(Date.now()<swipeClickUntil){e.preventDe
 window.addEventListener('blur',clearPageSwipe);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPageSwipe()});
 
-document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.appearance){const key=t.dataset.appearance,value=t.dataset.value;const valid=key==='theme'?Object.hasOwn(themes,value):key==='iconStyle'?['outline','duotone'].includes(value):key==='strikeStyle'&&['simple','adaptive'].includes(value);if(valid){state.settings[key]=value;save();render()}return}if(t.dataset.homeComplete!==undefined){
+document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(page==='Progress'&&period==='week'&&selectedDate&&!e.target.closest('.weekly-days')&&(!t||(!t.dataset.action&&!t.dataset.period&&!t.dataset.page&&!t.dataset.dateSelect))){selectedDate='';render();}if(!t)return;if(t.dataset.appearance){const key=t.dataset.appearance,value=t.dataset.value;const valid=key==='theme'?Object.hasOwn(themes,value):key==='iconStyle'?['outline','duotone'].includes(value):key==='strikeStyle'&&['simple','adaptive'].includes(value);if(valid){state.settings[key]=value;save();render()}return}if(t.dataset.homeComplete!==undefined){
   if(page!=='Home'||manage||activityScreen!=='list')return;
   const id=Number(t.dataset.homeComplete),habit=todays().find(h=>h.id===id);
   if(!habit)return;
@@ -390,7 +391,7 @@ document.addEventListener('click',e=>{let t=e.target.closest('button,[data-actio
 }
 if(t.dataset.dateSelect){
   selectedDate=t.dataset.dateSelect;expanded=false;render(true);
-  const region=t.classList.contains('weekly-day')?'.weekly-days':'.activity-calendar-card .cal';
+  const region=period==='week'?'.weekly-days':'.activity-calendar-card .cal';
   document.querySelector(`${region} [data-date-select="${selectedDate}"]`)?.focus({preventScroll:true});
   return;
 }
@@ -420,7 +421,7 @@ if(!draft.name.trim()||!draft.days.some(Boolean)){
   if(error){error.hidden=false;error.textContent=draft.name.trim()?'Choose at least one day.':'Enter an activity name.'}
   document.querySelector(draft.name.trim()?'[data-editor-day]':'#editName')?.focus();
   return;
-}draft.name=draft.name.trim();if(editNew){draft.created=dayKey;if(!draft.iconManual)draft.icon=suggestedActivityIcon(draft.name);const usedIds=new Set(state.habits.map(h=>h.id));draft.id=1;while(usedIds.has(draft.id))draft.id++;state.habits.push(draft)}else{let idx=state.habits.findIndex(x=>x.id===editId);if(idx>=0){const old=state.habits[idx];const changed=JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([draft.days,draft.skips,draft.paused]);if(changed){const history=old.scheduleHistory||[{effective:old.created||'0001-01-01',days:old.days,skips:old.skips||[],paused:old.paused}];draft.scheduleHistory=[...history.filter(x=>x.effective!==dayKey),{effective:dayKey,days:[...draft.days],skips:[...(draft.skips||[])],paused:draft.paused}]}state.habits[idx]=draft}}save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='ask-delete'){syncDraft();deleteConfirm=true};if(a==='cancel-delete'){syncDraft();deleteConfirm=false};if(a==='delete-edit'){state.habits=state.habits.filter(x=>x.id!==editId);for(const rec of Object.values(state.records))delete rec[editId];save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='add'){startEdit(null);return}if(a==='calendar-picker')calendarPickerOpen=!calendarPickerOpen;if(a==='period-picker')periodPickerOpen=!periodPickerOpen;if(a==='calendar-today'){calOffset=0;selectedDate=dayKey;expanded=false}if(a==='prev-month'){calOffset--;selectedDate='';expanded=false}if(a==='next-month'&&calOffset<0){calOffset++;selectedDate='';expanded=false}if(a==='period-today'){periodOffset=0;selectedDate=dayKey;expanded=false;periodPickerOpen=false}
+}draft.name=draft.name.trim();if(editNew){draft.created=dayKey;if(!draft.iconManual)draft.icon=suggestedActivityIcon(draft.name);const usedIds=new Set(state.habits.map(h=>h.id));draft.id=1;while(usedIds.has(draft.id))draft.id++;state.habits.unshift(draft)}else{let idx=state.habits.findIndex(x=>x.id===editId);if(idx>=0){const old=state.habits[idx];const changed=JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([draft.days,draft.skips,draft.paused]);if(changed){const history=old.scheduleHistory||[{effective:old.created||'0001-01-01',days:old.days,skips:old.skips||[],paused:old.paused}];draft.scheduleHistory=[...history.filter(x=>x.effective!==dayKey),{effective:dayKey,days:[...draft.days],skips:[...(draft.skips||[])],paused:draft.paused}]}state.habits[idx]=draft}}save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='ask-delete'){syncDraft();deleteConfirm=true};if(a==='cancel-delete'){syncDraft();deleteConfirm=false};if(a==='delete-edit'){state.habits=state.habits.filter(x=>x.id!==editId);for(const rec of Object.values(state.records))delete rec[editId];save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='add'){startEdit(null);return}if(a==='calendar-picker')calendarPickerOpen=!calendarPickerOpen;if(a==='period-picker')periodPickerOpen=!periodPickerOpen;if(a==='calendar-today'){calOffset=0;selectedDate=dayKey;expanded=false}if(a==='prev-month'){calOffset--;selectedDate='';expanded=false}if(a==='next-month'&&calOffset<0){calOffset++;selectedDate='';expanded=false}if(a==='period-today'){periodOffset=0;selectedDate=dayKey;expanded=false;periodPickerOpen=false}
 if(a==='prev-period')moveProgressPeriod(-1);
 if(a==='next-period')moveProgressPeriod(1);
 if(a==='expand')expanded=!expanded;if(a==='reset')resetOpen=true;if(a==='cancel-reset')resetOpen=false;if(a==='confirm-reset'){state.records={};resetOpen=false;save()}if(a==='about')aboutOpen=!aboutOpen;if(a==='export-backup'){exportBackup(state);return}if(a==='import-backup'){document.getElementById('backup-file').click();return}if(a==='welcome'){showWelcome(true);return}render();document.querySelector(`[data-action="${a}"]`)?.focus({preventScroll:true});});document.addEventListener('input',e=>{if(e.target.id==='strikeWidth'){const width=Math.max(1,Math.min(5,Number(e.target.value)||2));state.settings.strikeWidth=width;document.documentElement.style.setProperty('--strike-width',width+'px');const output=document.querySelector('label[for="strikeWidth"] output');if(output)output.textContent=width+' px';return}if(e.target.id==='editName'&&!draft.iconManual&&(editNew||draft.iconAuto)){draft.icon=suggestedActivityIcon(e.target.value);const el=document.getElementById('suggestedIcon');if(el)el.innerHTML=activityIcon(draft.icon)}});document.addEventListener('change',e=>{let t=e.target;if(t.id==='backup-file'){restoreBackup(t.files[0]);return}if(t.id==='historyMonthPicker'&&t.value){const [y,m]=t.value.split('-').map(Number);calOffset=(y-today.getFullYear())*12+m-1-today.getMonth();selectedDate='';calendarPickerOpen=false;render();return}if(t.id==='periodDatePicker'&&t.value){
@@ -448,36 +449,60 @@ document.addEventListener('pointerup',e=>{const t=touchDrag;if(!t||e.pointerId!=
 document.addEventListener('pointercancel',clearDrag);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDrag()});
 function suggestedActivityIcon(name){const n=String(name||'').toLowerCase().trim();const rules=[[/\btea\b|coffee|caffeine/,'☕'],[/salad/,'🥗'],[/vegetable|carrot/,'🥕'],[/email|inbox/,'💌'],[/paint|draw|sketch|artwork/,'🎨'],[/photo|camera/,'📷'],[/game|gaming/,'🎮'],[/puzzle|chess|sudoku/,'🧩'],[/goal|target|plan/,'🎯'],[/dentist|dental/,'🦷'],[/doctor|checkup/,'🩺'],[/laundry|washing clothes/,'🧺'],[/travel|commut|bus|train/,'🚌'],[/language|spanish|french|english|hindi/,'🌐'],[/volunteer|help|donat/,'🤝'],[/fruit|apple|banana/,'🍎'],[/wash|face|shower|bath|skincare|brush|teeth|floss|hygiene/, '🫧'],[/yoga|stretch|pilates/, '🧘'],[/meditat|mindful|breath|pray/, '🪷'],[/run|jog|sprint/, '🏃'],[/gym|workout|exercise|weight|fitness|lift/, '🏋️'],[/walk|steps|hike/, '🚶'],[/cycl|bike|bicycle/, '🚴'],[/swim/, '🏊'],[/read|book|novel/, '📖'],[/study|learn|course|homework/, '📚'],[/water|hydrat|drink/, '💧'],[/sleep|bed|rest|nap/, '😴'],[/wake|morning|sunrise/, '🌅'],[/cook|meal|breakfast|lunch|dinner|food/, '🍳'],[/clean|tidy|laundry|organize/, '🧹'],[/code|program|develop|computer/, '💻'],[/journal|write|diary/, '✍️'],[/music|sing|guitar|piano/, '🎵'],[/garden|plant|flower/, '🌱'],[/pet|dog|cat/, '🐾'],[/shop|grocery/, '🛒'],[/work|office|email/, '💼'],[/save|budget|money|finance/, '💰'],[/medicine|vitamin|pill/, '💊'],[/call|family|friend/, '📞']];return rules.find(([re])=>re.test(n))?.[1]||'✨'}
 const starterActivities = [
-  { name:'Drink water', icon:'💧' },
-  { name:'Morning walk', icon:'🚶' },
-  { name:'Read 10 pages', icon:'📖' },
-  { name:'Meditation', icon:'🧘' },
+ {name:'Drink water',icon:'💧',category:'Wellbeing'},
+ {name:'Meditation',icon:'🪷',category:'Wellbeing'},
+ {name:'Journal',icon:'📝',category:'Wellbeing'},
+ {name:'Healthy breakfast',icon:'🍎',category:'Wellbeing'},
+ {name:'Skincare',icon:'✨',category:'Wellbeing'},
+ {name:'Bedtime routine',icon:'😴',category:'Wellbeing'},
+ {name:'Breathing practice',icon:'🧘',category:'Wellbeing'},
+ {name:'Wake up early',icon:'🌅',category:'Wellbeing'},
+ {name:'Morning walk',icon:'🚶',category:'Movement'},
+ {name:'Stretching',icon:'🧘',category:'Movement'},
+ {name:'Workout',icon:'💪',category:'Movement'},
+ {name:'Cycling',icon:'🚴',category:'Movement'},
+ {name:'Swimming',icon:'🏊',category:'Movement'},
+ {name:'Evening walk',icon:'🚶',category:'Movement'},
+ {name:'Outdoor break',icon:'🌱',category:'Movement'},
+ {name:'Dancing',icon:'🎵',category:'Movement'},
+ {name:'Read 10 pages',icon:'📖',category:'Growth'},
+ {name:'Study',icon:'📚',category:'Growth'},
+ {name:'Learn a language',icon:'🌐',category:'Growth'},
+ {name:'Practice music',icon:'🎵',category:'Growth'},
+ {name:'Plan the day',icon:'🎯',category:'Growth'},
+ {name:'Creative time',icon:'🎨',category:'Growth'},
+ {name:'Tidy your space',icon:'🧹',category:'Growth'},
+ {name:'Call family',icon:'📞',category:'Growth'},
 ];
+let starterCategory='Wellbeing';
 const welcomeSurface = document.getElementById('welcome');
 let replayingWelcome = false;
 let starterSelection = new Set();
 
-function renderWelcome(choose = false) {
-  document.getElementById('welcomeContent').innerHTML = choose ? `
-    <h1 id="welcomeHeading" tabindex="-1">Choose your activities</h1>
-    <p>Pick a few to start. You can add more anytime.</p>
-    <div class="welcome-choices">${starterActivities.map(({name, icon}, index) => `
-      <label class="welcome-choice">
-        <span aria-hidden="true">${icon}</span><span>${name}</span>
-        <input type="checkbox" data-starter="${index}" ${starterSelection.has(index)?'checked':''}>
-      </label>`).join('')}</div>
-    <button class="btn welcome-primary" type="button" data-welcome="finish">Go to Home</button>
-    <button class="welcome-secondary" type="button" data-welcome="back">Back</button>` : `
-    <h1 id="welcomeHeading" tabindex="-1">Welcome to Evola</h1>
-    <p>Tap to complete your daily activities and see your progress over time.</p>
-    <button class="btn welcome-primary" type="button" data-welcome="choose">Get started</button>
-    <button class="welcome-secondary" type="button" data-welcome="skip">Skip setup</button>`;
-  document.getElementById('welcomeHeading')?.focus({preventScroll:true});
+function starterFinishLabel(){return replayingWelcome?'Done':starterSelection.size?`Start with ${starterSelection.size} ${starterSelection.size===1?'activity':'activities'}`:'Start without activities'}
+function updateStarterCount(){
+ const count=welcomeSurface.querySelector('.welcome-selection-count');if(count)count.textContent=starterSelection.size+' selected';
+ const finish=welcomeSurface.querySelector('[data-welcome="finish"]');if(finish)finish.textContent=starterFinishLabel();
+}
+function renderWelcome(choose = false,focusHeading=true) {
+ document.getElementById('welcomeContent').innerHTML = choose ? `
+  <h1 id="welcomeHeading" tabindex="-1">Make it your routine</h1>
+  <p>Pick a few activities to start. You can change them anytime.</p>
+  <div class="starter-categories" role="group" aria-label="Activity category">${['Wellbeing','Movement','Growth'].map(category=>`<button type="button" data-starter-category="${category}" aria-pressed="${starterCategory===category}">${category}</button>`).join('')}</div>
+  <div class="starter-section-head"><h2>${starterCategory}</h2><span class="welcome-selection-count" role="status">${starterSelection.size} selected</span></div>
+  <div class="welcome-choices">${starterActivities.map(({name,icon,category},index)=>category===starterCategory?`<label class="welcome-choice"><span class="starter-icon" aria-hidden="true">${activityIcon(icon)}</span><span class="starter-name">${name}</span><input type="checkbox" data-starter="${index}" aria-label="${name}" ${starterSelection.has(index)?'checked':''}></label>`:'').join('')}</div>
+  <button class="btn welcome-primary" type="button" data-welcome="finish">${starterFinishLabel()}</button>
+  <button class="welcome-secondary" type="button" data-welcome="back">Back</button>` : `
+  <h1 id="welcomeHeading" tabindex="-1">Welcome to Evola</h1>
+  <p>Tap to complete your daily activities and see your progress over time.</p>
+  <button class="btn welcome-primary" type="button" data-welcome="choose">Get started</button>
+  <button class="welcome-secondary" type="button" data-welcome="skip">${replayingWelcome?'Close':'Skip setup'}</button>`;
+ if(focusHeading)document.getElementById('welcomeHeading')?.focus({preventScroll:true});
 }
 
 function showWelcome(replay = false, choose = false) {
   replayingWelcome = replay;
-  starterSelection = new Set([0, 1]);
+  starterSelection = new Set([0, 8]);starterCategory='Wellbeing';
   welcomeSurface.hidden = false;
   document.body.classList.add('welcome-open');
   document.querySelector('main').inert = true;
@@ -498,7 +523,7 @@ function finishWelcome(useSelection) {
   try { existingRoutine = localStorage.getItem('evola_v1') !== null; } catch {}
   if (!existingRoutine) {
     state.habits = useSelection ? starterActivities.flatMap((activity, index) =>
-      starterSelection.has(index) ? [{ ...activity, id:index+1, days:[1,1,1,1,1,1,1],
+      starterSelection.has(index) ? [{ name:activity.name,icon:activity.icon,id:index+1, days:[1,1,1,1,1,1,1],
         paused:false, created:dayKey, reminder:false, time:'07:00', skips:[] }] : []) : [];
     save();
   }
@@ -517,8 +542,11 @@ welcomeSurface.addEventListener('change', event => {
   const index = Number(input.dataset.starter);
   if (input.checked) starterSelection.add(index);
   else starterSelection.delete(index);
+  updateStarterCount();
 });
 welcomeSurface.addEventListener('click', event => {
+  const category=event.target.closest('[data-starter-category]')?.dataset.starterCategory;
+  if(['Wellbeing','Movement','Growth'].includes(category)){starterCategory=category;renderWelcome(true,false);welcomeSurface.querySelector(`[data-starter-category="${category}"]`)?.focus({preventScroll:true});return;}
   const action = event.target.closest('[data-welcome]')?.dataset.welcome;
   if (action === 'choose' || action === 'back') renderWelcome(action === 'choose');
   if (action === 'finish' || action === 'skip') finishWelcome(action === 'finish');
@@ -549,7 +577,16 @@ window.addEventListener('focus',refreshDay);
 window.addEventListener('pageshow',refreshDay);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 refreshDay();
-document.getElementById('topSettings').addEventListener('click',()=>{page='Settings';render();window.scrollTo(0,0)});
+// Keep the navigation transparent over the theme until it reaches the viewport edge.
+const navSentinel=document.getElementById('navSentinel');
+if(navSentinel&&window.IntersectionObserver){
+ const topInset=parseFloat(getComputedStyle(document.querySelector('.app-navigation')).top)||0;
+ const navObserver=new window.IntersectionObserver(([entry])=>{
+  document.querySelector('.app-navigation')?.classList.toggle('is-stuck',entry.boundingClientRect.top<topInset);
+ },{rootMargin:`-${topInset}px 0px 0px 0px`,threshold:0});
+ navObserver.observe(navSentinel);
+}
+document.getElementById('topSettings').addEventListener('click',()=>{selectedDate='';page='Settings';render();window.scrollTo(0,0)});
 render();
 try {
   if (localStorage.getItem('evola_setup_done_v1') !== 'yes') {
