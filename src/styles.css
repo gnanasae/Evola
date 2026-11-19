@@ -841,6 +841,10 @@ html[data-theme] .activity-calendar-card .cal .date.missed {background:#fce7eb!i
 #view .activity-calendar-card .cal .date.completed {background:#168451!important;color:white!important;border-color:#168451!important}
 #view .activity-calendar-card .cal .date.partial {background:#fff0d8!important;color:#864809!important;border-color:#e9b96d!important}
 #view .activity-calendar-card .cal .date.missed {background:#fce7eb!important;color:#9e3046!important;border-color:#eab3be!important}
+.today-list .home-activity.done .label {text-decoration:none;opacity:1}
+.activity-summary {display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:8px 4px;border-bottom:1px solid #8b9b8c33;font:inherit}
+.activity-summary.is-complete span:last-child {text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.65}
+.week-completion {display:grid;place-items:center}
 :root:is([data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
   --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
 }
