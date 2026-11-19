@@ -49,11 +49,11 @@ function app(saved) {
     };`,context);
   return {audit:context.audit, document, fields, storage,
     click(dataset,className=''){const target={dataset,classList:{contains:name=>name===className},closest(){return this;}};
-      for(const fn of events.click??[])fn({target});},
+      const event={target,preventDefault(){this.defaultPrevented=true},stopImmediatePropagation(){this.stopped=true}};for(const fn of events.click??[]){fn(event);if(event.stopped)break;}},
     change(dataset,value,type='select-one',id=''){const target={dataset,value,type,id,checked:value,checkValidity:()=>true};
       for(const fn of events.change??[])fn({target});},
-    fire(type,props={}) {const event={preventDefault(){this.defaultPrevented=true;},...props};
-      for(const fn of events[type]??[])fn(event);return event;},
+    fire(type,props={}) {const event={preventDefault(){this.defaultPrevented=true;},stopImmediatePropagation(){this.stopped=true;},...props};
+      for(const fn of events[type]??[]){fn(event);if(event.stopped)break;}return event;},
     rows(ids) {rows.length=0;const parent=element();parent.querySelectorAll=selector=>selector==='[data-sort-id]'?rows:[];return ids.map(id=>{
       const row=element(),handle=element();row.dataset.sortId=String(id);row.classList.add('sortable-row');row.parentElement=parent;
       handle.closest=selector=>selector==='.drag-handle'?handle:['.sortable-row','[data-sort-id]'].includes(selector)?row:null;
@@ -373,3 +373,30 @@ assert.match(missedMark.audit.progress(),/class="status-box missed"[^>]*><span a
 missedMark.click({period:'month'});
 assert.match(missedMark.audit.progress(),/class="date missed [^"]*"[^>]*>[^]*?<small class="missed-mark" aria-hidden="true">×<\/small>/,'missed calendar day has a cross');
 assert.doesNotMatch(missedMark.audit.progress(),/data-home-complete|type="checkbox"/,'missed symbols never introduce editing');
+
+// Swipe navigation runs the real gesture handlers without changing activity records.
+const swipe=app(fixture());swipe.fields.get('welcome').hidden=true;
+const swipeTarget={closest:selector=>selector==='#view'?swipe.fields.get('view'):null};
+const gesture=(type,x,y,extra={})=>swipe.fire(type,{target:swipeTarget,pointerType:'touch',pointerId:7,isPrimary:true,cancelable:true,clientX:x,clientY:y,...extra});
+const swipeRecords=copy(swipe.audit.state.records);
+gesture('pointerdown',280,220);gesture('pointermove',150,224);gesture('pointerup',100,228);
+assert.equal(swipe.fields.get('app-status').textContent,'Progress page','left swipe opens Progress');
+const synthetic=swipe.fire('click',{target:{closest(){return {dataset:{homeComplete:'1'}}}}});
+assert.equal(synthetic.defaultPrevented,true,'swipe consumes its synthetic click');
+assert.deepEqual(copy(swipe.audit.state.records),swipeRecords);
+gesture('pointerdown',60,220);gesture('pointermove',180,222);gesture('pointerup',230,222);
+assert.equal(swipe.fields.get('app-status').textContent,'Home page','right swipe returns Home');
+gesture('pointerdown',280,220);gesture('pointermove',260,300);gesture('pointerup',100,380);
+assert.equal(swipe.fields.get('app-status').textContent,'Home page','vertical scroll never changes page');
+gesture('pointerdown',280,220);gesture('pointermove',250,220);gesture('pointerup',245,220);
+assert.equal(swipe.fields.get('app-status').textContent,'Home page','short swipe does not navigate');
+gesture('pointerdown',280,220);gesture('pointermove',120,220);gesture('pointercancel',120,220);gesture('pointerup',100,220);
+assert.equal(swipe.fields.get('app-status').textContent,'Home page','cancelled swipe never navigates');
+gesture('pointerdown',280,220,{pointerType:'mouse'});gesture('pointermove',120,220);gesture('pointerup',100,220);
+assert.equal(swipe.fields.get('app-status').textContent,'Home page','mouse text selection never navigates');
+swipe.click({action:'manage'});gesture('pointerdown',280,220);gesture('pointermove',120,220);gesture('pointerup',100,220);
+assert.match(swipe.audit.home(),/is-managing/,'Manage remains active during horizontal movement');
+swipe.click({action:'manage'});swipe.audit.startEdit(1);gesture('pointerdown',280,220);gesture('pointermove',120,220);gesture('pointerup',100,220);
+assert.match(swipe.audit.home(),/id="editName"/,'editing cannot be interrupted by a swipe');
+assert.deepEqual(copy(swipe.audit.state.records),swipeRecords,'all gestures preserve records');
+console.log('Swipe checks passed: both directions, synthetic click suppression, vertical/short/cancel/mouse guards, Manage and editor isolation.');

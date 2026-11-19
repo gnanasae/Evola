@@ -1004,3 +1004,31 @@ button,input,select,textarea{font-family:inherit}
 @media(pointer:coarse){.app .btn,.backbtn,.deletebtn{min-height:44px}}
 @media(max-width:360px){.unified-progress-card .global-nav-head{flex-wrap:wrap;gap:12px}.unified-progress-card .global-view-switch{width:100%}.unified-progress-card .global-view-switch button{flex:1}}
 :root:is([data-screen="edit"],[data-screen="schedule"]) .bottom{display:none!important}
+/* Top navigation and fixed brand identity. The view remains vertically scrollable. */
+.app{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.header{gap:16px;margin-bottom:18px}
+.brand strong{font-size:28px;letter-spacing:-.8px;font-weight:700;line-height:1.2}
+.app .tag{font-size:12px;margin-top:3px}
+.evola-brand-icon{width:40px;height:40px;border-radius:12px}
+#topSettings{display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0!important;border-radius:13px}
+#topSettings .activity-svg{width:22px;height:22px}
+.app-navigation{position:sticky;top:env(safe-area-inset-top,0px);z-index:12;padding:8px 0 12px;margin:0 0 16px;background:var(--theme-page)}
+.app-navigation .navinner{max-width:none!important;gap:4px;padding:4px;border-radius:17px;background:var(--theme-soft);border:1px solid var(--theme-line)}
+:root[data-theme] .app-navigation .nav{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:9px;min-height:46px;padding:8px 12px;border-radius:12px;font-size:15px;font-weight:550;background:transparent;color:var(--theme-muted);transition:background .15s ease,color .15s ease}
+:root[data-theme] .app-navigation .nav.active{background:var(--theme-accent);color:var(--theme-on-accent);font-weight:650;box-shadow:0 2px 5px color-mix(in srgb,var(--theme-accent) 15%,transparent)}
+.app-navigation .ico{display:grid;place-items:center;width:28px;height:28px;border-radius:8px}
+.app-navigation .activity-svg{width:21px;height:21px;stroke:currentColor}
+html[data-icon-style="duotone"] .app-navigation .ico{background:color-mix(in srgb,var(--theme-accent) 10%,transparent)}
+html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:color-mix(in srgb,var(--theme-on-accent) 15%,transparent)}
+.page-stage{overflow:clip}
+#view{touch-action:pan-y pinch-zoom;transform:translateX(0)}
+:root:is([data-screen="edit"],[data-screen="schedule"]) .app-navigation{display:none!important}
+@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked);color:var(--theme-text)}}
+@media(max-width:360px){.brand strong{font-size:25px}.app .tag{font-size:11px}.header{gap:10px}.evola-brand-icon{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.app-navigation .nav{transition:none}}
+/* Override legacy bottom-tab rules for the new horizontal top tabs. */
+:root[data-theme] .app-navigation .nav{flex-direction:row!important;gap:9px!important;min-height:46px!important;height:auto!important;font-size:15px!important;font-weight:550!important;background:transparent!important;color:var(--theme-muted)!important;border:0!important;box-shadow:none!important;padding:8px 12px!important}
+:root[data-theme] .app-navigation .nav.active{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;font-weight:650!important}
+:root[data-theme] .app-navigation .nav .ico{color:inherit!important}
+:root[data-theme] .app-navigation .nav .activity-svg{stroke:currentColor!important}
+@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
