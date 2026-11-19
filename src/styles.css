@@ -830,6 +830,14 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .global-view-switch {max-width:100%}
 .status-box.partial {background:#fff0d8!important;border-color:#d67b13!important}
 .simple-date-detail > .muted {margin:10px 0 5px}
+.today-list .home-activity .activity-toggle.is-complete .label {text-decoration:line-through;text-decoration-thickness:1.5px}
+html[data-theme] .activity-calendar-card .cal .date.completed {background:#168451!important;color:white!important;border-color:#168451!important}
+html[data-theme] .activity-calendar-card .cal .date.partial {background:#fff0d8!important;color:#864809!important;border-color:#e9b96d!important}
+html[data-theme] .activity-calendar-card .cal .date.missed {background:#fce7eb!important;color:#9e3046!important;border-color:#eab3be!important}
+.status-guide .status-box {font-size:0!important}
+.status-guide .status-box.completed {background:#168451!important;border-color:#168451!important}
+.status-guide .status-box.partial {background:#fff0d8!important;border-color:#d67b13!important}
+.status-guide .status-box.missed {background:#fce7eb!important;border-color:#a23b47!important}
 :root:is([data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
   --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
 }
