@@ -446,3 +446,10 @@ newest.audit.startEdit(null);newest.audit.draft({name:'Evening stretch'});newest
 assert.equal(newest.audit.state.habits[0].name,'Evening stretch','newly added activity appears first');
 assert.deepEqual(copy(newest.audit.state.habits.slice(1).map(h=>h.id)),oldOrder,'existing manual order stays intact');
 assert.deepEqual(copy(newest.audit.state.records),oldRecords,'adding at top preserves check-in history');
+
+const fullSettings=app(fixture());fullSettings.click({page:'Settings'});
+assert.equal(fullSettings.document.documentElement.dataset.screen,'settings','Settings has a dedicated screen state');
+assert.match(fullSettings.fields.get('view').innerHTML,/<h1 class="title">Settings<\/h1>/);
+assert.match(fullSettings.fields.get('view').innerHTML,/aria-label="Back to Home"/);
+fullSettings.click({page:'Home'});
+assert.equal(fullSettings.document.documentElement.dataset.screen,'list','Back restores normal navigation');
