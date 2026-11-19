@@ -313,3 +313,20 @@ for(const [name,expected] of [['Cycle to work','🚴'],['Coffee break','☕'],['
 }
 smartIcons.audit.startEdit(null);smartIcons.audit.draft({name:'Cycle to work'});smartIcons.click({pickIcon:'🎯'});smartIcons.click({action:'save-edit'});
 assert.equal(smartIcons.audit.state.habits.at(-1).icon,'🎯','manual icon overrides automatic suggestion');
+
+const appearance=app(fixture());
+appearance.click({appearance:'iconStyle',value:'outline'});
+assert.equal(appearance.audit.state.settings.iconStyle,'outline');
+appearance.click({appearance:'strikeStyle',value:'adaptive'});
+appearance.change({setting:'strikeWidth'},'4.5','range');
+appearance.change({setting:'strikeSparkles'},true,'checkbox');
+appearance.click({appearance:'theme',value:'lavender'});
+const appearanceReload=app(JSON.parse(appearance.storage.get('evola_v1')));
+assert.equal(appearanceReload.audit.state.settings.iconStyle,'outline');
+assert.equal(appearanceReload.audit.state.settings.strikeWidth,4.5);
+assert.equal(appearanceReload.audit.state.settings.strikeSparkles,true);
+assert.equal(appearanceReload.audit.state.settings.theme,'lavender');
+appearance.change({setting:'strikeWidth'},'99','range');
+assert.equal(appearance.audit.state.settings.strikeWidth,5,'width is clamped');
+appearance.click({appearance:'iconStyle',value:'invalid'});
+assert.equal(appearance.audit.state.settings.iconStyle,'outline');
