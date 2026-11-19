@@ -3,7 +3,7 @@ import { exportBackup, readBackup, validateState } from "./backup.js";
 const iso = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
 const localToday = () => { const date = new Date(); date.setHours(12,0,0,0); return date; };
 let today = localToday(), dayKey = iso(today);
-const defaultSettings = { reminders:true, summary:false, weekStart:'monday', timeFormat:'12' };
+const defaultSettings = { reminders:true, summary:false, weekStart:'monday', timeFormat:'12', strikeStyle:'simple' };
 const base = [['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 const initial = () => ({ habits:base.map((a,i)=>({id:i+1,name:a[0],icon:a[1],days:[1,1,1,1,1,1,1],paused:false,created:dayKey})), records:{}, settings:{...defaultSettings}, skips:{} });
 function normalizePreferences(data) {
@@ -73,7 +73,8 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
   if (activityScreen === 'schedule') return scheduleScreen();
 
   const summary = stats(today);
-  const habits = manage ? state.habits : todays().sort((a,b)=>Number(done(a,dayKey))-Number(done(b,dayKey)));
+  const habits = manage ? state.habits : todays().filter(h=>!done(h,dayKey));
+  const completed = manage ? [] : todays().filter(h=>done(h,dayKey));
   const rowHint = manage ? 'Drag the handles to reorder, or choose an activity to edit.' : 'Tap an activity to complete it. Tap again to undo.';
   return `<section class="card today-card">
     <div class="head today-head">
@@ -96,8 +97,8 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
         ${manage?`<span class="drag-handle" role="button" aria-label="Move ${esc(habit.name)} with the up or down arrow keys" tabindex="0">⠿</span>
           <button class="home-edit" data-edit="${habit.id}" aria-label="Edit ${esc(habit.name)}">⋯</button>`:''}
       </div>`;
-    }).join('') || '<div class="empty">No activities scheduled today.</div>'}</div>
-  </section>`;
+    }).join('') || '<div class="empty">No pending activities.</div>'}</div>
+  </section>${!manage&&completed.length?`<section class="card completed-card"><div class="head"><h2 class="title">Completed</h2><span class="muted">${completed.length}</span></div><div class="today-list">${completed.map(h=>`<div class="activity home-activity done"><button type="button" class="home-checkin activity-toggle is-complete" data-home-complete="${h.id}" aria-pressed="true" aria-label="Undo completion of ${esc(h.name)}"><span class="activity-icon">${esc(h.icon)}</span><span class="label">${esc(h.name)}</span></button></div>`).join('')}</div></section>`:''}`;
 }
 function scheduleScreen(){const y=scheduleMonth.getFullYear(),m=scheduleMonth.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,total=new Date(y,m+1,0).getDate(),count=draft.days.filter(Boolean).length,skips=draft.skips||[],freq=count===7?'daily':draft.days.every((v,i)=>v===(i<5?1:0))?'weekdays':'custom';return `<div class="subhead"><button class="backbtn" data-action="back-edit" aria-label="Back to edit">←</button><h2>Activity Schedule</h2></div><section class="card editcard"><div class="muted">Choose when to track this activity</div><h3 class="sectitle">Repeat</h3><div class="seg">${[['daily','Daily'],['weekdays','Weekdays'],['custom','Custom']].map(([v,n])=>`<button data-repeat="${v}" class="${scheduleMode===v?'active':''}">${n}</button>`).join('')}</div><div class="head topspace"><h3 class="sectitle">Active days</h3><span class="muted">${count} days / week</span></div><div class="daysrow">${['M','T','W','T','F','S','S'].map((n,i)=>`<button data-day="${i}" class="daypill ${draft.days[i]?'on':''}" aria-pressed="${!!draft.days[i]}">${n}</button>`).join('')}</div><div class="divider"></div><button class="setting-link" data-action="calendar-toggle"><span class="setting-icon">▦</span><span class="grow"><b>Skip specific dates</b><small>${skips.length} dates excluded</small></span><svg class="manage-chevron" viewBox="0 0 24 24" aria-hidden="true" style="transform:${calendarOpen?'rotate(180deg)':'none'}"><path d="m6 9 6 6 6-6"/></svg></button>${calendarOpen?`<div class="exception-calendar"><div class="calendar-head"><button class="btn ghost" data-action="schedule-prev" aria-label="Previous month">‹</button><b>${scheduleMonth.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button class="btn ghost" data-action="schedule-next" aria-label="Next month">›</button>${(y!==today.getFullYear()||m!==today.getMonth())?'<button class="btn outline tiny" data-action="schedule-today">Today</button>':''}</div>${calendarPickerOpen?`<input type="month" class="track-calendar-input" id="historyMonthPicker" value="${y}-${String(m+1).padStart(2,'0')}" max="${dayKey.slice(0,7)}">`:''}<div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span class="dow">${d}</span>`).join('')}${Array.from({length:first},()=>'<span></span>').join('')}${Array.from({length:total},(_,i)=>{let key=iso(new Date(y,m,i+1));return `<button class="exception-day ${skips.includes(key)?'skipped':''}" data-skip="${key}" aria-pressed="${skips.includes(key)}">${i+1}</button>`}).join('')}</div><p class="note">Tap a date to skip it. Tap again to restore.</p></div>`:''}<button class="btn fullbtn" data-action="save-schedule" ${count?'':'disabled'}>Save schedule</button></section>`}
 function editScreen() {
@@ -184,7 +185,7 @@ const activityStatuses = {
 };
 function statusBox(status) {
   const { label, symbol } = activityStatuses[status];
-  return `<span class="status-box ${status}" role="img" aria-label="${label}" title="${label}">${symbol}</span>`;
+  return `<span class="status-box ${status}" role="img" aria-label="${label}" title="${label}"></span>`;
 }
 function statusGuide() {
   return `<div class="status-guide" aria-label="Status guide">${Object.entries(activityStatuses).map(([status, { label }]) =>
@@ -213,7 +214,7 @@ function progress(section){
    </div>`;
  }
  const r=periodRange();
- const renderDate=d=>{const key=iso(d),status=calendarStatus(d),mark=activityStatuses[status==='today'?'pending':status];return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}${mark?`, ${mark.label}`:', future date'}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span>${mark?`<span class="date-status" aria-hidden="true">${mark.symbol || '□'}</span>`:''}</button>`};
+ const renderDate=d=>{const key=iso(d),status=calendarStatus(d),st=stats(d),label=status==='future'?'Future date':st.total?`${st.done} of ${st.total} completed`:'Not scheduled';return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}, ${label}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span><span class="date-progress" aria-hidden="true"><i style="width:${status==='missed'?100:status==='future'?0:st.rate}%"></i></span></button>`};
  let calendar='';
  if (period === 'week') {
    calendar = `<div class="cal weekly-timeline" role="group" aria-label="Daily completion">
@@ -278,12 +279,13 @@ function themePicker() {
     <label class="setting-row" for="appTheme"><span class="setting-label">Theme</span>
       <select class="field" id="appTheme">${Object.entries(themes).map(([id, label]) =>
         `<option value="${id}" ${id===active?'selected':''}>${label}</option>`).join('')}</select></label>
-    <div class="divider"></div>`;
+    <label class="setting-row"><span class="setting-label">Strike style</span><select class="field" data-setting="strikeStyle" aria-label="Strike style"><option value="simple" ${state.settings.strikeStyle!=='adaptive'?'selected':''}>Simple</option><option value="adaptive" ${state.settings.strikeStyle==='adaptive'?'selected':''}>Adaptive</option></select></label><div class="divider"></div>`;
 }
 
 function applyTheme() {
   const root = document.documentElement;
   const theme = selectedTheme();
+  root.dataset.strikeStyle=state.settings.strikeStyle==='adaptive'?'adaptive':'simple';
   if (root.dataset.theme === theme) return;
   root.dataset.theme = theme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
