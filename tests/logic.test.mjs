@@ -1,0 +1,284 @@
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { validateState } from '../src/backup.js';
+
+const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/gm, '');
+const copy = value => JSON.parse(JSON.stringify(value));
+function app(saved) {
+  let clock = '2026-11-19T10:00:00';
+  class TestDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+    static now() { return new Date(clock).getTime(); }
+  }
+  const events = {}, windowEvents = {}, fields = new Map(), rows=[];
+  let pointerHit=null;
+  const element = () => {
+    const classes=new Set();
+    return {style:{}, dataset:{}, parentElement:null,
+      classList:{add:name=>classes.add(name),remove:name=>classes.delete(name),contains:name=>classes.has(name)},
+      innerHTML:'', textContent:'', addEventListener(){}, focus(){}, querySelector(){return null;},
+      querySelectorAll(){return [];}, closest(selector){return selector.split(',').some(part=>
+        part.trim().startsWith('.')&&classes.has(part.trim().slice(1)))?this:null;}};
+  };
+  for (const id of ['nav','view','topSettings','welcome','welcomeContent','welcomeHeading','app-status','editError']) fields.set(id,element());
+  const storage = new Map([['evola_setup_done_v1','yes'], ...saved === undefined ? [] : [['evola_v1',JSON.stringify(saved)]]]);
+  const root=element();
+  const document={ documentElement:root, hidden:false, body:element(),
+    getElementById:id=>fields.get(id)??null, querySelector:()=>null,
+    querySelectorAll:selector=>rows.filter(row=>row.closest(selector)),elementFromPoint:()=>pointerHit,
+    addEventListener(type,fn){(events[type]??=[]).push(fn);} };
+  const window={scrollTo(){},scrollBy(){},matchMedia:()=>({matches:false}),confirm:()=>true,
+    addEventListener(type,fn){(windowEvents[type]??=[]).push(fn);}};
+  const context=vm.createContext({Date:TestDate,document,window,console,validateState,
+    localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
+    getComputedStyle:()=>({getPropertyValue:()=>''}),setTimeout:()=>1,clearTimeout(){},
+    setInterval:()=>1,clearInterval(){},requestAnimationFrame:fn=>fn(),innerHeight:900});
+  vm.runInContext(source+`
+    this.audit={
+      get state(){return state}, get day(){return dayKey}, get selected(){return selectedDate},
+      get dragging(){return touchDrag?{id:touchDrag.id,active:touchDrag.active,target:touchDrag.target}:null},
+      stats:key=>stats(dateFrom(key)), scheduled:(habit,key)=>scheduled(habit,dateFrom(key)),
+      start:key=>iso(startWeek(dateFrom(key))),
+      range:()=>{const r=periodRange();return [iso(r.start),iso(r.end)]},
+      mark, startEdit, moveActivity, render,
+      draft:values=>Object.assign(draft,values),
+      period:p=>{period=p;periodOffset=0;selectedDate=dayKey},
+      setState:value=>{state=value;statsByDay.clear()},
+      home, progress:()=>progressPage(),
+    };`,context);
+  return {audit:context.audit, document, fields, storage,
+    click(dataset,className=''){const target={dataset,classList:{contains:name=>name===className},closest(){return this;}};
+      for(const fn of events.click??[])fn({target});},
+    change(dataset,value,type='select-one',id=''){const target={dataset,value,type,id,checked:value,checkValidity:()=>true};
+      for(const fn of events.change??[])fn({target});},
+    fire(type,props={}) {const event={preventDefault(){this.defaultPrevented=true;},...props};
+      for(const fn of events[type]??[])fn(event);return event;},
+    rows(ids) {rows.length=0;const parent=element();parent.querySelectorAll=selector=>selector==='[data-sort-id]'?rows:[];return ids.map(id=>{
+      const row=element(),handle=element();row.dataset.sortId=String(id);row.classList.add('sortable-row');row.parentElement=parent;
+      handle.closest=selector=>selector==='.drag-handle'?handle:['.sortable-row','[data-sort-id]'].includes(selector)?row:null;
+      handle.setPointerCapture=()=>{};rows.push(row);return {row,handle};});},
+    hit(row){pointerHit=row;},
+    advance(value){clock=value;for(const fn of windowEvents.focus??[])fn({});
+      for(const fn of events.visibilitychange??[])fn({});},
+  };
+}
+
+const fixture=()=>({habits:[
+  {id:1,name:'Water',icon:'💧',days:[1,1,1,1,1,1,1],paused:false,created:'2026-11-14'},
+  {id:2,name:'Walk',icon:'🚶',days:[1,1,1,1,1,0,0],paused:false,created:'2026-11-14'},
+  {id:3,name:'Future',icon:'✨',days:[1,1,1,1,1,1,1],paused:false,created:'2026-11-20'},
+],records:{'2026-11-16':{1:true,2:false}},settings:{weekStart:'monday',timeFormat:'12'}});
+
+const test=app(fixture());
+assert.deepEqual(copy(test.audit.stats('2026-11-16')),{total:2,done:1,rate:50});
+assert.equal(test.audit.stats('2026-11-14').total,1,'weekdays schedule excludes Saturday');
+assert.equal(test.audit.stats('2026-11-13').total,0,'activities excluded before creation');
+test.audit.mark(1,'2026-11-19',true);
+assert.equal(test.audit.stats('2026-11-19').done,1,'record invalidates cached daily stats');
+test.audit.mark(1,'2026-11-20',true);
+assert.equal(test.audit.state.records['2026-11-20'],undefined,'future records are blocked');
+test.audit.mark(1,'2026-11-19',false);
+assert.equal(test.audit.stats('2026-11-19').done,0,'completion undo invalidates cached stats');
+
+// Schedule changes preserve previous dates and apply to the editing date forward.
+test.audit.startEdit(1);
+test.audit.draft({paused:true});
+test.click({action:'save-edit'});
+assert.equal(test.audit.stats('2026-11-18').total,2,'pause keeps yesterday scheduled');
+assert.equal(test.audit.stats('2026-11-19').total,1,'pause removes today');
+test.audit.startEdit(1);
+test.audit.draft({paused:false,days:[1,1,1,1,1,0,0],skips:['2026-11-20']});
+test.click({action:'save-edit'});
+assert.equal(test.audit.stats('2026-11-14').total,1,'same-day edits keep original historical schedule');
+assert.equal(test.audit.scheduled(test.audit.state.habits[0],'2026-11-20'),false,'specific date excluded');
+assert.equal(test.audit.scheduled(test.audit.state.habits[0],'2026-11-21'),false,'new weekend schedule applies');
+
+// Empty days are rejected, new IDs stay unique, order moves preserve check-ins.
+test.audit.startEdit(null);
+test.audit.draft({name:'Read',days:[0,0,0,0,0,0,0]});
+test.click({action:'save-edit'});
+assert.equal(test.audit.state.habits.length,3);
+assert.equal(test.fields.get('editError').hidden,false);
+test.audit.draft({days:[1,1,1,1,1,1,1]});
+test.click({action:'save-edit'});
+assert.equal(test.audit.state.habits.length,4);
+assert.equal(test.audit.state.habits[3].id,4);
+assert.equal(test.audit.state.habits[3].icon,'📖');
+test.audit.moveActivity(1,4);
+assert.deepEqual(copy(test.audit.state.habits.map(h=>h.id)),[2,3,4,1]);
+assert.equal(test.audit.state.records['2026-11-16'][1],true);
+test.audit.startEdit(1);test.click({action:'delete-edit'});
+assert.equal(test.audit.state.habits.some(h=>h.id===1),false);
+assert.equal(test.audit.state.records['2026-11-16'][1],undefined,'delete clears removed activity history');
+const beforeReset=copy(test.audit.state.habits);
+test.click({action:'confirm-reset'});
+assert.deepEqual(copy(test.audit.state.records),{});
+assert.deepEqual(copy(test.audit.state.habits),beforeReset,'reset preserves routine');
+assert.ok(validateState(JSON.parse(test.storage.get('evola_v1'))),'saved CRUD state can be restored');
+
+test.audit.period('week');
+assert.deepEqual(copy(test.audit.range()),['2026-11-16','2026-11-22']);
+test.click({action:'next-period'});
+assert.deepEqual(copy(test.audit.range()),['2026-11-16','2026-11-22'],'next cannot enter a future period');
+test.click({action:'prev-period'});
+assert.deepEqual(copy(test.audit.range()),['2026-11-09','2026-11-15']);
+test.click({action:'period-today'});
+assert.deepEqual(copy(test.audit.range()),['2026-11-16','2026-11-22']);
+assert.doesNotMatch(test.audit.progress(),/data-check=|type="checkbox"|data-toggle-activity/,'Progress is read-only');
+
+// These regressions previously broke legacy backups, settings, and overnight sessions.
+const legacy=fixture();delete legacy.habits[0].created;
+const legacyApp=app(legacy);
+legacyApp.audit.startEdit(1);legacyApp.audit.draft({paused:true});legacyApp.click({action:'save-edit'});
+assert.equal(legacyApp.audit.scheduled(legacyApp.audit.state.habits[0],'2026-11-18'),true,'legacy schedule history stays stable');
+const sunday=app(fixture());sunday.change({setting:'weekStart'},'sunday');
+assert.deepEqual(copy(sunday.audit.range()),['2026-11-15','2026-11-21'],'Sunday preference changes displayed week');
+const overnight=app(fixture());overnight.advance('2026-11-20T08:00:00');
+assert.equal(overnight.audit.day,'2026-11-20','resume updates current day');
+assert.match(overnight.audit.home(),/20 November 2026/);
+const corrupt=app({});
+assert.ok(Array.isArray(corrupt.audit.state.habits),'malformed local state recovers safely');
+const blankTime=app(fixture());
+blankTime.audit.startEdit(1);blankTime.audit.draft({time:'',reminder:true});blankTime.click({action:'save-edit'});
+assert.ok(validateState(copy(blankTime.audit.state)),'cleared reminder time never saves an unrestorable state');
+assert.match(blankTime.fields.get('editError').textContent,/valid reminder time/,'blank enabled reminder is rejected explicitly');
+assert.equal(blankTime.audit.state.habits[0].reminder,undefined,'invalid edit never replaces the saved habit');
+blankTime.audit.draft({reminder:false});blankTime.click({action:'save-edit'});
+assert.equal(blankTime.audit.state.habits[0].time,'07:00','disabled reminder receives a valid fallback time');
+const newAcrossMidnight=app(fixture());
+newAcrossMidnight.audit.startEdit(null);newAcrossMidnight.audit.draft({name:'Read'});
+newAcrossMidnight.advance('2026-11-20T08:00:00');newAcrossMidnight.click({action:'save-edit'});
+assert.equal(newAcrossMidnight.audit.state.habits.at(-1).created,'2026-11-20','new activity creation is its save date');
+
+// Exercise the Home event handler, including completion order, undo and mode guards.
+const home=app(fixture());
+assert.doesNotMatch(home.audit.home(),/type="checkbox"|data-check=/,'Home has no completion checkboxes');
+home.click({homeComplete:'1'});
+assert.equal(home.audit.state.records['2026-11-19'][1],true);
+assert.equal(home.audit.stats('2026-11-19').rate,50);
+assert.ok(home.audit.home().indexOf('data-home-complete="2"')<home.audit.home().indexOf('data-home-complete="1"'),'completed activity moves below pending activities');
+assert.match(home.audit.home(),/class="home-checkin activity-toggle is-complete"[^>]*data-home-complete="1"[^>]*aria-pressed="true"/);
+assert.equal(home.fields.get('app-status').textContent,'Water completed.');
+home.click({homeComplete:'1'});
+assert.equal(home.audit.state.records['2026-11-19'][1],false);
+assert.ok(home.audit.home().indexOf('data-home-complete="1"')<home.audit.home().indexOf('data-home-complete="2"'),'undo restores routine order');
+assert.equal(home.fields.get('app-status').textContent,'Water restored.');
+home.click({homeComplete:'3'});
+assert.equal(home.audit.state.records['2026-11-19'][3],undefined,'unscheduled future habit cannot be completed');
+home.click({action:'manage'});
+assert.doesNotMatch(home.audit.home(),/data-home-complete=/,'Manage exposes editing and reorder only');
+const manageRecords=copy(home.audit.state.records);
+home.click({homeComplete:'1'});
+assert.deepEqual(copy(home.audit.state.records),manageRecords,'Manage ignores completion actions');
+home.click({action:'manage'});home.click({page:'Progress'});
+home.click({homeComplete:'1'});
+assert.deepEqual(copy(home.audit.state.records),manageRecords,'Progress ignores Home completion actions');
+
+// Date selections highlight one entire weekly column and never change records.
+const navigation=app(fixture());navigation.click({page:'Progress'});
+const recordsBeforeNavigation=copy(navigation.audit.state.records);
+navigation.click({dateSelect:'2026-11-18'},'weekly-day');
+assert.equal(navigation.audit.selected,'2026-11-18');
+const weekly=navigation.audit.progress();
+const weeklyCells=[...weekly.matchAll(/class="weekly-cell([^"]*)"/g)].map(match=>match[1]);
+assert.equal(weeklyCells.length,21,'weekly grid includes all three scheduled habits for the week');
+assert.deepEqual(weeklyCells.flatMap((classes,index)=>classes.includes('selected')?[index%7]:[]),[2,2,2],'each activity highlights the selected Wednesday column');
+assert.equal((weekly.match(/class="weekly-day[^"]*selected[^"]*"/g)||[]).length,1);
+assert.match(weekly,/class="weekly-day[^"]*selected[^"]*" data-date-select="2026-11-18"[^>]*aria-pressed="true"/);
+navigation.click({action:'prev-period'});
+assert.equal(navigation.audit.selected,'2026-11-11','previous week preserves selected weekday');
+navigation.click({action:'period-today'});
+assert.equal(navigation.audit.selected,'2026-11-19');
+navigation.click({action:'expand'});navigation.click({action:'expand'});
+
+// Month/year picker offsets and Gregorian layout stay consistent across views.
+navigation.click({period:'month'});
+assert.deepEqual(copy(navigation.audit.range()),['2026-11-01','2026-11-30']);
+navigation.click({action:'period-picker'});
+assert.match(navigation.audit.progress(),/id="periodDatePicker"[^>]*max="2026-11-19"/);
+navigation.change({},'2024-02-29','date','periodDatePicker');
+assert.deepEqual(copy(navigation.audit.range()),['2024-02-01','2024-02-29']);
+assert.equal(navigation.audit.selected,'2024-02-29');
+assert.equal((navigation.audit.progress().match(/data-date-select="2024-02-/g)||[]).length,29,'leap February has 29 dates');
+assert.doesNotMatch(navigation.audit.progress(),/id="periodDatePicker"/,'choosing a date closes the picker');
+navigation.click({period:'year'});
+navigation.change({},'2024-07-13','date','periodDatePicker');
+assert.deepEqual(copy(navigation.audit.range()),['2024-01-01','2024-12-31']);
+assert.equal((navigation.audit.progress().match(/data-month-select=/g)||[]).length,12);
+navigation.click({monthSelect:'11'});
+assert.deepEqual(copy(navigation.audit.range()),['2024-12-01','2024-12-31'],'year month drill-down preserves the chosen year');
+assert.equal(navigation.audit.selected,'2024-12-01');
+navigation.click({action:'period-today'});
+assert.deepEqual(copy(navigation.audit.range()),['2026-11-01','2026-11-30']);
+const calendarPrefix=html=>html.match(/<div class="cal">((?:<div class="dow">[A-Z]<\/div>){7})((?:<span><\/span>)*)<button class="date/);
+let prefix=calendarPrefix(navigation.audit.progress());
+assert.ok(prefix);
+assert.deepEqual([...prefix[1].matchAll(/class="dow">([A-Z])/g)].map(match=>match[1]),['M','T','W','T','F','S','S']);
+assert.equal((prefix[2].match(/<span><\/span>/g)||[]).length,6,'Monday calendar places November 1 under Sunday');
+navigation.change({setting:'weekStart'},'sunday');
+prefix=calendarPrefix(navigation.audit.progress());
+assert.deepEqual([...prefix[1].matchAll(/class="dow">([A-Z])/g)].map(match=>match[1]),['S','M','T','W','T','F','S']);
+assert.equal(prefix[2],'','Sunday calendar starts November 1 in first column');
+navigation.click({period:'week'});
+assert.deepEqual(copy(navigation.audit.range()),['2026-11-15','2026-11-21']);
+navigation.click({dateSelect:'2026-11-18'},'weekly-day');navigation.click({action:'prev-period'});
+assert.equal(navigation.audit.selected,'2026-11-11','Sunday preference preserves weekday when moving periods');
+assert.deepEqual(copy(navigation.audit.state.records),recordsBeforeNavigation,'all Progress navigation remains read-only');
+
+// Pointer drag tests dispatch real registered event handlers with small DOM doubles.
+const drag=app(fixture());drag.click({action:'manage'});
+let mounted=drag.rows([1,2,3]);
+const pointer=(type,index,y,pointerId=1,button=0)=>drag.fire(type,{target:mounted[index].handle,clientX:40,clientY:y,pointerId,button});
+const dragRecords=copy(drag.audit.state.records);
+drag.hit(mounted[1].row);
+pointer('pointerdown',0,200,1,2);
+assert.equal(drag.audit.dragging,null,'secondary button does not start a drag');
+pointer('pointerdown',0,200);
+pointer('pointermove',0,205);
+assert.equal(drag.audit.dragging.active,false,'five-pixel movement remains a click');
+assert.equal(mounted[0].row.classList.contains('dragging'),false);
+pointer('pointerup',0,205);
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'below-threshold release does not reorder');
+pointer('pointerdown',0,200);
+pointer('pointermove',0,250,2);
+assert.equal(drag.audit.dragging.active,false,'another pointer cannot drive the drag');
+pointer('pointermove',0,250);
+assert.equal(drag.audit.dragging.active,true);
+assert.equal(mounted[0].row.classList.contains('dragging'),true);
+assert.equal(mounted[1].row.classList.contains('drop-target'),true);
+drag.fire('pointercancel');
+assert.equal(drag.audit.dragging,null);
+assert.equal(mounted[0].row.style.transform,'');
+assert.equal(mounted[0].row.classList.contains('dragging'),false);
+assert.equal(mounted[1].row.classList.contains('drop-target'),false);
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'cancel preserves order');
+pointer('pointerdown',0,200);pointer('pointermove',0,250);
+drag.document.hidden=true;drag.fire('visibilitychange');drag.document.hidden=false;
+assert.equal(drag.audit.dragging,null,'backgrounding cancels an active drag');
+assert.equal(mounted[0].row.style.transform,'');
+pointer('pointerdown',0,200);drag.hit(null);pointer('pointermove',0,250);pointer('pointerup',0,250);
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'drop outside list preserves order');
+const foreign={...mounted[1].row,parentElement:{}};
+drag.hit(foreign);pointer('pointerdown',0,200);pointer('pointermove',0,250);pointer('pointerup',0,250);
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'drop target from another list is ignored');
+drag.hit(mounted[1].row);pointer('pointerdown',0,200);pointer('pointermove',0,250);pointer('pointerup',0,250,2);
+assert.ok(drag.audit.dragging,'another pointer cannot release an active drag');
+pointer('pointerup',0,250);
+assert.equal(drag.audit.dragging,null);
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[2,1,3],'drop moves the selected activity');
+assert.deepEqual(JSON.parse(drag.storage.get('evola_v1')).habits.map(habit=>habit.id),[2,1,3],'drop persists order');
+assert.deepEqual(copy(drag.audit.state.records),dragRecords,'drag never changes completion records');
+assert.equal(mounted[0].row.style.transform,'');
+assert.equal(mounted[1].row.classList.contains('drop-target'),false);
+mounted=drag.rows([2,1,3]);
+drag.fire('keydown',{target:mounted[1].handle,key:'ArrowUp'});
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'keyboard handle moves activity upward');
+assert.equal(drag.fields.get('app-status').textContent,'Activity moved.');
+mounted=drag.rows([1,2,3]);
+drag.fire('keydown',{target:mounted[0].handle,key:'ArrowUp'});
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[1,2,3],'keyboard cannot move beyond first row');
+drag.fire('keydown',{target:mounted[0].handle,key:'ArrowDown'});
+assert.deepEqual(copy(drag.audit.state.habits.map(habit=>habit.id)),[2,1,3],'keyboard handle moves activity downward');
+assert.deepEqual(copy(drag.audit.state.records),dragRecords,'keyboard reorder preserves records');
+console.log('Logic checks passed: CRUD, history, dates, Home strike/undo, Manage guards, Progress read-only navigation, selected columns, month/year pickers, Sunday calendar, pointer drag threshold/cancel/drop, persistence and midnight recovery.');

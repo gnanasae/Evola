@@ -1,10 +1,36 @@
-const dateKey = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const dateKey = value => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T12:00:00Z`);
+  return Number.isFinite(date.getTime()) &&
+    date.getUTCFullYear() === Number(value.slice(0, 4)) &&
+    date.getUTCMonth() + 1 === Number(value.slice(5, 7)) &&
+    date.getUTCDate() === Number(value.slice(8, 10));
+};
 const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const days = value => Array.isArray(value) && value.length === 7 &&
   value.every(day => [0, 1, false, true].includes(day));
 const skips = value => value === undefined || (Array.isArray(value) && value.every(dateKey));
 const schedule = item => object(item) && days(item.days) &&
   typeof item.paused === "boolean" && skips(item.skips);
+
+// Shared by startup and import so malformed saved data cannot break rendering.
+// Optional preferences are normalized by the app to retain older backups.
+export function validateState(data) {
+  return object(data) && object(data.records) && object(data.settings) &&
+    Array.isArray(data.habits) && data.habits.every(habit =>
+      schedule(habit) && Number.isSafeInteger(habit.id) && habit.id > 0 &&
+      typeof habit.name === "string" && habit.name.trim().length > 0 &&
+      typeof habit.icon === "string" &&
+      (habit.created === undefined || dateKey(habit.created)) &&
+      (habit.time === undefined || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(habit.time)) &&
+      (habit.reminder === undefined || typeof habit.reminder === "boolean") &&
+      (habit.scheduleHistory === undefined || (Array.isArray(habit.scheduleHistory) &&
+        habit.scheduleHistory.every(item => schedule(item) && dateKey(item.effective))))) &&
+    new Set(data.habits.map(habit => habit.id)).size === data.habits.length &&
+    Object.entries(data.records).every(([date, record]) =>
+      dateKey(date) && object(record) && Object.entries(record).every(([id, checked]) =>
+        /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && typeof checked === "boolean"));
+}
 
 export async function readBackup(file) {
   if (file.size > 20_000_000) throw new Error("This backup is too large.");
@@ -16,21 +42,7 @@ export async function readBackup(file) {
   }
 
   const data = parsed?.format === "evola" && parsed.version === 1 ? parsed.data : parsed;
-  const valid = object(data) && object(data.records) && object(data.settings) &&
-    Array.isArray(data.habits) && data.habits.every(habit =>
-      schedule(habit) && Number.isSafeInteger(habit.id) && habit.id > 0 &&
-      typeof habit.name === "string" && habit.name.trim().length > 0 &&
-      typeof habit.icon === "string" &&
-      (habit.created === undefined || dateKey(habit.created)) &&
-      (habit.time === undefined || /^\d{2}:\d{2}$/.test(habit.time)) &&
-      (habit.reminder === undefined || typeof habit.reminder === "boolean") &&
-      (habit.scheduleHistory === undefined || (Array.isArray(habit.scheduleHistory) &&
-        habit.scheduleHistory.every(item => schedule(item) && dateKey(item.effective))))) &&
-    new Set(data.habits.map(habit => habit.id)).size === data.habits.length &&
-    Object.entries(data.records).every(([date, record]) =>
-      dateKey(date) && object(record) && Object.entries(record).every(([id, checked]) =>
-        /^[1-9]\d*$/.test(id) && typeof checked === "boolean"));
-  if (!valid) throw new Error("This file does not contain a supported Evola backup.");
+  if (!validateState(data)) throw new Error("This file does not contain a supported Evola backup.");
   return data;
 }
 

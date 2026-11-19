@@ -565,12 +565,17 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   flex: 1;
   min-width: 0;
   min-height: 50px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
   padding: 5px 0;
   cursor: pointer;
   border-radius: 8px;
 }
 .home-checkin:has(input:disabled) { cursor: default; }
-.home-checkin:focus-within { outline: 2px solid #168451; outline-offset: -2px; }
+.home-checkin:focus-visible { outline: 2px solid #168451; outline-offset: -2px; }
 .home-activity .home-checkin input { width: 23px; height: 23px; margin: 0 3px; }
 .home-activity .home-edit { min-width: 44px; min-height: 44px; }
 .home-activity .drag-handle:focus-visible,
@@ -587,9 +592,9 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .today-track { height: 5px; margin: 8px 0 12px; }
 .today-list .home-activity { border: 0; min-height: 52px; }
 .today-list .home-checkin { padding: 5px 8px; }
-.today-list .home-checkin:hover { background: #f3f8f4; }
-.today-list .home-activity.done .home-checkin { background: #eff7f1; }
-.today-list .home-activity.done .label { text-decoration: none; color: #546d5d; }
+@media (hover:hover) { .today-list .home-checkin:hover { background: #f3f8f4; } }
+.today-list .home-activity.done .home-checkin { background: transparent; }
+.today-list .home-activity.done .label { text-decoration: line-through; color: #546d5d; }
 .today-list .home-checkin input { flex-shrink: 0; margin-inline-start: auto; }
 .unified-progress-card .global-date-nav { margin-bottom: 12px; }
 .unified-progress-card .global-view-switch {
@@ -694,6 +699,19 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .welcome-choice:has(input:checked) { background: #eff6f1; }
 .welcome-choice input { width: 19px; height: 19px; margin: 0; accent-color: #168451; }
 
+/* Theme roles are shared by every screen, including the default Mint palette. */
+:root {
+  color-scheme: light;
+  --theme-page:#f3f8f5; --theme-surface:#fff; --theme-soft:#eef5f0; --theme-picked:#dcefe3;
+  --theme-line:#d6e5db; --theme-text:#23352a; --theme-muted:#526c5d;
+  --theme-accent:#168451; --theme-on-accent:#fff;
+  --theme-error:#9b3541; --theme-error-line:#bf6976;
+  --theme-warning:#8a4808; --theme-warning-line:#ad7430;
+  --theme-error-bg:color-mix(in srgb,var(--theme-error) 11%,var(--theme-surface));
+  --theme-warning-bg:color-mix(in srgb,#eaa84b 20%,var(--theme-surface));
+  --theme-control-border:color-mix(in srgb,var(--theme-accent) 85%,var(--theme-surface));
+  --evola-chevron-color:var(--theme-muted);
+}
 /* Optional lightweight themes */
 :root[data-theme="ocean"] {
   --theme-page:#eef5fb; --theme-surface:#fff; --theme-soft:#e9f2fa; --theme-picked:#d5e8f8;
@@ -752,62 +770,107 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-page:#222; --theme-surface:#222; --theme-soft:#303030; --theme-picked:#484848; --theme-line:#484848; --theme-text:#f1f1f1; --theme-muted:#c6c6c6; --theme-accent:#f8f8f8; --theme-light:#393939; --theme-glow:#2a2a2a;
   --theme-on-accent:#222; color-scheme:dark;
 }
-:root[data-theme]:not([data-theme="mint"]) {
-  background:var(--theme-page);color:var(--theme-text);accent-color:var(--theme-accent);
-  --theme-error-default:#9b3541; --theme-error-bg-default:#fce7ea; --theme-error-line-default:#e6a2ab;
+:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
+  --theme-error:#ffc3cb; --theme-error-line:#b57c88;
+  --theme-warning:#ffd19b; --theme-warning-line:#bc8f52;
+  --theme-error-bg:color-mix(in srgb,#df7689 22%,var(--theme-surface));
+  --theme-warning-bg:color-mix(in srgb,#eaa84b 22%,var(--theme-surface));
 }
-[data-theme]:not([data-theme="mint"]) :is(.app,.welcome-flow) {
+:root[data-theme] { background:var(--theme-page); color:var(--theme-text); accent-color:var(--theme-accent); }
+:root[data-theme] :is(.app,.welcome-flow) {
   background:radial-gradient(ellipse at top right,var(--theme-light,transparent),transparent 62%),
     radial-gradient(ellipse at bottom left,var(--theme-glow,transparent),transparent 66%),var(--theme-page);
 }
-[data-theme]:not([data-theme="mint"]) :is(.card,.welcome-panel,.bottom) {
-  background:var(--theme-surface);border-color:var(--theme-line);color:var(--theme-text);box-shadow:none;
+:root[data-theme] :is(.card,.welcome-panel,.bottom) {
+  background:var(--theme-surface); border-color:var(--theme-line); color:var(--theme-text); box-shadow:none;
 }
-[data-theme]:not([data-theme="mint"]) :is(.muted,.tag,.today-count,.simple-progress-score span,.timeline-weekday,.weekly-label,.dow,.welcome-panel p,.welcome-secondary,.timeline-day,.weekly-day,.global-date-label,.global-arrow,.global-status-guide summary,.setting-label,.home-edit,.drag-handle,.nav) {
-  color:var(--theme-muted)!important;
-}
-[data-theme]:not([data-theme="mint"]) :is(.title,.label,.weekly-name,.simple-date-detail,.editor-options,.welcome-choice,.app input,.app select,.activity-editor-header h1) {color:var(--theme-text)}
-[data-theme]:not([data-theme="mint"]) :is(.brand strong,.simple-progress-score strong,.section,.global-today) {color:var(--theme-accent)}
-[data-theme]:not([data-theme="mint"]) :is(.btn:not(.outline):not(.ghost),.status-box.completed,.date.completed) {
-  background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;border-color:var(--theme-accent)!important;
-}
-[data-theme]:not([data-theme="mint"]) :is(.btn.outline,.field,.backbtn,.insight,.editor-name,.welcome-choice,.editor-day span,.timeline-day,.weekly-day,.simple-date-detail .detailhead,.global-view-switch,.date,.year-month) {
-  background:var(--theme-soft)!important;border-color:var(--theme-line)!important;color:var(--theme-text);
-}
-[data-theme]:not([data-theme="mint"]) :is(.editor-name .field,.global-view-switch button:not(.active),.home-manage-name) {background:transparent!important}
-[data-theme]:not([data-theme="mint"]) :is(.unified-progress-card .global-view-switch button.active,.bottom .nav.active,.timeline-day[aria-pressed="true"],.weekly-day.selected,.weekly-cell.selected,.editor-day input:checked + span,.welcome-choice:has(input:checked),.date.partial,.date.selected,.activity-calendar-card .year-grid .year-month.selected,.activity-calendar-card .year-grid .year-month.full,.activity-calendar-card .year-grid .year-month.some) {
-  background:var(--theme-picked)!important;border-color:var(--theme-accent)!important;color:var(--theme-text)!important;
-}
-[data-theme]:not([data-theme="mint"]) :is(.weekly-day.selected,.weekly-cell.selected) {box-shadow:none}
-[data-theme]:not([data-theme="mint"]) .weekly-day.selected {outline:1px solid var(--theme-accent);outline-offset:-1px}
-[data-theme]:not([data-theme="mint"]) :is(.weekly-day.today:not(.selected),.weekly-cell.today:not(.selected),.today-list .home-checkin:hover,.today-list .home-activity.done .home-checkin) {background:var(--theme-soft)!important}
-[data-theme]:not([data-theme="mint"]) :is(.today-list .home-activity.done .label,.activity-calendar-card .year-grid .year-month,.global-view-switch button:not(.active)) {color:var(--theme-text)!important}
-[data-theme]:not([data-theme="mint"]) .activity-calendar-card .year-grid .year-month:not(.full,.some,.selected) {background:var(--theme-soft)!important}
-[data-theme]:not([data-theme="mint"]) :is(.status-box.pending,.status-box.rest,.status-box.partial) {border-color:var(--theme-line)!important;color:var(--theme-muted)}
-[data-theme]:not([data-theme="mint"]) :is(.weekly-days .weekly-cell .status-box.rest,.status-box.partial) {background:var(--theme-soft)!important}
-[data-theme]:not([data-theme="mint"]) :is(.status-box.missed,.date.missed) {
-  background:var(--theme-error-bg,var(--theme-error-bg-default))!important;
-  border-color:var(--theme-error-line,var(--theme-error-line-default))!important;
-  color:var(--theme-error,var(--theme-error-default))!important;
-}
-[data-theme]:not([data-theme="mint"]) :is(.deletebtn,.editor-error) {color:var(--theme-error,var(--theme-error-default))}
-[data-theme]:not([data-theme="mint"]) :is(.progress,.timeline-track,.activity-calendar-card .year-grid .year-month-bar) {background:var(--theme-line)}
-[data-theme]:not([data-theme="mint"]) :is(.progress > div,.timeline-track > span,.activity-calendar-card .year-grid .year-month-bar i) {background:var(--theme-accent)}
-[data-theme]:not([data-theme="mint"]) :is(.divider,.global-status-guide,.unified-progress-card .activity-calendar-card,.activity-calendar-card .detail,.editor-options,.editor-name) {border-color:var(--theme-line)}
-[data-theme]:not([data-theme="mint"]) .divider {background:var(--theme-line)}
-[data-theme]:not([data-theme="mint"]) :is(.home-checkin input,.editor-options input,.welcome-choice input,.switch) {accent-color:var(--theme-accent)}
-[data-theme]:not([data-theme="mint"]) :focus-visible {outline-color:var(--theme-accent)!important}
-[data-theme]:not([data-theme="mint"]) :is(.today-card,.unified-progress-card,.activity-editor,.welcome-panel) {
+:root[data-theme] :is(.today-card,.unified-progress-card,.activity-editor,.welcome-panel) {
   background:radial-gradient(ellipse at top right,var(--theme-light,transparent),transparent 64%),
     radial-gradient(ellipse at bottom left,var(--theme-glow,transparent),transparent 66%),var(--theme-surface);
 }
-[data-theme]:not([data-theme="mint"]) :is(.track-calendar-input,.global-today) {
-  background:var(--theme-soft);border-color:var(--theme-line);color:var(--theme-text);
+:root[data-theme] :is(.muted,.tag,.today-count,.simple-progress-score span,.timeline-weekday,.weekly-label,.dow,.welcome-panel p,.welcome-secondary,.global-date-label,.global-arrow,.global-status-guide summary,.global-status-guide .guide-entry,.setting-label,.home-edit,.drag-handle,.nav,.empty,.note,.fieldlabel,.auto-icon-preview,.ai-text) {
+  color:var(--theme-muted)!important;
 }
-[data-theme]:not([data-theme="mint"]) :is(.guide-chevron,.manage-chevron,.empty,.note,.welcome-panel .welcome-secondary) {color:var(--theme-muted)!important}
-[data-theme]:not([data-theme="mint"]) .evola-sprout-mark {stroke:var(--theme-accent)!important}
-[data-theme]:not([data-theme="mint"]) .evola-sprout-mark path[fill] {fill:var(--theme-picked)}
-[data-theme]:not([data-theme="mint"]) .editor-name:focus-within {outline-color:var(--theme-accent)}
-:root:is([data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
-  --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
+:root[data-theme] :is(.title,.label,.weekly-name,.simple-date-detail,.editor-options,.welcome-choice,.app input,.app select,.activity-editor-header h1,.manage-toggle,.setting-link,.tracker-name,.tracker-head b) { color:var(--theme-text); }
+:root[data-theme] :is(.brand strong,.simple-progress-score strong,.section,.green,.big,.ai-text b,.global-today) { color:var(--theme-accent)!important; }
+:root[data-theme] :is(.btn:not(.outline):not(.ghost),.daypill.on) {
+  background:var(--theme-accent)!important; color:var(--theme-on-accent)!important; border-color:var(--theme-accent)!important;
+}
+:root[data-theme] :is(.btn.outline,.field,.backbtn,.insight,.editor-name,.welcome-choice,.editor-day span,.timeline-day,.weekly-day,.simple-date-detail .detailhead,.global-view-switch,.date,.year-month,.track-calendar-input,.daypill,.exception-day,.exception-calendar,.setting-icon) {
+  background:var(--theme-soft)!important; border-color:var(--theme-line)!important; color:var(--theme-text);
+}
+:root[data-theme] :is(.field,.track-calendar-input,.welcome-choice,.editor-name,.editor-day span,.exception-day) { border-color:var(--theme-control-border)!important; }
+:root[data-theme] :is(.btn.ghost,.editor-skip-list .btn,.welcome-panel .welcome-secondary) { color:var(--theme-muted); }
+:root[data-theme] :is(.editor-name .field,.global-view-switch button:not(.active),.home-manage-name) { background:transparent!important; }
+:root[data-theme] :is(.unified-progress-card .global-view-switch button.active,.bottom .nav.active,.timeline-day[aria-pressed="true"],.editor-day input:checked + span,.welcome-choice:has(input:checked)) {
+  background:var(--theme-picked)!important; border-color:var(--theme-accent)!important; color:var(--theme-text)!important;
+}
+:root[data-theme] :is(.timeline-day,.weekly-day,.global-view-switch button:not(.active),.activity-calendar-card .year-grid .year-month) { color:var(--theme-text)!important; }
+:root[data-theme] :is(.weekly-day.today:not(.selected),.weekly-cell.today:not(.selected),.tracker-head.today,.tracker-cell.today) { background:var(--theme-soft)!important; }
+/* Continuous selected column uses the palette, without a leftover green edge. */
+:root[data-theme] .weekly-days :is(.weekly-day.selected,.weekly-cell.selected) { background:var(--theme-picked)!important; }
+:root[data-theme] .weekly-days .weekly-day.selected {
+  outline:0; box-shadow:inset 1px 0 var(--theme-accent),inset -1px 0 var(--theme-accent),inset 0 1px var(--theme-accent);
+}
+:root[data-theme] .weekly-days .weekly-cell.selected { box-shadow:inset 1px 0 var(--theme-accent),inset -1px 0 var(--theme-accent); }
+:root[data-theme] .weekly-days .weekly-row:last-child .weekly-cell.selected {
+  box-shadow:inset 1px 0 var(--theme-accent),inset -1px 0 var(--theme-accent),inset 0 -1px var(--theme-accent);
+}
+:root[data-theme] :is(.weekly-day.today,.tracker-head.selected,.tracker-cell.selected) { border-color:var(--theme-accent)!important; outline-color:var(--theme-accent); }
+/* Status and selection are separate: selecting a missed/completed day preserves its status. */
+:root[data-theme] :is(.status-box.pending,.status-box.rest) {
+  background:transparent!important; border-color:var(--theme-control-border)!important; color:var(--theme-muted)!important;
+}
+:root[data-theme] :is(.status-box.rest,.date.rest,.date.future) { background:var(--theme-soft)!important; color:var(--theme-muted)!important; }
+:root[data-theme] :is(.status-box.completed,.date.completed,.activity-calendar-card .year-grid .year-month.full) {
+  background:var(--theme-accent)!important; color:var(--theme-on-accent)!important; border-color:var(--theme-accent)!important;
+}
+:root[data-theme] :is(.status-box.partial,.date.partial,.activity-calendar-card .year-grid .year-month.some) {
+  background:var(--theme-warning-bg)!important; color:var(--theme-warning)!important; border-color:var(--theme-warning-line)!important;
+}
+:root[data-theme] :is(.status-box.missed,.date.missed,.exception-day.skipped,.activity-calendar-card .year-grid .year-month.none) {
+  background:var(--theme-error-bg)!important; color:var(--theme-error)!important; border-color:var(--theme-error-line)!important;
+}
+:root[data-theme] :is(.date.selected,.activity-calendar-card .year-grid .year-month.selected) {
+  outline:2px solid var(--theme-accent); outline-offset:1px;
+}
+:root[data-theme] :is(.deletebtn,.editor-error) { color:var(--theme-error); }
+:root[data-theme] .btn:is([data-action="delete-edit"],[data-action="confirm-reset"]) {
+  background:var(--theme-error)!important; color:var(--theme-on-accent)!important;
+}
+:root[data-theme] :is(.progress,.timeline-track,.activity-calendar-card .year-grid .year-month-bar) { background:var(--theme-line); }
+:root[data-theme] :is(.progress > div,.timeline-track > span,.activity-calendar-card .year-grid .year-month-bar i) { background:var(--theme-accent); }
+:root[data-theme] .activity-calendar-card .year-grid .year-month.full .year-month-bar { background:color-mix(in srgb,var(--theme-on-accent) 30%,transparent); }
+:root[data-theme] .activity-calendar-card .year-grid .year-month.full .year-month-bar i { background:var(--theme-on-accent); }
+:root[data-theme] .activity-calendar-card .year-grid .year-month.some .year-month-bar i { background:var(--theme-warning); }
+:root[data-theme] :is(.divider,.global-status-guide,.unified-progress-card .activity-calendar-card,.activity-calendar-card .detail,.editor-options,.editor-name,.activity,.manage-row,.tracker-guide) { border-color:var(--theme-line); }
+:root[data-theme] .divider { background:var(--theme-line); }
+:root[data-theme] :is(.editor-options input,.welcome-choice input,.switch) { accent-color:var(--theme-accent); }
+/* Native select arrows and options follow light/dark color-scheme, avoiding a fixed SVG color. */
+:root[data-theme] select { appearance:auto!important; -webkit-appearance:menulist!important; background-image:none!important; }
+:root[data-theme] input::placeholder { color:var(--theme-muted); opacity:1; }
+:root[data-theme] :focus-visible { outline:2px solid var(--theme-accent)!important; outline-offset:2px; }
+:root[data-theme] :is(.editor-name:focus-within,.editor-day input:focus-visible + span) { outline-color:var(--theme-accent); }
+:root[data-theme] .editor-name .field:focus { outline:none!important; }
+:root[data-theme] :is(.manage-chevron,.guide-chevron) { stroke:var(--theme-muted)!important; }
+:root[data-theme] .evola-sprout-mark { stroke:var(--theme-accent)!important; }
+:root[data-theme] .evola-sprout-mark path[fill] { fill:var(--theme-picked); }
+/* Home completion stays a quiet strike-through; mouse/touch does not leave a selection box. */
+:root[data-theme] .today-list .home-activity.done .home-checkin {
+  background:transparent!important; border:0!important; box-shadow:none!important;
+}
+:root[data-theme] .today-list .home-activity.done .label { color:var(--theme-muted)!important; text-decoration:line-through; }
+:root[data-theme] .sortable-row:active { background:var(--theme-soft); }
+:root[data-theme] :is(.sortable-row.dragging,.dragging) { background:var(--theme-picked)!important; box-shadow:0 7px 18px #0002!important; }
+:root[data-theme] .sortable-row.drop-target { background:var(--theme-soft); box-shadow:inset 0 3px 0 var(--theme-accent); }
+:root[data-theme] .weekly-scroll { scrollbar-color:var(--theme-control-border) transparent; }
+@media (hover:hover) {
+  :root[data-theme] :is(.btn.outline,.btn.ghost,.backbtn,.home-edit,.welcome-secondary,.global-date-label,.global-arrow,.global-view-switch button,.weekly-day,.timeline-day,.date,.year-month,.welcome-choice,.editor-day span):not(:disabled):hover { filter:brightness(.94); }
+  :root[data-theme] .btn:not(.outline):not(.ghost):not(:disabled):hover { filter:brightness(.94); }
+  :root[data-theme] .today-list .home-activity:not(.done) .home-checkin:hover { background:var(--theme-soft); }
+  :root[data-theme] .bottom .nav:not(.active):hover { background:var(--theme-soft)!important; color:var(--theme-text)!important; }
+  :root[data-theme] :is(.global-status-guide summary,.editor-skips summary):hover { color:var(--theme-accent)!important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }

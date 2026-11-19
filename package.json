@@ -1,1 +1,1 @@
-{"name":"evola","version":"35.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2"}}
+{"name":"evola","version":"35.0.0","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node tests/logic.test.mjs && node tests/backup.test.mjs"},"devDependencies":{"esbuild":"0.28.2"}}

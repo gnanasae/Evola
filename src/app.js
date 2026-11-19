@@ -1,6 +1,34 @@
-import { exportBackup, readBackup } from "./backup.js";
+import { exportBackup, readBackup, validateState } from "./backup.js";
 
-const today=new Date(),iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),dayKey=iso(today),startWeek=d=>{let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x},weekStart=startWeek(today);const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];const initial=()=>({habits:base.map((a,i)=>({id:i+1,name:a[0],icon:a[1],days:[1,1,1,1,1,1,1],paused:false,created:dayKey})),records:{},settings:{reminders:true,summary:false,weekStart:'monday',timeFormat:'12'},skips:{}});let state;try{state=JSON.parse(localStorage.getItem('evola_v1'))||initial()}catch{state=initial()}let activityScreen='list',draft=null,editId=null,editNew=false,scheduleMonth=new Date(today.getFullYear(),today.getMonth(),1),calendarOpen=false;let trackWeekOffset=0,trackCalendarOpen=false;let calendarPickerOpen=false,periodPickerOpen=false;let page='Home',filter='all',manage=false,editor=null,period='week',periodOffset=0,calOffset=0,selectedDate=dayKey,expanded=true,resetOpen=false,aboutOpen=false;const save=(changedDay)=>{if(changedDay)statsByDay.delete(changedDay);else statsByDay.clear();try{localStorage.setItem('evola_v1',JSON.stringify(state))}catch(e){console.warn('Evola could not save locally',e)}};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const dateFrom=s=>new Date(s+'T12:00:00');const weekday=d=>(d.getDay()+6)%7;const scheduleAt = (habit, key) => {
+const iso = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+const localToday = () => { const date = new Date(); date.setHours(12,0,0,0); return date; };
+let today = localToday(), dayKey = iso(today);
+const defaultSettings = { reminders:true, summary:false, weekStart:'monday', timeFormat:'12' };
+const base = [['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
+const initial = () => ({ habits:base.map((a,i)=>({id:i+1,name:a[0],icon:a[1],days:[1,1,1,1,1,1,1],paused:false,created:dayKey})), records:{}, settings:{...defaultSettings}, skips:{} });
+function normalizePreferences(data) {
+  data.settings = {...defaultSettings, ...data.settings};
+  for (const key of ['reminders','summary']) if (typeof data.settings[key] !== 'boolean') data.settings[key] = defaultSettings[key];
+  if (!['monday','sunday'].includes(data.settings.weekStart)) data.settings.weekStart = 'monday';
+  if (!['12','24'].includes(data.settings.timeFormat)) data.settings.timeFormat = '12';
+  return data;
+}
+let state, storageNotice = '';
+try {
+  const saved = localStorage.getItem('evola_v1');
+  const parsed = saved === null ? initial() : JSON.parse(saved);
+  if (!validateState(parsed)) throw new Error('Invalid saved routine');
+  state = normalizePreferences(parsed);
+} catch {
+  state = initial();
+  storageNotice = 'Saved activities could not be loaded. Import your Evola backup from Settings to recover them.';
+}
+const displayWeekday = date => (date.getDay() + (state.settings.weekStart === 'sunday' ? 0 : 6)) % 7;
+const startWeek = date => { const start = new Date(date.getFullYear(),date.getMonth(),date.getDate()); start.setDate(start.getDate()-displayWeekday(start)); return start; };
+const weekLabels = () => state.settings.weekStart === 'sunday' ? ['S','M','T','W','T','F','S'] : ['M','T','W','T','F','S','S'];
+const civilTime = date => Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
+let weekStart = startWeek(today);
+let activityScreen='list',draft=null,editId=null,editNew=false,scheduleMonth=new Date(today.getFullYear(),today.getMonth(),1),calendarOpen=false;let trackWeekOffset=0,trackCalendarOpen=false;let calendarPickerOpen=false,periodPickerOpen=false;let page='Home',filter='all',manage=false,editor=null,period='week',periodOffset=0,calOffset=0,selectedDate=dayKey,expanded=true,resetOpen=false,aboutOpen=false;const save=(changedDay)=>{if(changedDay)statsByDay.delete(changedDay);else statsByDay.clear();try{localStorage.setItem('evola_v1',JSON.stringify(state))}catch(e){console.warn('Evola could not save locally',e)}};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const dateFrom=s=>new Date(s+'T12:00:00');const weekday=d=>(d.getDay()+6)%7;const scheduleAt = (habit, key) => {
   let latest;
   for (const entry of habit.scheduleHistory ?? []) {
     if (entry.effective <= key && (!latest || latest.effective <= entry.effective)) latest = entry;
@@ -45,7 +73,8 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
   if (activityScreen === 'schedule') return scheduleScreen();
 
   const summary = stats(today);
-  const habits = manage ? state.habits : todays();
+  const habits = manage ? state.habits : todays().sort((a,b)=>Number(done(a,dayKey))-Number(done(b,dayKey)));
+  const rowHint = manage ? 'Drag the handles to reorder, or choose an activity to edit.' : 'Tap an activity to complete it. Tap again to undo.';
   return `<section class="card today-card">
     <div class="head today-head">
       <div><h1 class="title today-title">Today</h1><div class="muted">${formatLong(today)}</div></div>
@@ -56,15 +85,14 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
     </div>
     <div class="today-count">${summary.done} of ${summary.total} complete</div>
     <div class="progress today-track" role="progressbar" aria-label="Today's activities completed" aria-valuenow="${summary.rate}"><div style="width:${summary.rate}%"></div></div>
+    <p class="muted home-hint">${rowHint}</p>
     <div class="today-list">${habits.map(habit => {
       const complete = !manage && done(habit, dayKey);
       const name = `<span class="activity-icon" aria-hidden="true">${esc(habit.icon)}</span>
         <span class="label">${esc(habit.name)}</span>`;
       return `<div class="activity sortable-row home-activity ${complete?'done':''}" data-sort-id="${habit.id}">
         ${manage ? `<div class="home-checkin home-manage-name">${name}</div>` :
-          `<label class="home-checkin">${name}
-            <input type="checkbox" aria-label="Complete ${esc(habit.name)}" data-check="${habit.id}" data-date="${dayKey}" ${complete?'checked':''}>
-          </label>`}
+          `<button type="button" class="home-checkin activity-toggle ${complete?'is-complete':''}" data-home-complete="${habit.id}" aria-pressed="${complete}" aria-label="${complete?'Undo completion of':'Complete'} ${esc(habit.name)}">${name}</button>`}
         ${manage?`<span class="drag-handle" role="button" aria-label="Move ${esc(habit.name)} with the up or down arrow keys" tabindex="0">⠿</span>
           <button class="home-edit" data-edit="${habit.id}" aria-label="Edit ${esc(habit.name)}">⋯</button>`:''}
       </div>`;
@@ -97,7 +125,7 @@ function editScreen() {
       <summary><span>Skipped dates</span><span class="muted">${skips.length||'None'}</span></summary>
       <label for="editSkipDate" class="editor-label">Choose a date to skip</label>
       <div class="editor-skip-entry">
-        <input id="editSkipDate" class="field" type="date">
+        <input id="editSkipDate" class="field" type="date" min="${dayKey}">
         <button type="button" class="btn outline tiny" data-action="add-skip-date" aria-label="Add skipped date">Add</button>
       </div>
       ${skips.length?`<ul class="editor-skip-list">${skips.map(date=>`<li>
@@ -107,7 +135,8 @@ function editScreen() {
     </details>
     <div class="editor-options">
       <label class="setting-row"><b>Reminder</b><input type="checkbox" class="switch" role="switch" id="editReminder" ${draft.reminder?'checked':''}></label>
-      <label class="setting-row editor-time" ${draft.reminder?'':'hidden'}><span>Reminder time</span><input type="time" id="editTime" class="field timefield" value="${esc(draft.time||'07:00')}" ${draft.reminder?'':'disabled'}></label>
+      <label class="setting-row editor-time" ${draft.reminder?'':'hidden'}><span>Reminder time <small id="reminderTimeLabel" class="muted">${formatReminderTime(draft.time||'07:00')}</small></span><input type="time" id="editTime" class="field timefield" value="${esc(draft.time||'07:00')}" ${draft.reminder?'':'disabled'}></label>
+      <p class="muted small">Reminder times are saved here. This version does not send notifications.</p>
       <label class="setting-row"><b>Pause activity</b><input type="checkbox" class="switch" role="switch" id="editPaused" ${draft.paused?'checked':''}></label>
     </div>
     <p id="editError" class="editor-error" role="alert" hidden></p>
@@ -167,9 +196,9 @@ function globalPeriodNav(title){const r=periodRange();return `<div class="global
 function progressEmoji(rate){if(rate===null)return ['🌱','Ready to begin'];if(rate===100)return ['🥳','Goal achieved!'];if(rate>=80)return ['🤩','Amazing work!'];if(rate>=60)return ['😎','Great going!'];if(rate>=40)return ['😊','Making progress!'];if(rate>=20)return ['🙂','Keep going!'];return ['🌱','Getting started'];}
 function moveProgressPeriod(delta) {
   const nextOffset = periodOffset + delta;
-  if (nextOffset > 0 || nextOffset === periodOffset) return;
+  if ((delta > 0 && nextOffset > 0) || nextOffset === periodOffset) return;
   const { start } = periodRange(nextOffset);
-  const dayIndex = selectedDate ? weekday(dateFrom(selectedDate)) : weekday(today);
+  const dayIndex = displayWeekday(selectedDate ? dateFrom(selectedDate) : today);
   selectedDate = nextOffset === 0 ? dayKey : iso(period === 'week' ? dateAdd(start, dayIndex) : start);
   expanded = true;
   periodOffset = nextOffset;
@@ -179,7 +208,7 @@ function progress(section){
  const current=periodStats(periodOffset);
  if (section === 'score') {
    return `<div class="activity-progress-card">${globalPeriodNav('Progress')}
-     <div class="simple-progress-score"><strong>${current.rate==null?'—':current.rate+'%'}</strong><span>${current.done} of ${current.total} completed</span></div>
+     <div class="simple-progress-score"><strong>${current.rate==null?'—':current.rate+'%'}</strong><span>${current.done} of ${current.total} completed${periodOffset===0?' so far':''}</span></div>
      <div class="progress period-completion" role="progressbar" aria-label="Period completion" aria-valuenow="${current.rate??0}" aria-valuetext="${current.done} of ${current.total} completed"><div style="width:${current.rate??0}%"></div></div>
    </div>`;
  }
@@ -203,7 +232,7 @@ function progress(section){
      }).join('')}
    </div>`;
  }
- if(period==='month'){const month=r.start,blank=weekday(month),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();calendar=`<div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${Array.from({length:blank},()=>'<span></span>').join('')}${Array.from({length:days},(_,i)=>renderDate(new Date(month.getFullYear(),month.getMonth(),i+1))).join('')}</div>`;}
+ if(period==='month'){const month=r.start,blank=displayWeekday(month),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();calendar=`<div class="cal">${weekLabels().map(x=>`<div class="dow">${x}</div>`).join('')}${Array.from({length:blank},()=>'<span></span>').join('')}${Array.from({length:days},(_,i)=>renderDate(new Date(month.getFullYear(),month.getMonth(),i+1))).join('')}</div>`;}
  if(period==='year')calendar=`<div class="year-grid" role="group" aria-label="Months of ${r.start.getFullYear()}">${Array.from({length:12},(_,m)=>{const first=new Date(r.start.getFullYear(),m,1),last=new Date(first.getFullYear(),m+1,0);let total=0,completed=0;for(let d=new Date(first);d<=last&&d<=today;d=dateAdd(d,1)){const st=stats(d);total+=st.total;completed+=st.done}const pct=total?Math.round(completed/total*100):null;const selected=selectedDate&&dateFrom(selectedDate).getFullYear()===first.getFullYear()&&dateFrom(selectedDate).getMonth()===m;const shade=pct===null?'no-data':pct===100?'full':pct>0?'some':'none';return `<button type="button" class="year-month ${shade} ${selected?'selected':''}" data-month-select="${m}" aria-label="View ${monthYear.format(first)}${pct===null?', no scheduled check-ins':`, ${pct}% completed`}" aria-pressed="${!!selected}"><span class="year-month-name">${monthShort.format(first)}</span><span class="year-month-bar" aria-hidden="true"><i style="width:${pct||0}%"></i></span></button>`}).join('')}</div>`;
  const sel = selectedDate ? dateFrom(selectedDate) : null;
  const selectedInRange = sel && iso(sel) >= iso(r.start) && iso(sel) <= iso(r.end);
@@ -220,7 +249,7 @@ function progress(section){
 function progressPage(){
   return `<section class="card unified-progress-card">${progress('score')}${progress('calendar')}</section>`;
 }
-function settings(){let s=state.settings;return `<section class="card"><div class="head"><div class="title">Settings</div><button class="btn outline tiny" data-page="Home">← Back</button></div><div class="muted topspace">Personalize your Evola experience</div><div class="divider"></div>${themePicker()}<div class="section">NOTIFICATIONS</div><label class="setting-row"><span><div class="setting-label">🔔 Daily reminders</div><div class="muted">Activity reminder preference</div></span><input class="switch" type="checkbox" data-setting="reminders" ${s.reminders?'checked':''}></label><label class="setting-row"><span><div class="setting-label">▤ Daily summary</div><div class="muted">Daily completion recap preference</div></span><input class="switch" type="checkbox" data-setting="summary" ${s.summary?'checked':''}></label><div class="divider"></div><div class="section">PREFERENCES</div><div class="setting-row"><span class="setting-label">▦ Start of week</span><select class="field" data-setting="weekStart"><option value="monday" ${s.weekStart==='monday'?'selected':''}>Monday</option><option value="sunday" ${s.weekStart==='sunday'?'selected':''}>Sunday</option></select></div><div class="setting-row"><span class="setting-label">◷ Time format</span><select class="field" data-setting="timeFormat"><option value="12" ${s.timeFormat==='12'?'selected':''}>12-hour</option><option value="24" ${s.timeFormat==='24'?'selected':''}>24-hour</option></select></div><div class="divider"></div><div class="section">DATA & APP</div><div class="setting-row"><div><div class="setting-label">Activity backup</div><div class="muted">Move your routine and history between browsers.</div></div><div class="btnrow"><button class="btn outline tiny" data-action="export-backup">Export</button><button class="btn outline tiny" data-action="import-backup">Import</button></div></div><input type="file" id="backup-file" accept=".json,application/json" hidden><p id="backup-message" class="small" role="status"></p><div class="setting-row"><span class="setting-label"><svg class="evola-sprout-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M31 52V29"/><path d="M31 32C19 32 13 25 14 17C25 17 31 23 31 32Z" fill="#DDF2E7"/><path d="M31 36C49 35 56 24 54 11C39 11 30 20 31 36Z" fill="#C9EBD7"/><path d="M23 52H39"/></svg> View welcome</span><button class="btn outline tiny" data-action="welcome">Open</button></div><div class="setting-row"><span class="setting-label">↺ Reset progress</span><button class="btn outline tiny" data-action="reset">Reset</button></div>${resetOpen?`<div class="insight">This permanently clears locally recorded activity completions, not your routine.<div class="btnrow topspace"><button class="btn outline tiny" data-action="cancel-reset">Cancel</button><button class="btn tiny" data-action="confirm-reset">Confirm reset</button></div></div>`:''}<div class="setting-row"><span class="setting-label">ⓘ About Evola</span><button class="btn outline tiny" data-action="about">${aboutOpen?'Hide':'View'}</button></div>${aboutOpen?'<div class="insight">Evola helps you build routines and track consistency. Data is stored in this browser only. Notification delivery requires a future hosted integration.</div>':''}</section>`}
+function settings(){let s=state.settings;return `<section class="card"><div class="head"><div class="title">Settings</div><button class="btn outline tiny" data-page="Home">← Back</button></div><div class="muted topspace">Personalize your Evola experience</div><div class="divider"></div>${themePicker()}<div class="section">NOTIFICATIONS</div><label class="setting-row"><span><div class="setting-label">🔔 Daily reminders</div><div class="muted">Activity reminder preference</div></span><input class="switch" type="checkbox" data-setting="reminders" ${s.reminders?'checked':''}></label><label class="setting-row"><span><div class="setting-label">▤ Daily summary</div><div class="muted">Daily completion recap preference</div></span><input class="switch" type="checkbox" data-setting="summary" ${s.summary?'checked':''}></label><div class="divider"></div><div class="section">PREFERENCES</div><div class="setting-row"><span class="setting-label">▦ Start of week</span><select class="field" data-setting="weekStart" aria-label="Start of week"><option value="monday" ${s.weekStart==='monday'?'selected':''}>Monday</option><option value="sunday" ${s.weekStart==='sunday'?'selected':''}>Sunday</option></select></div><div class="setting-row"><span class="setting-label">◷ Time format</span><select class="field" data-setting="timeFormat" aria-label="Time format"><option value="12" ${s.timeFormat==='12'?'selected':''}>12-hour</option><option value="24" ${s.timeFormat==='24'?'selected':''}>24-hour</option></select></div><div class="divider"></div><div class="section">DATA & APP</div><div class="setting-row"><div><div class="setting-label">Activity backup</div><div class="muted">Move your routine and history between browsers.</div></div><div class="btnrow"><button class="btn outline tiny" data-action="export-backup">Export</button><button class="btn outline tiny" data-action="import-backup">Import</button></div></div><input type="file" id="backup-file" accept=".json,application/json" hidden><p id="backup-message" class="small" role="status"></p><div class="setting-row"><span class="setting-label"><svg class="evola-sprout-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M31 52V29"/><path d="M31 32C19 32 13 25 14 17C25 17 31 23 31 32Z" fill="#DDF2E7"/><path d="M31 36C49 35 56 24 54 11C39 11 30 20 31 36Z" fill="#C9EBD7"/><path d="M23 52H39"/></svg> View welcome</span><button class="btn outline tiny" data-action="welcome">Open</button></div><div class="setting-row"><span class="setting-label">↺ Reset progress</span><button class="btn outline tiny" data-action="reset">Reset</button></div>${resetOpen?`<div class="insight">This permanently clears locally recorded activity completions, not your routine.<div class="btnrow topspace"><button class="btn outline tiny" data-action="cancel-reset">Cancel</button><button class="btn tiny" data-action="confirm-reset">Confirm reset</button></div></div>`:''}<div class="setting-row"><span class="setting-label">ⓘ About Evola</span><button class="btn outline tiny" data-action="about">${aboutOpen?'Hide':'View'}</button></div>${aboutOpen?'<div class="insight">Evola helps you build routines and track consistency. Data is stored in this browser only. Notification delivery requires a future hosted integration.</div>':''}</section>`}
 const themes = {
   mint: 'Mint',
   ocean: 'Ocean',
@@ -280,7 +309,7 @@ function render(revealDate = false) {
   document.getElementById('topSettings').style.display=page==='Settings'?'none':'';
   navRender();
   document.getElementById('nav').style.display=page==='Home'&&activityScreen!=='list'?'none':'';
-  document.getElementById('view').innerHTML=page==='Home'?home():page==='Progress'?progressPage():settings();
+  document.getElementById('view').innerHTML=(storageNotice?`<div class="insight" role="status">${esc(storageNotice)}</div>`:'')+(page==='Home'?home():page==='Progress'?progressPage():settings());
   const skippedDates = document.getElementById('editSkippedDates');
   if (skippedDates && skippedDatesOpen) skippedDates.open = true;
   if (guideOpen) {
@@ -299,7 +328,16 @@ function render(revealDate = false) {
   grid.scrollTo({ left: grid.scrollLeft + column.left - bounds.left - (grid.clientWidth - column.width) / 2,
     behavior: oldGrid && !reduce ? 'smooth' : 'auto' });
 }
-document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
+document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.homeComplete!==undefined){
+  if(page!=='Home'||manage||activityScreen!=='list')return;
+  const id=Number(t.dataset.homeComplete),habit=todays().find(h=>h.id===id);
+  if(!habit)return;
+  const complete=!done(habit,dayKey);
+  mark(id,dayKey,complete);
+  document.querySelector(`[data-home-complete="${id}"]`)?.focus({preventScroll:true});
+  document.getElementById('app-status').textContent=`${habit.name} ${complete?'completed':'restored'}.`;
+  return;
+}if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
   period=t.dataset.period;periodOffset=0;selectedDate=dayKey;expanded=true;periodPickerOpen=false;
   render();
   document.querySelector(`[data-period="${period}"]`)?.focus({preventScroll:true});
@@ -320,32 +358,38 @@ if(t.dataset.monthSelect!==undefined){
 }
 if(t.dataset.edit!==undefined){startEdit(Number(t.dataset.edit));return}if(t.dataset.pause){let h=state.habits.find(h=>h.id===Number(t.dataset.pause));h.paused=!h.paused;save();render()}if(t.dataset.repeat){syncDraft();scheduleMode=t.dataset.repeat;if(scheduleMode==='daily')draft.days=[1,1,1,1,1,1,1];else if(scheduleMode==='weekdays')draft.days=[1,1,1,1,1,0,0];else if(!draft.days.some(Boolean))draft.days=[1,0,0,0,0,0,0];render();return}if(t.dataset.day!==undefined){syncDraft();let i=Number(t.dataset.day);draft.days[i]=draft.days[i]?0:1;scheduleMode='custom';render();return}if(t.dataset.skip){syncDraft();let k=t.dataset.skip;draft.skips??=[];draft.skips=draft.skips.includes(k)?draft.skips.filter(x=>x!==k):[...draft.skips,k];render();return}let a=t.dataset.action;if(!a)return;if(a==='track-prev')trackWeekOffset--;if(a==='track-next')trackWeekOffset++;if(a==='track-today'){trackWeekOffset=0;trackCalendarOpen=false}if(a==='track-calendar')trackCalendarOpen=!trackCalendarOpen;if(a==='manage'){manage=!manage;render();document.querySelector('[data-action=manage]')?.focus({preventScroll:true});return}if(a==='back-list'){activityScreen='list';page='Home';draft=null;render();window.scrollTo(0,0);return}if(a==='back-edit'){activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='open-schedule'){syncDraft();activityScreen='schedule';render();window.scrollTo(0,0);return}if(a==='save-schedule'){syncDraft();activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='calendar-toggle'){syncDraft();calendarOpen=!calendarOpen}if(a==='schedule-today'){scheduleMonth=new Date(today.getFullYear(),today.getMonth(),1)}if(a==='schedule-prev'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()-1,1)}if(a==='schedule-next'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()+1,1)}if(a==='add-skip-date'){
   const input=document.getElementById('editSkipDate');
-  if(!input.value||!input.checkValidity()){input.focus();return}
+  if(!input.value||input.value<dayKey||!input.checkValidity()){input.focus();return}
   syncDraft();
   if(!draft.skips.includes(input.value))draft.skips.push(input.value);
   render();document.getElementById('editSkipDate')?.focus({preventScroll:true});return;
 }
-if(a==='save-edit'){syncDraft();if(!draft.name.trim()||!draft.days.some(Boolean)){
+if(a==='save-edit'){syncDraft();
+if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(draft.time||'')){
+  if(draft.reminder){const error=document.getElementById('editError');error.hidden=false;error.textContent='Choose a valid reminder time.';document.getElementById('editTime')?.focus();return}
+  draft.time='07:00';
+}
+if(!draft.name.trim()||!draft.days.some(Boolean)){
   const error=document.getElementById('editError');
   if(error){error.hidden=false;error.textContent=draft.name.trim()?'Choose at least one day.':'Enter an activity name.'}
   document.querySelector(draft.name.trim()?'[data-editor-day]':'#editName')?.focus();
   return;
-}if(editNew){draft.icon=suggestedActivityIcon(draft.name);draft.id=Math.max(0,...state.habits.map(x=>x.id))+1;state.habits.push(draft)}else{let idx=state.habits.findIndex(x=>x.id===editId);if(idx>=0){const old=state.habits[idx];const changed=JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([draft.days,draft.skips,draft.paused]);if(changed){const history=old.scheduleHistory||[{effective:old.created||dayKey,days:old.days,skips:old.skips||[],paused:old.paused}];draft.scheduleHistory=[...history.filter(x=>x.effective!==dayKey),{effective:dayKey,days:[...draft.days],skips:[...(draft.skips||[])],paused:draft.paused}]}state.habits[idx]=draft}}save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='ask-delete'){syncDraft();deleteConfirm=true};if(a==='cancel-delete'){syncDraft();deleteConfirm=false};if(a==='delete-edit'){state.habits=state.habits.filter(x=>x.id!==editId);for(const rec of Object.values(state.records))delete rec[editId];save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='add'){startEdit(null);return}if(a==='calendar-picker')calendarPickerOpen=!calendarPickerOpen;if(a==='period-picker')periodPickerOpen=!periodPickerOpen;if(a==='calendar-today'){calOffset=0;selectedDate=dayKey;expanded=false}if(a==='prev-month'){calOffset--;selectedDate='';expanded=false}if(a==='next-month'&&calOffset<0){calOffset++;selectedDate='';expanded=false}if(a==='period-today'){periodOffset=0;selectedDate=dayKey;expanded=true}
+}draft.name=draft.name.trim();if(editNew){draft.created=dayKey;draft.icon=suggestedActivityIcon(draft.name);const usedIds=new Set(state.habits.map(h=>h.id));draft.id=1;while(usedIds.has(draft.id))draft.id++;state.habits.push(draft)}else{let idx=state.habits.findIndex(x=>x.id===editId);if(idx>=0){const old=state.habits[idx];const changed=JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([draft.days,draft.skips,draft.paused]);if(changed){const history=old.scheduleHistory||[{effective:old.created||'0001-01-01',days:old.days,skips:old.skips||[],paused:old.paused}];draft.scheduleHistory=[...history.filter(x=>x.effective!==dayKey),{effective:dayKey,days:[...draft.days],skips:[...(draft.skips||[])],paused:draft.paused}]}state.habits[idx]=draft}}save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='ask-delete'){syncDraft();deleteConfirm=true};if(a==='cancel-delete'){syncDraft();deleteConfirm=false};if(a==='delete-edit'){state.habits=state.habits.filter(x=>x.id!==editId);for(const rec of Object.values(state.records))delete rec[editId];save();activityScreen='list';page='Home';render();window.scrollTo(0,0);return}if(a==='add'){startEdit(null);return}if(a==='calendar-picker')calendarPickerOpen=!calendarPickerOpen;if(a==='period-picker')periodPickerOpen=!periodPickerOpen;if(a==='calendar-today'){calOffset=0;selectedDate=dayKey;expanded=false}if(a==='prev-month'){calOffset--;selectedDate='';expanded=false}if(a==='next-month'&&calOffset<0){calOffset++;selectedDate='';expanded=false}if(a==='period-today'){periodOffset=0;selectedDate=dayKey;expanded=true}
 if(a==='prev-period')moveProgressPeriod(-1);
 if(a==='next-period')moveProgressPeriod(1);
 if(a==='expand')expanded=!expanded;if(a==='reset')resetOpen=true;if(a==='cancel-reset')resetOpen=false;if(a==='confirm-reset'){state.records={};resetOpen=false;save()}if(a==='about')aboutOpen=!aboutOpen;if(a==='export-backup'){exportBackup(state);return}if(a==='import-backup'){document.getElementById('backup-file').click();return}if(a==='welcome'){showWelcome(true);return}render()});document.addEventListener('input',e=>{if(e.target.id==='editName'&&editNew){const el=document.getElementById('suggestedIcon');if(el)el.textContent=suggestedActivityIcon(e.target.value)}});document.addEventListener('change',e=>{let t=e.target;if(t.id==='backup-file'){restoreBackup(t.files[0]);return}if(t.id==='historyMonthPicker'&&t.value){const [y,m]=t.value.split('-').map(Number);calOffset=(y-today.getFullYear())*12+m-1-today.getMonth();selectedDate='';calendarPickerOpen=false;render();return}if(t.id==='periodDatePicker'&&t.value){
+  if(t.value>dayKey||!t.checkValidity())return;
   const date=dateFrom(t.value);
-  periodOffset=period==='week'?Math.round((startWeek(date)-weekStart)/604800000):
+  periodOffset=period==='week'?Math.round((civilTime(startWeek(date))-civilTime(weekStart))/604800000):
     period==='month'?(date.getFullYear()-today.getFullYear())*12+date.getMonth()-today.getMonth():
     date.getFullYear()-today.getFullYear();
   selectedDate=iso(date);expanded=true;periodPickerOpen=false;render(true);return;
-}if(t.id==='trackDatePicker'&&t.value){let picked=startWeek(dateFrom(t.value));trackWeekOffset=Math.round((Date.UTC(picked.getFullYear(),picked.getMonth(),picked.getDate())-Date.UTC(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()))/604800000);trackCalendarOpen=false;render();return}if(t.dataset.check){if(t.dataset.date>dayKey){t.checked=false;return}mark(Number(t.dataset.check),t.dataset.date,t.checked);document.querySelector(`[data-check="${Number(t.dataset.check)}"]`)?.focus({preventScroll:true})}if(t.id==='editReminder'){
+}if(t.id==='trackDatePicker'&&t.value){let picked=startWeek(dateFrom(t.value));trackWeekOffset=Math.round((Date.UTC(picked.getFullYear(),picked.getMonth(),picked.getDate())-Date.UTC(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()))/604800000);trackCalendarOpen=false;render();return}if(t.id==='editReminder'){
   draft.reminder=t.checked;
   const time=document.getElementById('editTime');
   time.disabled=!t.checked;
   time.closest('.editor-time').hidden=!t.checked;
   return;
-}if(t.dataset.setting){state.settings[t.dataset.setting]=t.type==='checkbox'?t.checked:t.value;save();render()}});let scheduleMode='daily';let deleteConfirm=false;function startEdit(id){editId=id;editNew=id===null;let h=state.habits.find(x=>x.id===id);draft=h?JSON.parse(JSON.stringify(h)):{name:'',icon:'✨',days:[1,1,1,1,1,1,1],skips:[],paused:false,created:dayKey,reminder:false,time:'07:00'};scheduleMode=draft.days.every(Boolean)?'daily':draft.days.join('')==='1111100'?'weekdays':'custom';draft.skips??=[];draft.time??='07:00';draft.reminder??=false;deleteConfirm=false;calendarOpen=false;activityScreen='edit';page='Home';render();window.scrollTo(0,0)}function syncDraft(){if(!draft)return;const days=document.querySelectorAll('[data-editor-day]');if(days.length)draft.days=Array.from(days,day=>Number(day.checked));const name=document.getElementById('editName'),reminder=document.getElementById('editReminder'),time=document.getElementById('editTime'),paused=document.getElementById('editPaused');if(name)draft.name=name.value;if(reminder)draft.reminder=reminder.checked;if(time)draft.time=time.value;if(paused)draft.paused=paused.checked}
+}if(t.dataset.setting){state.settings[t.dataset.setting]=t.type==='checkbox'?t.checked:t.value;normalizePreferences(state);if(t.dataset.setting==='weekStart'){weekStart=startWeek(today);periodOffset=0;selectedDate=dayKey}save();render()}});let scheduleMode='daily';let deleteConfirm=false;function startEdit(id){editId=id;editNew=id===null;let h=state.habits.find(x=>x.id===id);draft=h?JSON.parse(JSON.stringify(h)):{name:'',icon:'✨',days:[1,1,1,1,1,1,1],skips:[],paused:false,created:dayKey,reminder:false,time:'07:00'};scheduleMode=draft.days.every(Boolean)?'daily':draft.days.join('')==='1111100'?'weekdays':'custom';draft.skips??=[];draft.time??='07:00';draft.reminder??=false;deleteConfirm=false;calendarOpen=false;activityScreen='edit';page='Home';render();window.scrollTo(0,0)}function syncDraft(){if(!draft)return;const days=document.querySelectorAll('[data-editor-day]');if(days.length)draft.days=Array.from(days,day=>Number(day.checked));const name=document.getElementById('editName'),reminder=document.getElementById('editReminder'),time=document.getElementById('editTime'),paused=document.getElementById('editPaused');if(name)draft.name=name.value;if(reminder)draft.reminder=reminder.checked;if(time)draft.time=time.value;if(paused)draft.paused=paused.checked}
 function moveActivity(from,to){if(from===to)return;let i=state.habits.findIndex(h=>h.id===from),j=state.habits.findIndex(h=>h.id===to);if(i<0||j<0)return;const [h]=state.habits.splice(i,1);state.habits.splice(j,0,h);save();render()}
 let touchDrag=null;
 function clearDrag(){if(!touchDrag)return;touchDrag.row.classList.remove('dragging');touchDrag.row.style.transform='';touchDrag.row.style.zIndex='';touchDrag.row.style.position='';document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));touchDrag=null}
@@ -378,7 +422,7 @@ function renderWelcome(choose = false) {
     <button class="btn welcome-primary" type="button" data-welcome="finish">Go to Home</button>
     <button class="welcome-secondary" type="button" data-welcome="back">Back</button>` : `
     <h1 id="welcomeHeading" tabindex="-1">Welcome to Evola</h1>
-    <p>Check off your daily activities and see your progress over time.</p>
+    <p>Tap to complete your daily activities and see your progress over time.</p>
     <button class="btn welcome-primary" type="button" data-welcome="choose">Get started</button>
     <button class="welcome-secondary" type="button" data-welcome="skip">Skip setup</button>`;
   document.getElementById('welcomeHeading')?.focus({preventScroll:true});
@@ -432,6 +476,32 @@ welcomeSurface.addEventListener('click', event => {
   if (action === 'choose' || action === 'back') renderWelcome(action === 'choose');
   if (action === 'finish' || action === 'skip') finishWelcome(action === 'finish');
 });
+function formatReminderTime(value) {
+  const [hours,minutes] = value.split(':').map(Number);
+  if (state.settings.timeFormat === '24') return value;
+  return `${hours%12||12}:${String(minutes).padStart(2,'0')} ${hours<12?'AM':'PM'}`;
+}
+document.addEventListener('input', ({target}) => {
+  if (target.id === 'editTime' && target.value) document.getElementById('reminderTimeLabel').textContent = formatReminderTime(target.value);
+});
+let midnightTimer;
+function refreshDay() {
+  const nextToday = localToday(), nextKey = iso(nextToday);
+  if (nextKey !== dayKey) {
+    const previousDay = dayKey;
+    today = nextToday; dayKey = nextKey; weekStart = startWeek(today);
+    statsByDay.clear();
+    if (selectedDate === previousDay && periodOffset === 0) selectedDate = dayKey;
+    if (activityScreen === 'list') render();
+  }
+  clearTimeout(midnightTimer);
+  const now = new Date(), midnight = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  midnightTimer = setTimeout(refreshDay, Math.max(1000,midnight-now+100));
+}
+window.addEventListener('focus',refreshDay);
+window.addEventListener('pageshow',refreshDay);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
+refreshDay();
 document.getElementById('topSettings').addEventListener('click',()=>{page='Settings';render();window.scrollTo(0,0)});
 render();
 try {
@@ -448,7 +518,10 @@ async function restoreBackup(file) {
     document.getElementById("backup-file").value = "";
     if (!window.confirm("Replace this browser’s activities and history with the backup?")) return;
     localStorage.setItem("evola_v1", JSON.stringify(backup));
-    state = backup;
+    state = normalizePreferences(backup);
+    weekStart = startWeek(today);
+    periodOffset = 0; selectedDate = dayKey;
+    storageNotice = '';
     statsByDay.clear();
     render();
     document.getElementById("backup-message").textContent = "Backup restored.";
