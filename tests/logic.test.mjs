@@ -287,6 +287,8 @@ console.log('Logic checks passed: CRUD, history, dates, Home strike/undo, Manage
 const stable=app(fixture());stable.click({action:'manage'});
 const stableRows=stable.rows([1,2,3]);
 stableRows[0].row.parentElement.querySelectorAll=()=>stableRows.map(x=>x.row);
+stableRows[0].row.parentElement.getBoundingClientRect=()=>({top:200});
+stableRows[0].row.parentElement.style.setProperty=(key,value)=>{stableRows[0].row.parentElement.style[key]=value;};
 stableRows.forEach((x,i)=>x.row.getBoundingClientRect=()=>({top:200+i*68,bottom:268+i*68,height:68,left:0,right:300}));
 const stablePointer=(type,y)=>stable.fire(type,{target:stableRows[0].handle,clientX:40,clientY:y,pointerId:4,button:0});
 stablePointer('pointerdown',234);
@@ -295,7 +297,11 @@ for(let i=0;i<10;i++){
  stable.hit(stableRows[i%2?0:2].row);
  stableRows[1].row.getBoundingClientRect=()=>({top:200,bottom:268,height:68,left:0,right:300});
  stablePointer('pointermove',302);
- assert.equal(stableRows[1].row.style.transform,'translateY(-68px)','shift remains stable over repeated pointer events');
+ assert.equal(stableRows[1].row.style.transform,undefined,'nearby rows stay still while choosing the drop position');
+ assert.ok(stableRows[0].row.parentElement.classList.contains('is-dropping'),'insertion marker remains active');
+ assert.equal(stableRows[0].row.parentElement.style['--drop-y'],'136px','marker points to the exact final insertion edge');
 }
 stablePointer('pointerup',302);
 assert.deepEqual(copy(stable.audit.state.habits.map(h=>h.id)),[2,1,3],'drop uses the frozen target rather than animated hit testing');
+
+assert.equal(stableRows[0].row.parentElement.classList.contains('is-dropping'),false,'drop marker is removed on release');
