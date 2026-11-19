@@ -1032,3 +1032,22 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 :root[data-theme] .app-navigation .nav .ico{color:inherit!important}
 :root[data-theme] .app-navigation .nav .activity-svg{stroke:currentColor!important}
 @media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
+/* Approved lightweight brand and underline navigation. */
+@font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:swap;src:url('./fonts/outfit-light.ttf') format('truetype')}
+:root[data-theme] .brand{gap:3px;align-items:flex-start}
+.brand .sprout{display:grid;place-items:center;width:26px;min-width:26px;height:31px;background:transparent;border-radius:0}
+:root[data-theme] .evola-outline-mark{width:26px;height:26px;stroke:var(--theme-accent);stroke-width:1.5;fill:none;display:block}
+:root[data-theme] .brand strong,.welcome-panel-brand strong{font-family:'Evola Outfit',sans-serif;font-size:26px;font-weight:300;letter-spacing:.1px;line-height:1.2;color:var(--theme-text)!important}
+:root[data-theme] .brand .tag{font-family:var(--app-font);font-size:11px;font-weight:400;line-height:1.4;letter-spacing:0;margin-top:4px;color:var(--theme-muted)!important}
+.app-navigation{padding:0;margin-bottom:22px}
+.app-navigation .navinner{display:flex!important;justify-content:flex-start;gap:28px;padding:0;border:0;border-bottom:1px solid var(--theme-line);border-radius:0;background:transparent}
+:root[data-theme] .app-navigation .nav{flex:0 0 auto!important;position:relative;min-width:60px;min-height:48px!important;padding:0 2px!important;border-radius:0;font-size:15px!important;font-weight:500!important;background:transparent!important;box-shadow:none!important;color:var(--theme-muted)!important}
+:root[data-theme] .app-navigation .nav.active{background:transparent!important;color:var(--theme-accent)!important;font-weight:600!important}
+.app-navigation .nav .ico{display:none!important}
+.app-navigation .nav.active:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--theme-accent);border-radius:3px;pointer-events:none}
+:root[data-theme] #topSettings{background:transparent!important;border-color:transparent!important;color:var(--theme-muted)!important;box-shadow:none}
+:root[data-theme] #topSettings .activity-svg{stroke:currentColor;stroke-width:1.5}
+.app{touch-action:pan-y pinch-zoom}
+body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
+@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:transparent!important;color:var(--theme-accent)!important}}
+:root[data-theme] .app-navigation .nav{width:auto!important;min-width:60px!important;max-width:none!important}

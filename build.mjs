@@ -5,6 +5,7 @@ await mkdir('dist', { recursive: true });
 const result = await build({
   entryPoints: ['src/app.js', 'src/styles.css'],
   bundle: true,
+  external: ['./fonts/*'],
   format: 'esm',
   target: 'es2022',
   minify: true,
@@ -18,7 +19,7 @@ let html = await readFile('src/index.html', 'utf8');
 html = html.replace('APP_ASSET', assets.find(name => name.endsWith('.js')))
   .replace('CSS_ASSET', assets.find(name => name.endsWith('.css')));
 await Promise.all([
-  ...['icons-license.txt', 'icons', 'evola-logo.svg', 'favicon.ico', 'manifest.webmanifest'].map(name =>
+  ...['icons-license.txt', 'fonts', 'icons', 'evola-logo.svg', 'favicon.ico', 'manifest.webmanifest'].map(name =>
     cp('src/' + name, 'dist/' + name, { recursive: true })),
   writeFile('dist/index.html', html),
 ]);

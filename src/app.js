@@ -342,8 +342,10 @@ function clearPageSwipe(){pageSwipe=null;document.getElementById('view').style.t
 document.addEventListener('pointerdown',e=>{
  if(e.isPrimary===false){clearPageSwipe();return;}
  swipeClickUntil=0;
- if(!['touch','pen'].includes(e.pointerType)||e.isPrimary===false||!['Home','Progress'].includes(page)||manage||activityScreen!=='list'||!document.getElementById('welcome').hidden)return;
- if(!e.target.closest('#view')||e.target.closest('input,select,textarea,a,summary,.drag-handle,[contenteditable]'))return;
+ const blankMouseTarget=e.target===document.getElementById('view')||e.target===document.body||e.target===document.documentElement||e.target.matches?.('.app,.page-stage');
+ if((!['touch','pen'].includes(e.pointerType)&&!(e.pointerType==='mouse'&&e.button===0&&blankMouseTarget))||e.isPrimary===false||!['Home','Progress'].includes(page)||manage||activityScreen!=='list'||!document.getElementById('welcome').hidden)return;
+ const inSwipeArea=e.target.closest('#view')||e.target.closest('.app')||e.target===document.body||e.target===document.documentElement;
+ if(!inSwipeArea||e.target.closest('input,select,textarea,a,summary,.drag-handle,[contenteditable],.header,.app-navigation'))return;
  pageSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,started:Date.now(),locked:false};
 });
 document.addEventListener('pointermove',e=>{

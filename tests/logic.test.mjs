@@ -400,3 +400,22 @@ swipe.click({action:'manage'});swipe.audit.startEdit(1);gesture('pointerdown',28
 assert.match(swipe.audit.home(),/id="editName"/,'editing cannot be interrupted by a swipe');
 assert.deepEqual(copy(swipe.audit.state.records),swipeRecords,'all gestures preserve records');
 console.log('Swipe checks passed: both directions, synthetic click suppression, vertical/short/cancel/mouse guards, Manage and editor isolation.');
+
+// Blank space inside the app and outside the cards also supports navigation.
+const blankSwipe=app(fixture());blankSwipe.fields.get('welcome').hidden=true;
+const blankTarget={closest:selector=>selector==='.app'?blankSwipe.fields.get('view'):null};
+const blankGesture=(target,start,end)=>{
+ for(const [type,x] of [['pointerdown',start],['pointermove',(start+end)/2],['pointerup',end]])blankSwipe.fire(type,{target,pointerType:'touch',pointerId:11,isPrimary:true,cancelable:true,clientX:x,clientY:500});
+};
+blankGesture(blankTarget,280,60);
+assert.equal(blankSwipe.fields.get('app-status').textContent,'Progress page','blank app area opens Progress');
+blankGesture(blankSwipe.document.body,60,280);
+assert.equal(blankSwipe.fields.get('app-status').textContent,'Home page','blank document area returns Home');
+const headerTarget={closest:selector=>selector==='.app'?blankSwipe.fields.get('view'):selector.includes('.header')?{}:null};
+blankGesture(headerTarget,280,60);
+assert.equal(blankSwipe.fields.get('app-status').textContent,'Home page','header controls are excluded from page swipes');
+console.log('Blank-screen swipe checks passed for app whitespace and document background.');
+
+const mouseSwipe=app(fixture());mouseSwipe.fields.get('welcome').hidden=true;
+for(const [type,x] of [['pointerdown',280],['pointermove',140],['pointerup',60]])mouseSwipe.fire(type,{target:mouseSwipe.document.body,pointerType:'mouse',button:0,pointerId:20,isPrimary:true,cancelable:true,clientX:x,clientY:500});
+assert.equal(mouseSwipe.fields.get('app-status').textContent,'Progress page','primary mouse drag works on blank background');
