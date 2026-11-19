@@ -808,6 +808,28 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 [data-theme]:not([data-theme="mint"]) .evola-sprout-mark {stroke:var(--theme-accent)!important}
 [data-theme]:not([data-theme="mint"]) .evola-sprout-mark path[fill] {fill:var(--theme-picked)}
 [data-theme]:not([data-theme="mint"]) .editor-name:focus-within {outline-color:var(--theme-accent)}
+.activity-toggle {
+  display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:8px 4px;
+  border:0;border-bottom:1px solid #8b9b8c33;background:transparent;color:inherit;
+  text-align:left;font:inherit;cursor:pointer;
+}
+.activity-toggle.is-complete span:last-child,.weekly-name.is-complete span:last-child {text-decoration:line-through;opacity:.65}
+.activity-toggle:disabled {cursor:default;opacity:.55}
+.activity-toggle:focus-visible {outline:2px solid currentColor;outline-offset:-2px}
+.week-completion {width:100%;height:100%;border:0;background:transparent;color:inherit;font:inherit;font-size:11px}
+.week-completion.completed {color:#168451}
+.week-completion.missed {background:#fbe7e7;color:#a23b47;border-radius:6px}
+.week-completion:disabled {opacity:.55}
+.activity-calendar-card .cal .date.completed {background:#168451!important;color:white!important}
+.activity-calendar-card .cal .date.partial {background:#fff0d8!important;color:#864809!important}
+.activity-calendar-card .cal .date.missed {background:#fce7eb!important;color:#9e3046!important;border-color:#eab3be!important}
+.activity-calendar-card .cal .date.selected {outline:2px solid currentColor;outline-offset:-2px}
+.calendar-completion {display:block;width:60%;height:4px;background:#ebd1a8;border-radius:4px;overflow:hidden}
+.calendar-completion i {display:block;height:100%;background:#d67b13}
+.global-nav-head {flex-wrap:wrap}
+.global-view-switch {max-width:100%}
+.status-box.partial {background:#fff0d8!important;border-color:#d67b13!important}
+.simple-date-detail > .muted {margin:10px 0 5px}
 :root:is([data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
   --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
 }

@@ -40,12 +40,19 @@ const monthShort = new Intl.DateTimeFormat('en-GB', { month:'short' });
 const format = date => shortDate.format(date);
 const formatLong = date => longDate.format(date);
 const dateAdd=(d,n)=>{let a=new Date(d);a.setDate(a.getDate()+n);return a};const navItems=[['Home','⌂'],['Progress','▥']];let renderedNavPage;
-function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;document.getElementById('nav').innerHTML=navItems.map(([n,i])=>`<button class="nav ${n===page?'active':''}" data-page="${n}"${n===page?' aria-current="page"':''}><span class="ico" aria-hidden="true">${i}</span>${n}</button>`).join('')};function insightSparkle(){return `<svg class="insight-sparkle" viewBox="0 0 36 36" aria-hidden="true"><path fill="#168451" d="M14 1C17 11 20 14 30 17C20 20 17 23 14 33C11 23 8 20 0 17C8 14 11 11 14 1Z"/><path fill="#7dbd94" d="M29 22C30 26 32 28 36 29C32 30 30 32 29 36C28 32 26 30 22 29C26 28 28 26 29 22Z"/></svg>`}function aiInsight(st,pending){if(!st.total)return 'Add an activity to begin building your routine.';if(st.done===st.total)return 'All activities finished today. Enjoy your progress!';if(st.done===0)return 'Your day is ready. Start with '+esc(pending[0]?.name||'one small activity')+'.';if(st.total-st.done===1)return 'Just one activity left: '+esc(pending[0]?.name||'your final step')+'.';return st.done+' activities completed. Keep your momentum going!'}function home() {
+function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;document.getElementById('nav').innerHTML=navItems.map(([n,i])=>`<button class="nav ${n===page?'active':''}" data-page="${n}"${n===page?' aria-current="page"':''}><span class="ico" aria-hidden="true">${i}</span>${n}</button>`).join('')};function insightSparkle(){return `<svg class="insight-sparkle" viewBox="0 0 36 36" aria-hidden="true"><path fill="#168451" d="M14 1C17 11 20 14 30 17C20 20 17 23 14 33C11 23 8 20 0 17C8 14 11 11 14 1Z"/><path fill="#7dbd94" d="M29 22C30 26 32 28 36 29C32 30 30 32 29 36C28 32 26 30 22 29C26 28 28 26 29 22Z"/></svg>`}function aiInsight(st,pending){if(!st.total)return 'Add an activity to begin building your routine.';if(st.done===st.total)return 'All activities finished today. Enjoy your progress!';if(st.done===0)return 'Your day is ready. Start with '+esc(pending[0]?.name||'one small activity')+'.';if(st.total-st.done===1)return 'Just one activity left: '+esc(pending[0]?.name||'your final step')+'.';return st.done+' activities completed. Keep your momentum going!'}function sortedActivities(habits,key) {
+ return [...habits].sort((a,b)=>Number(done(a,key))-Number(done(b,key)));
+}
+function activityList(date) {
+ const key=iso(date);
+ return sortedActivities(getScheduled(date),key).map(h=>`<button type="button" class="activity-toggle ${done(h,key)?'is-complete':''}" data-toggle-activity="${h.id}" data-toggle-date="${key}" aria-pressed="${done(h,key)}" ${key>dayKey?'disabled':''}><span aria-hidden="true">${esc(h.icon)}</span><span>${esc(h.name)}</span></button>`).join('')||'<p class="muted">No activities scheduled.</p>';
+}
+function home() {
   if (activityScreen === 'edit') return editScreen();
   if (activityScreen === 'schedule') return scheduleScreen();
 
   const summary = stats(today);
-  const habits = manage ? state.habits : todays();
+  const habits = manage ? state.habits : sortedActivities(todays(),dayKey);
   return `<section class="card today-card">
     <div class="head today-head">
       <div><h1 class="title today-title">Today</h1><div class="muted">${formatLong(today)}</div></div>
@@ -62,9 +69,7 @@ function navRender(){if(renderedNavPage===page)return;renderedNavPage=page;docum
         <span class="label">${esc(habit.name)}</span>`;
       return `<div class="activity sortable-row home-activity ${complete?'done':''}" data-sort-id="${habit.id}">
         ${manage ? `<div class="home-checkin home-manage-name">${name}</div>` :
-          `<label class="home-checkin">${name}
-            <input type="checkbox" aria-label="Complete ${esc(habit.name)}" data-check="${habit.id}" data-date="${dayKey}" ${complete?'checked':''}>
-          </label>`}
+          `<button type="button" class="home-checkin activity-toggle ${complete?'is-complete':''}" data-toggle-activity="${habit.id}" data-toggle-date="${dayKey}" aria-pressed="${complete}">${name}</button>`}
         ${manage?`<span class="drag-handle" role="button" aria-label="Move ${esc(habit.name)} with the up or down arrow keys" tabindex="0">⠿</span>
           <button class="home-edit" data-edit="${habit.id}" aria-label="Edit ${esc(habit.name)}">⋯</button>`:''}
       </div>`;
@@ -119,11 +124,12 @@ function editScreen() {
   </section>`;
 }
 
-function routine(){if(activityScreen==='edit')return editScreen();if(activityScreen==='schedule')return scheduleScreen();let dates=Array.from({length:7},(_,i)=>dateAdd(weekStart,i+trackWeekOffset*7));return `<section class="card"><button class="manage-toggle" data-action="manage" aria-expanded="${manage}"><span><b class="title">Manage Activities</b><small class="muted" style="display:block;margin-top:5px">${state.habits.length} activities</small></span><svg class="manage-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${manage?`<div class="divider"></div><div class="head"><span></span><button class="btn tiny" data-action="add">+ Add</button></div><div id="sortable">${state.habits.map(h=>`<div class="manage-row sortable-row" data-sort-id="${h.id}"><span class="drag-handle" role="button" aria-label="Move activity" tabindex="0">⠿</span><span class="activity-icon">${esc(h.icon)}</span><span class="manage-name" style="${h.paused?'color:#9aa99e':''}">${esc(h.name)}<small class="muted" style="display:block;margin-top:3px">${h.days.every(Boolean)?'Daily':h.days.join('')==='1111100'?'Weekdays':h.days.map((v,i)=>v?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]:null).filter(Boolean).join(', ')}</small>${h.paused?'<small class="muted" style="display:block">Paused</small>':''}</span><button class="editicon" aria-label="Edit ${esc(h.name)}" data-edit="${h.id}">✎</button></div>`).join('')}</div>`:''}</section><section class="card"><div class="head"><div><div class="title">Track Activities</div><div class="muted" style="margin-top:5px">Weekly activity history</div></div></div><div class="track-nav global-track-nav"><button class="track-arrow" data-action="track-prev" aria-label="Previous week">‹</button><button class="track-date" data-action="track-calendar" aria-label="Choose week"><span>${format(dates[0])} – ${format(dates[6])}</span></button><button class="track-arrow" data-action="track-next" aria-label="Next week">›</button></div>${trackCalendarOpen?`<input class="track-calendar-input" type="date" id="trackDatePicker" value="${iso(dates[0])}" aria-label="Select date to navigate to week">`:''}${trackWeekOffset!==0?`<div class="global-today-wrap"><button class="global-today" data-action="track-today">Today</button></div>`:''}<div class="tracker-layout"><div class="tracker-fixed"><div class="tracker-head" style="justify-content:flex-start">Activity</div>${state.habits.filter(h=>!h.paused).map(h=>`<div class="tracker-name" title="${esc(h.name)}"><span>${esc(h.icon)}</span><span>${esc(h.name)}</span></div>`).join('')}</div><div class="tracker-days" id="trackerDays"><div class="tracker-day-grid"><div class="tracker-day-row">${dates.map(d=>`<div class="tracker-head ${iso(d)===dayKey?'today':''}" data-today-column="${iso(d)===dayKey?'true':'false'}"><span>${d.toLocaleDateString('en-US',{weekday:'short'}).slice(0,1)}</span><b>${d.getDate()}</b></div>`).join('')}</div>${state.habits.filter(h=>!h.paused).map(h=>`<div class="tracker-day-row">${dates.map(d=>`<div class="tracker-cell ${iso(d)===dayKey?'today':''}">${statusBox(activityDayStatus(h,d))}</div>`).join('')}</div>`).join('')}</div></div></div><div class="tracker-guide">${globalStatusGuide()}</div><p class="ai-text">${insightSparkle()}${aiInsight(stats(today),todays().filter(h=>!done(h,dayKey)))}</p></section>`}
+function routine(){if(activityScreen==='edit')return editScreen();if(activityScreen==='schedule')return scheduleScreen();let dates=Array.from({length:7},(_,i)=>dateAdd(weekStart,i+trackWeekOffset*7));return `<section class="card"><button class="manage-toggle" data-action="manage" aria-expanded="${manage}"><span><b class="title">Manage Activities</b><small class="muted" style="display:block;margin-top:5px">${state.habits.length} activities</small></span><svg class="manage-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${manage?`<div class="divider"></div><div class="head"><span></span><button class="btn tiny" data-action="add">+ Add</button></div><div id="sortable">${state.habits.map(h=>`<div class="manage-row sortable-row" data-sort-id="${h.id}"><span class="drag-handle" role="button" aria-label="Move activity" tabindex="0">⠿</span><span class="activity-icon">${esc(h.icon)}</span><span class="manage-name" style="${h.paused?'color:#9aa99e':''}">${esc(h.name)}<small class="muted" style="display:block;margin-top:3px">${h.days.every(Boolean)?'Daily':h.days.join('')==='1111100'?'Weekdays':h.days.map((v,i)=>v?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i]:null).filter(Boolean).join(', ')}</small>${h.paused?'<small class="muted" style="display:block">Paused</small>':''}</span><button class="editicon" aria-label="Edit ${esc(h.name)}" data-edit="${h.id}">✎</button></div>`).join('')}</div>`:''}</section><section class="card"><div class="head"><div><div class="title">Track Activities</div><div class="muted" style="margin-top:5px">Weekly activity history</div></div></div><div class="track-nav global-track-nav"><button class="track-arrow" data-action="track-prev" aria-label="Previous week">‹</button><button class="track-date" data-action="track-calendar" aria-label="Choose week"><span>${format(dates[0])} – ${format(dates[6])}</span></button><button class="track-arrow" data-action="track-next" aria-label="Next week">›</button></div>${trackCalendarOpen?`<input class="track-calendar-input" type="date" id="trackDatePicker" value="${iso(dates[0])}" aria-label="Select date to navigate to week">`:''}${trackWeekOffset!==0?`<div class="global-today-wrap"><button class="global-today" data-action="track-today">Today</button></div>`:''}<div class="tracker-layout"><div class="tracker-fixed"><div class="tracker-head" style="justify-content:flex-start">Activity</div>${state.habits.filter(h=>!h.paused).map(h=>`<div class="tracker-name" title="${esc(h.name)}"><span>${esc(h.icon)}</span><span>${esc(h.name)}</span></div>`).join('')}</div><div class="tracker-days" id="trackerDays"><div class="tracker-day-grid"><div class="tracker-day-row">${dates.map(d=>`<div class="tracker-head ${iso(d)===dayKey?'today':''}" data-today-column="${iso(d)===dayKey?'true':'false'}"><span>${d.toLocaleDateString('en-US',{weekday:'short'}).slice(0,1)}</span><b>${d.getDate()}</b></div>`).join('')}</div>${state.habits.filter(h=>!h.paused).map(h=>`<div class="tracker-day-row">${dates.map(d=>`<div class="tracker-cell ${iso(d)===dayKey?'today':''}"><button type="button" class="week-completion ${activityDayStatus(h,d)}" data-toggle-activity="${h.id}" data-toggle-date="${iso(d)}" aria-label="${esc(h.name)}, ${formatLong(d)}, ${activityStatuses[activityDayStatus(h,d)].label}" aria-pressed="${done(h,iso(d))}" ${iso(d)>dayKey||!scheduled(h,d)?'disabled':''}>${done(h,iso(d))?'<s>Done</s>':iso(d)>dayKey?'':scheduled(h,d)?'':'–'}</button></div>`).join('')}</div>`).join('')}</div></div></div><div class="tracker-guide">${globalStatusGuide()}</div><p class="ai-text">${insightSparkle()}${aiInsight(stats(today),todays().filter(h=>!done(h,dayKey)))}</p></section>`}
 
 function periodRange(offset=periodOffset){
  let start,end;
- if(period==='week'){start=dateAdd(startWeek(today),offset*7);end=dateAdd(start,6)}
+ if(period==='today'){start=dateAdd(today,offset);end=new Date(start)}
+ else if(period==='week'){start=dateAdd(startWeek(today),offset*7);end=dateAdd(start,6)}
  else if(period==='month'){start=new Date(today.getFullYear(),today.getMonth()+offset,1);end=new Date(start.getFullYear(),start.getMonth()+1,0)}
  else{start=new Date(today.getFullYear()+offset,0,1);end=new Date(today.getFullYear()+offset,11,31)}
  return {start,end,valid:start<=today};
@@ -131,7 +137,7 @@ function periodRange(offset=periodOffset){
 function periodStats(offset){
  const r=periodRange(offset);if(!r.valid)return {rate:null,done:0,total:0};
  let total=0,completed=0;
- for(let d=new Date(r.start);d<=r.end&&d<=today;d=dateAdd(d,1)){
+ for(let d=new Date(r.start);d<=r.end;d=dateAdd(d,1)){
   const st=stats(d);total+=st.total;completed+=st.done;
  }
  return {rate:total?Math.round(completed/total*100):null,done:completed,total};
@@ -150,7 +156,7 @@ const activityStatuses = {
   completed: { label:'Completed', symbol:'✓' },
   missed: { label:'Missed', symbol:'×' },
   pending: { label:'Pending', symbol:'' },
-  partial: { label:'Partially completed', symbol:'◐' },
+  partial: { label:'In progress', symbol:'' },
   rest: { label:'Not scheduled', symbol:'–' },
 };
 function statusBox(status) {
@@ -162,7 +168,7 @@ function statusGuide() {
     `<span class="guide-entry">${statusBox(status)}<span>${label}</span></span>`).join('')}</div>`;
 }
 function globalStatusGuide(){return `<details class="global-status-guide"><summary>Status Guide <svg class="manage-chevron guide-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>${statusGuide()}</details>`}
-function globalPeriodNav(title){const r=periodRange();return `<div class="global-nav-head"><b class="title">${title}</b><div class="global-view-switch" role="group" aria-label="Progress and calendar period">${['week','month','year'].map(p=>`<button class="${period===p?'active':''}" data-period="${p}" aria-label="${p}" aria-pressed="${period===p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div></div><div class="global-date-nav"><button class="global-arrow" data-action="prev-period" aria-label="Previous ${period}">‹</button><button class="global-date-label" data-action="period-picker" aria-label="Choose period">${period==='year'?r.start.getFullYear():period==='month'?r.start.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):`${format(r.start)} – ${format(r.end)}`}</button><button class="global-arrow" data-action="next-period" aria-label="Next ${period}" ${periodOffset>=0?'disabled':''}>›</button></div>${periodOffset!==0?`<div class="global-today-wrap"><button type="button" class="global-today" data-action="period-today">Today</button></div>`:``}${periodPickerOpen?`<input type="date" class="track-calendar-input" id="periodDatePicker" aria-label="Choose date" value="${selectedDate||iso(r.start)}" max="${dayKey}">`:``}`}
+function globalPeriodNav(title){const r=periodRange();return `<div class="global-nav-head"><b class="title">${title}</b><div class="global-view-switch" role="group" aria-label="Progress and calendar period">${['today','week','month','year'].map(p=>`<button class="${period===p?'active':''}" data-period="${p}" aria-label="${p}" aria-pressed="${period===p}">${p[0].toUpperCase()+p.slice(1)}</button>`).join('')}</div></div><div class="global-date-nav"><button class="global-arrow" data-action="prev-period" aria-label="Previous ${period}">‹</button><button class="global-date-label" data-action="period-picker" aria-label="Choose period">${period==='today'?formatLong(r.start):period==='year'?r.start.getFullYear():period==='month'?r.start.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):`${format(r.start)} – ${format(r.end)}`}</button><button class="global-arrow" data-action="next-period" aria-label="Next ${period}" ${periodOffset>=0?'disabled':''}>›</button></div>${periodOffset!==0?`<div class="global-today-wrap"><button type="button" class="global-today" data-action="period-today">Today</button></div>`:``}${periodPickerOpen?`<input type="date" class="track-calendar-input" id="periodDatePicker" aria-label="Choose date" value="${selectedDate||iso(r.start)}" max="${dayKey}">`:``}`}
 
 function progressEmoji(rate){if(rate===null)return ['🌱','Ready to begin'];if(rate===100)return ['🥳','Goal achieved!'];if(rate>=80)return ['🤩','Amazing work!'];if(rate>=60)return ['😎','Great going!'];if(rate>=40)return ['😊','Making progress!'];if(rate>=20)return ['🙂','Keep going!'];return ['🌱','Getting started'];}
 function moveProgressPeriod(delta) {
@@ -174,47 +180,31 @@ function moveProgressPeriod(delta) {
   expanded = true;
   periodOffset = nextOffset;
 }
-function weeklyDetailGrid(start){const days=Array.from({length:7},(_,i)=>dateAdd(start,i));const habits=state.habits.filter(h=>days.some(d=>scheduled(h,d)));return `<div class="weekly-detail"><div class="weekly-names"><div class="weekly-label">Activity</div>${habits.map(h=>`<div class="weekly-name"><span>${esc(h.icon)}</span><span title="${esc(h.name)}">${esc(h.name)}</span></div>`).join('')}</div><div class="weekly-scroll" id="weeklyDetailScroll"><div class="weekly-days"><div class="weekly-row">${days.map(d=>`<button class="weekly-day ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}" data-date-select="${iso(d)}" aria-label="${formatLong(d)}" aria-pressed="${iso(d)===selectedDate}"${iso(d)===dayKey?' aria-current="date"':''}><span>${d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,1)}</span><b>${d.getDate()}</b></button>`).join('')}</div>${habits.map(h=>`<div class="weekly-row">${days.map(d=>`<div class="weekly-cell ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}">${statusBox(activityDayStatus(h,d))}</div>`).join('')}</div>`).join('')}</div></div></div>${habits.length?'':'<p class="muted">No activities scheduled this week.</p>'}`}
+function weeklyDetailGrid(start){const days=Array.from({length:7},(_,i)=>dateAdd(start,i));const habits=sortedActivities(state.habits.filter(h=>days.some(d=>scheduled(h,d))),selectedDate||dayKey);return `<div class="weekly-detail"><div class="weekly-names"><div class="weekly-label">Activity</div>${habits.map(h=>`<div class="weekly-name ${done(h,selectedDate||dayKey)?'is-complete':''}"><span>${esc(h.icon)}</span><span title="${esc(h.name)}">${esc(h.name)}</span></div>`).join('')}</div><div class="weekly-scroll" id="weeklyDetailScroll"><div class="weekly-days"><div class="weekly-row">${days.map(d=>`<button class="weekly-day ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}" data-date-select="${iso(d)}" aria-label="${formatLong(d)}" aria-pressed="${iso(d)===selectedDate}"${iso(d)===dayKey?' aria-current="date"':''}><span>${d.toLocaleDateString('en-GB',{weekday:'short'}).slice(0,1)}</span><b>${d.getDate()}</b></button>`).join('')}</div>${habits.map(h=>`<div class="weekly-row">${days.map(d=>`<div class="weekly-cell ${iso(d)===dayKey?'today':''} ${iso(d)===selectedDate?'selected':''}">${statusBox(activityDayStatus(h,d))}</div>`).join('')}</div>`).join('')}</div></div></div>${habits.length?'':'<p class="muted">No activities scheduled this week.</p>'}`}
 function progress(section){
  const current=periodStats(periodOffset);
  if (section === 'score') {
    return `<div class="activity-progress-card">${globalPeriodNav('Progress')}
-     <div class="simple-progress-score"><strong>${current.rate==null?'—':current.rate+'%'}</strong><span>${current.done} of ${current.total} completed</span></div>
+     <div class="simple-progress-score"><strong>${current.rate==null?'—':current.rate+'%'}</strong><span>${current.done} of ${current.total} completed ${period==='today'?'today':'this '+period}</span></div>
      <div class="progress period-completion" role="progressbar" aria-label="Period completion" aria-valuenow="${current.rate??0}" aria-valuetext="${current.done} of ${current.total} completed"><div style="width:${current.rate??0}%"></div></div>
    </div>`;
  }
  const r=periodRange();
- const renderDate=d=>{const key=iso(d),status=calendarStatus(d),mark=activityStatuses[status==='today'?'pending':status];return `<button class="date ${status} ${selectedDate===key?'selected':''}" data-date-select="${key}" aria-label="${formatLong(d)}${mark?`, ${mark.label}`:', future date'}" aria-pressed="${selectedDate===key}"><span>${d.getDate()}</span>${mark?`<span class="date-status" aria-hidden="true">${mark.symbol || '□'}</span>`:''}</button>`};
+ const renderDate = date => {
+   const key=iso(date),status=calendarStatus(date),day=stats(date);
+   return `<button type="button" class="date ${status} ${key===selectedDate?'selected':''}" data-date-select="${key}" aria-pressed="${key===selectedDate}" aria-label="${formatLong(date)}, ${status==='future'?'Upcoming':day.total?day.done+' of '+day.total+' completed':'Not scheduled'}"><span>${date.getDate()}</span>${status==='partial'?`<span class="calendar-completion"><i style="width:${day.rate}%"></i></span>`:''}</button>`;
+ };
  let calendar='';
- if (period === 'week') {
-   calendar = `<div class="cal weekly-timeline" role="group" aria-label="Daily completion">
-     ${Array.from({length:7}, (_, index) => {
-       const date = dateAdd(r.start,index);
-       const key = iso(date);
-       const future = key > dayKey;
-       const selected = key === selectedDate;
-       const day = future ? null : stats(date);
-       const completion = future ? 'Future date' : day.total ? `${day.done} of ${day.total} completed` : 'No activities scheduled';
-       return `<button type="button" class="timeline-day${key===dayKey?' timeline-today':''}" data-date-select="${key}"
-         aria-label="${formatLong(date)}, ${completion}" aria-pressed="${selected}"${key===dayKey?' aria-current="date"':''}>
-         <span class="timeline-weekday">${weekdayShort.format(date)}</span><strong>${date.getDate()}</strong>
-         <span class="timeline-track" aria-hidden="true"><span style="width:${day?.rate??0}%"></span></span>
-       </button>`;
-     }).join('')}
-   </div>`;
- }
+ if(period==='week') calendar=weeklyDetailGrid(r.start);
  if(period==='month'){const month=r.start,blank=weekday(month),days=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();calendar=`<div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${Array.from({length:blank},()=>'<span></span>').join('')}${Array.from({length:days},(_,i)=>renderDate(new Date(month.getFullYear(),month.getMonth(),i+1))).join('')}</div>`;}
  if(period==='year')calendar=`<div class="year-grid" role="group" aria-label="Months of ${r.start.getFullYear()}">${Array.from({length:12},(_,m)=>{const first=new Date(r.start.getFullYear(),m,1),last=new Date(first.getFullYear(),m+1,0);let total=0,completed=0;for(let d=new Date(first);d<=last&&d<=today;d=dateAdd(d,1)){const st=stats(d);total+=st.total;completed+=st.done}const pct=total?Math.round(completed/total*100):null;const selected=selectedDate&&dateFrom(selectedDate).getFullYear()===first.getFullYear()&&dateFrom(selectedDate).getMonth()===m;const shade=pct===null?'no-data':pct===100?'full':pct>0?'some':'none';return `<button type="button" class="year-month ${shade} ${selected?'selected':''}" data-month-select="${m}" aria-label="View ${monthYear.format(first)}${pct===null?', no scheduled check-ins':`, ${pct}% completed`}" aria-pressed="${!!selected}"><span class="year-month-name">${monthShort.format(first)}</span><span class="year-month-bar" aria-hidden="true"><i style="width:${pct||0}%"></i></span></button>`}).join('')}</div>`;
  const sel = selectedDate ? dateFrom(selectedDate) : null;
  const selectedInRange = sel && iso(sel) >= iso(r.start) && iso(sel) <= iso(r.end);
- const detail = selectedInRange && period !== 'year' ? `<div class="detail simple-date-detail">
-   <button class="detailhead" data-action="expand" aria-expanded="${expanded}">
-     <b class="small">${formatLong(sel)}</b><svg class="manage-chevron" viewBox="0 0 24 24" aria-hidden="true" style="transform:${expanded?'rotate(180deg)':'none'}"><path d="m6 9 6 6 6-6"/></svg>
-   </button>
-   ${expanded ? period === 'week' ? weeklyDetailGrid(r.start) :
-     getScheduled(sel).map(h => `<div class="detailrow"><span>${esc(h.icon)} ${esc(h.name)}</span>${statusBox(activityDayStatus(h,sel))}</div>`).join('') ||
-       '<p class="muted">No activities scheduled for this day.</p>' : ''}
- </div>` : '';
+ const detail = period==='today' ? activityList(r.start) :
+   selectedInRange && period==='month' ? `<div class="detail simple-date-detail">
+   <button class="detailhead" data-action="expand" aria-expanded="${expanded}"><b>${formatLong(sel)}</b><span aria-hidden="true">${expanded?'⌃':'⌄'}</span></button>
+   ${expanded?`<p class="muted">${stats(sel).done} of ${stats(sel).total} completed</p>${activityList(sel)}`:''}</div>` : '';
+
  return `<div class="activity-calendar-card">${calendar}${detail}${globalStatusGuide()}</div>`;
 }
 function progressPage(){
@@ -299,7 +289,14 @@ function render(revealDate = false) {
   grid.scrollTo({ left: grid.scrollLeft + column.left - bounds.left - (grid.clientWidth - column.width) / 2,
     behavior: oldGrid && !reduce ? 'smooth' : 'auto' });
 }
-document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
+document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.toggleActivity){
+ const key=t.dataset.toggleDate,id=Number(t.dataset.toggleActivity);
+ const habit=state.habits.find(h=>h.id===id);
+ if(!habit||key>dayKey||!scheduled(habit,dateFrom(key)))return;
+ mark(id,key,!done(habit,key));
+ document.querySelector(`[data-toggle-activity="${id}"][data-toggle-date="${key}"]`)?.focus({preventScroll:true});
+ return;
+}if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
   period=t.dataset.period;periodOffset=0;selectedDate=dayKey;expanded=true;periodPickerOpen=false;
   render();
   document.querySelector(`[data-period="${period}"]`)?.focus({preventScroll:true});
@@ -335,7 +332,7 @@ if(a==='prev-period')moveProgressPeriod(-1);
 if(a==='next-period')moveProgressPeriod(1);
 if(a==='expand')expanded=!expanded;if(a==='reset')resetOpen=true;if(a==='cancel-reset')resetOpen=false;if(a==='confirm-reset'){state.records={};resetOpen=false;save()}if(a==='about')aboutOpen=!aboutOpen;if(a==='export-backup'){exportBackup(state);return}if(a==='import-backup'){document.getElementById('backup-file').click();return}if(a==='welcome'){showWelcome(true);return}render()});document.addEventListener('input',e=>{if(e.target.id==='editName'&&editNew){const el=document.getElementById('suggestedIcon');if(el)el.textContent=suggestedActivityIcon(e.target.value)}});document.addEventListener('change',e=>{let t=e.target;if(t.id==='backup-file'){restoreBackup(t.files[0]);return}if(t.id==='historyMonthPicker'&&t.value){const [y,m]=t.value.split('-').map(Number);calOffset=(y-today.getFullYear())*12+m-1-today.getMonth();selectedDate='';calendarPickerOpen=false;render();return}if(t.id==='periodDatePicker'&&t.value){
   const date=dateFrom(t.value);
-  periodOffset=period==='week'?Math.round((startWeek(date)-weekStart)/604800000):
+  periodOffset=period==='today'?Math.round((dateFrom(iso(date))-dateFrom(dayKey))/86400000):period==='week'?Math.round((startWeek(date)-weekStart)/604800000):
     period==='month'?(date.getFullYear()-today.getFullYear())*12+date.getMonth()-today.getMonth():
     date.getFullYear()-today.getFullYear();
   selectedDate=iso(date);expanded=true;periodPickerOpen=false;render(true);return;
