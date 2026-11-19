@@ -899,3 +899,108 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 
 /* Shared icon treatment and themed appearance choices. */
 .ui-svg{stroke:currentColor!important;width:22px;height:22px;vertical-align:middle}.nav .ico{display:flex;align-items:center;justify-content:center}.nav .ui-svg{width:23px;height:23px}.setting-label .ui-svg{width:18px;height:18px;margin-right:6px;color:var(--theme-muted)}[data-icon-style="outline"] .home-checkin .activity-icon{background:transparent!important;border-radius:0}[data-icon-style="duotone"] .activity-icon:has(.activity-svg:not(.ui-svg)){background:var(--theme-soft);border-radius:9px}[data-strike-style="adaptive"] .completed-card .label:after{height:var(--strike-width,2px)}[data-strike-style="adaptive"][data-strike-sparkles="true"] .completed-card .label:before{content:'';position:absolute;right:2px;top:40%;width:2px;height:2px;background:var(--theme-accent);box-shadow:-18px -3px var(--theme-accent),-39px 3px var(--theme-accent);opacity:.65;pointer-events:none}.appearance-picker{margin:12px 0;border:1px solid var(--theme-control-border);border-radius:14px;background:var(--theme-soft)}.appearance-picker summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:12px 14px;list-style:none;cursor:pointer;font-size:14px;color:var(--theme-text)}.appearance-picker summary::-webkit-details-marker{display:none}.appearance-current{margin-left:auto;font-size:13px;color:var(--theme-muted)}.appearance-picker summary .ui-svg{width:17px;height:17px;flex-shrink:0;color:var(--theme-muted)}.appearance-picker[open] summary .ui-svg{transform:rotate(180deg)}.appearance-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 12px}.appearance-options button{min-height:54px;text-align:left;padding:11px 12px;border:1px solid var(--theme-line);border-radius:10px;background:var(--theme-surface);color:var(--theme-text);font-size:14px;overflow-wrap:anywhere}.appearance-options button[aria-pressed="true"]{border-color:var(--theme-accent);background:var(--theme-picked)}.appearance-options small{display:block;font-size:12px;color:var(--theme-muted);margin-top:5px}.adaptive-options{padding:2px 8px 12px}.adaptive-options input[type="range"]{width:100%;accent-color:var(--theme-accent);min-height:32px}.adaptive-options output{font-size:14px;color:var(--theme-accent)}.strike-sample{padding:14px;text-align:center;border-radius:12px;background:var(--theme-soft);color:var(--theme-muted);font-size:14px}.strike-sample .label{position:relative;display:inline-block}.strike-sample .label:after{content:'';position:absolute;left:0;right:0;top:52%;height:var(--strike-width,2px);background:var(--theme-accent);clip-path:polygon(0 20%,15% 60%,30% 0,50% 50%,70% 10%,90% 40%,100% 0,100% 100%,80% 75%,60% 100%,40% 70%,20% 100%,0 70%)}[data-strike-sparkles="true"] .strike-sample .label:before{content:'';position:absolute;right:2px;top:40%;width:2px;height:2px;background:var(--theme-accent);box-shadow:-20px -4px var(--theme-accent),-45px 4px var(--theme-accent)}
+/* Unified Progress: quiet layout, theme-derived statuses, no duplicate timeline. */
+:root[data-theme] .unified-progress-card .simple-progress-score{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:16px;padding:8px 0 24px}
+:root[data-theme] .simple-progress-score>div{display:grid;gap:4px;min-width:0}
+:root[data-theme] .simple-progress-score strong{font-size:40px;line-height:1;flex-shrink:0;text-align:right}
+:root[data-theme] .simple-progress-score small{font-size:12px;color:var(--theme-muted)}
+:root[data-theme] .unified-progress-card .activity-calendar-card{border-top:0;padding-top:0!important}
+:root[data-theme] .unified-progress-card .weekly-detail{grid-template-columns:minmax(0,31%) minmax(0,1fr)!important;gap:8px!important;margin:0;overflow:visible!important}
+:root[data-theme] .unified-progress-card .weekly-names{width:auto!important;min-width:0!important}
+:root[data-theme] .unified-progress-card .weekly-scroll{min-width:0!important;overflow:visible!important}
+:root[data-theme] .unified-progress-card .weekly-days{width:100%!important;min-width:0!important}
+:root[data-theme] .unified-progress-card .weekly-row{height:48px!important;gap:0!important;grid-template-columns:repeat(7,minmax(0,1fr))!important}
+:root[data-theme] .unified-progress-card .weekly-header{height:78px!important}
+:root[data-theme] .unified-progress-card .weekly-label{height:78px!important;display:flex;align-items:center;font-size:14px!important}
+:root[data-theme] .unified-progress-card .weekly-name{height:48px!important;gap:7px!important;font-size:14px!important;padding-right:6px}
+:root[data-theme] .unified-progress-card .weekly-name>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-theme] .unified-progress-card .weekly-name .activity-svg{width:18px;height:18px}
+:root[data-theme] .unified-progress-card .weekly-day{height:78px!important;min-width:0!important;min-height:0!important;width:100%;padding:6px 0!important;gap:3px!important;border:0!important;border-radius:10px 10px 0 0!important;background:transparent!important;font-size:12px!important;outline:0}
+:root[data-theme] .unified-progress-card .weekly-day b{font-size:15px!important;color:var(--theme-text)}
+:root[data-theme] .unified-progress-card .weekly-day small{font-size:11px;color:var(--theme-muted)}
+:root[data-theme] .unified-progress-card .weekly-cell{height:48px!important;border-radius:0!important;background:transparent!important}
+:root[data-theme] .unified-progress-card .weekly-row:last-child .weekly-cell{border-radius:0 0 10px 10px!important}
+:root[data-theme] .unified-progress-card .weekly-days :is(.weekly-day.selected,.weekly-cell.selected){background:var(--theme-soft)!important;box-shadow:none!important}
+:root[data-theme] .unified-progress-card .weekly-day[aria-current="date"] b{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--theme-accent)}
+:root[data-theme] .unified-progress-card .status-box{width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;max-width:16px!important;max-height:16px!important;border-radius:5px!important;border:0!important;box-shadow:none!important}
+:root[data-theme]{--progress-partial-hue:color-mix(in srgb,var(--theme-warning) 80%,var(--theme-accent));--progress-missed-fill:color-mix(in srgb,var(--theme-error) 35%,var(--theme-surface))}
+:root[data-theme] .unified-progress-card .status-box.missed{background:var(--progress-missed-fill)!important}
+:root[data-theme] .unified-progress-card .status-box.pending{background:transparent!important;box-shadow:inset 0 0 0 1px var(--theme-control-border)!important}
+:root[data-theme] .unified-progress-card .status-box.rest{background:var(--theme-soft)!important}
+:root[data-theme] .unified-progress-card .cal{gap:7px!important;margin:0!important;padding:0!important}
+:root[data-theme] .unified-progress-card .cal .date{height:auto!important;min-height:52px!important;gap:0;padding:6px 0!important;border:0!important;font-size:14px!important;border-radius:10px!important}
+:root[data-theme] .unified-progress-card .cal :is(.date.future,.date.rest){background:transparent!important;color:var(--theme-muted)!important}
+:root[data-theme] .unified-progress-card .cal .date.today{background:var(--theme-soft)!important}
+:root[data-theme] .unified-progress-card .cal .date.partial{background:color-mix(in srgb,var(--progress-partial-hue) var(--partial-strength),var(--theme-surface))!important;color:var(--theme-text)!important}
+:root[data-theme] .unified-progress-card .cal .date.missed{background:var(--progress-missed-fill)!important;color:var(--theme-text)!important}
+:root[data-theme] .unified-progress-card .cal .date.selected{outline:1.5px solid var(--theme-accent);outline-offset:1px}
+:root[data-theme] .unified-progress-card .year-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+:root[data-theme] .unified-progress-card .year-grid .year-month{height:auto!important;min-height:112px!important;align-items:flex-start;justify-content:center;gap:5px;padding:13px!important;border:0!important;background:var(--theme-soft)!important;text-align:left!important;color:var(--theme-text)!important}
+:root[data-theme] .unified-progress-card .year-month strong{font-size:24px;line-height:1.3;font-weight:600}
+:root[data-theme] .unified-progress-card .year-month small{font-size:12px;color:inherit}
+:root[data-theme] .unified-progress-card .year-grid .year-month.no-data{background:transparent!important;box-shadow:inset 0 0 0 1px var(--theme-line)!important;color:var(--theme-muted)!important}
+:root[data-theme] .unified-progress-card .year-grid .year-month.full{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important}
+:root[data-theme] .unified-progress-card .year-grid .year-month.some{background:color-mix(in srgb,var(--progress-partial-hue) var(--partial-strength),var(--theme-surface))!important;color:var(--theme-text)!important}
+:root[data-theme] .unified-progress-card .year-grid .year-month.none{background:var(--progress-missed-fill)!important;color:var(--theme-text)!important}
+:root[data-theme] .unified-progress-card .year-month:disabled{cursor:default;opacity:.65}
+:root[data-theme] .unified-progress-card .progress-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--theme-line);color:var(--theme-muted);font-size:12px}
+.progress-legend>span{display:flex;align-items:center;gap:6px}
+.progress-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.legend-completed{background:var(--theme-accent)}
+.legend-missed{background:var(--progress-missed-fill)}
+.legend-partial{width:28px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--progress-partial-hue) 10%,var(--theme-surface)),color-mix(in srgb,var(--progress-partial-hue) 40%,var(--theme-surface)))}
+:root[data-theme] .unified-progress-card .detail{padding:8px 0 0!important;margin:0!important;border-top:1px solid var(--theme-line)}
+:root[data-theme] .unified-progress-card .detailhead{background:transparent!important;border-radius:0;padding:5px 0;gap:8px;min-height:52px}
+.unified-progress-card .detailhead>b{font-size:14px!important}
+.unified-progress-card .detailhead .detail-count{margin-left:auto;color:var(--theme-muted);font-size:12px;white-space:nowrap}
+.unified-progress-card .detailhead .activity-svg{width:17px;height:17px;flex-shrink:0;transition:transform .15s ease}
+.unified-progress-card .detailhead[aria-expanded="true"] .activity-svg{transform:rotate(180deg)}
+.unified-progress-card .detailrow{min-height:48px;border-bottom:1px solid var(--theme-line);font-size:14px}
+.progress-activity{display:flex;gap:8px;align-items:center;min-width:0}
+.progress-activity .activity-svg{width:19px;height:19px;flex-shrink:0}
+.progress-activity>span{overflow-wrap:anywhere}
+@media(hover:hover){:root[data-theme] .unified-progress-card .weekly-day:not(.selected):hover{background:var(--theme-soft)!important;filter:none}:root[data-theme] .unified-progress-card .detailhead:hover{color:var(--theme-accent)}}
+@media(max-width:380px){:root[data-theme] .unified-progress-card .weekly-detail{grid-template-columns:minmax(0,30%) minmax(0,1fr)!important;gap:4px!important}:root[data-theme] .unified-progress-card .weekly-name{font-size:12px!important;gap:4px!important}:root[data-theme] .unified-progress-card .weekly-name .activity-svg{width:15px;height:15px}:root[data-theme] .unified-progress-card .cal{gap:5px!important}:root[data-theme] .unified-progress-card .cal .date{min-height:44px!important}:root[data-theme] .unified-progress-card .year-grid{gap:7px!important}.unified-progress-card .detailhead{flex-wrap:wrap}.unified-progress-card .detailhead>b{flex:1 1 100%}.unified-progress-card .detailhead .detail-count{margin-left:0}}
+:root[data-theme] .unified-progress-card .weekly-label{min-height:78px!important;max-height:78px!important}
+:root[data-theme] .unified-progress-card .weekly-name{min-height:48px!important;max-height:48px!important}
+:root[data-theme] .unified-progress-card .activity-calendar-card .status-box.missed{background:var(--progress-missed-fill)!important}
+:root[data-theme] .unified-progress-card .weekly-row{width:100%!important;min-width:0!important;max-width:100%!important}
+@media(max-width:460px){:root[data-theme] .unified-progress-card .weekly-name{font-size:12px!important;gap:4px!important}:root[data-theme] .unified-progress-card .weekly-name .activity-svg{width:15px;height:15px}:root[data-theme] .unified-progress-card .weekly-name>span:last-child{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3}:root[data-theme] .unified-progress-card .weekly-day small{font-size:10px}}
+/* Missed items have a small cross as well as color for clear recognition. */
+:root[data-theme] .status-box.missed{font-size:12px!important;font-weight:600}
+.status-box.missed>span{font-size:12px;line-height:1}
+:root[data-theme] .unified-progress-card .cal .date.missed{gap:1px}
+.unified-progress-card .date .missed-mark{font-size:12px;line-height:1;color:var(--theme-error)}
+:root[data-theme] .unified-progress-card .year-grid .year-month{position:relative}
+.year-month .missed-mark{position:absolute;right:12px;top:10px;font-size:17px;color:var(--theme-error)}
+.progress-legend .legend-missed{display:grid;place-items:center;width:15px;height:15px;font-size:12px;font-style:normal;line-height:1;color:var(--theme-error)}
+/* The app identity stays fixed while controls and activity icons follow themes. */
+.evola-brand-icon{display:block;width:36px;height:36px;border-radius:10px;flex-shrink:0}
+.welcome-panel-brand img,.welcome-mark img{border-radius:12px}
+/* Phone browser / installed-app safe areas, including landscape notches. */
+.app{min-height:100vh;min-height:100dvh;padding-top:max(20px,env(safe-area-inset-top));padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right));padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.bottom{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+button,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.app input:not([type="checkbox"]):not([type="range"]),.app select,.app textarea{font-size:16px!important}.appearance-picker summary,.activity-icon-picker summary{min-height:44px}.global-view-switch button{min-height:44px!important}}
+@supports not (background:color-mix(in srgb,red 20%,white)){
+ :root[data-theme]{--progress-missed-fill:var(--theme-error-bg);--progress-partial-hue:var(--theme-warning)}
+ :root[data-theme] .unified-progress-card .cal .date.partial,:root[data-theme] .unified-progress-card .year-grid .year-month.some{background:var(--theme-warning-bg)!important}
+ .legend-partial{background:var(--theme-warning-bg)}
+}
+/* Shared typography uses device fonts with a consistent readable hierarchy. */
+:root{--app-font:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-family:var(--app-font);font-size:16px}
+button,input,select,textarea{font-family:inherit}
+.app .muted{font-size:14px;line-height:1.45}
+.app .tag{font-size:11px;line-height:1.4}
+.app .btn.tiny{font-size:14px;min-height:42px}
+.app .setting-label{font-size:15px}
+.app .section{font-size:12px}
+.unified-progress-card .global-nav-head .title,.settings-card>.head .title,.activity-editor-header h1{font-size:24px!important;line-height:1.25;letter-spacing:-.5px;font-weight:650}
+.notification-note{margin:8px 0 4px}
+.settings-card .setting-row{flex-wrap:wrap;row-gap:8px;padding-block:8px}
+.settings-card .setting-row>div:first-child{min-width:0}
+.settings-card .setting-row .btnrow{flex-wrap:wrap}
+.settings-card .setting-row .muted{max-width:30em}
+@media(pointer:coarse){.app .btn,.backbtn,.deletebtn{min-height:44px}}
+@media(max-width:360px){.unified-progress-card .global-nav-head{flex-wrap:wrap;gap:12px}.unified-progress-card .global-view-switch{width:100%}.unified-progress-card .global-view-switch button{flex:1}}
+:root:is([data-screen="edit"],[data-screen="schedule"]) .bottom{display:none!important}

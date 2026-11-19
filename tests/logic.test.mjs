@@ -330,3 +330,46 @@ appearance.change({setting:'strikeWidth'},'99','range');
 assert.equal(appearance.audit.state.settings.strikeWidth,5,'width is clamped');
 appearance.click({appearance:'iconStyle',value:'invalid'});
 assert.equal(appearance.audit.state.settings.iconStyle,'outline');
+
+// Approved Progress redesign: one weekly grid, exact totals, collapsed read-only details.
+const redesign=app(fixture());redesign.click({page:'Progress'});
+let redesigned=redesign.audit.progress();
+assert.equal((redesigned.match(/id="weeklyDetailScroll"/g)||[]).length,1);
+assert.doesNotMatch(redesigned,/weekly-timeline|timeline-track|period-completion/,'duplicate date strip and summary bars removed');
+assert.match(redesigned,/aria-controls="progressDayDetails"/);
+assert.match(redesigned,/id="progressDayDetails" hidden/,'daily dropdown closed initially');
+assert.match(redesigned,/data-date-select="2026-11-16"[^>]*aria-label="[^"]*1 of 2 completed"/,'weekly header announces daily totals');
+redesign.click({action:'expand'});
+assert.match(redesign.audit.progress(),/id="progressDayDetails">/,'details can be opened');
+redesign.click({dateSelect:'2026-11-18'},'weekly-day');
+assert.match(redesign.audit.progress(),/id="progressDayDetails" hidden/,'new date starts collapsed');
+redesign.click({period:'month'});
+redesigned=redesign.audit.progress();
+assert.doesNotMatch(redesigned,/date-progress|progressbar|year-month-bar/,'month uses colors without bars');
+assert.match(redesigned,/class="date partial [^"]*" style="--partial-strength:25%" data-date-select="2026-11-16"/,'half completion maps to intermediate intensity');
+assert.match(redesigned,/class="date missed [^"]*"[^>]*data-date-select="2026-11-17"/);
+assert.match(redesigned,/class="date future [^"]*"[^>]*data-date-select="2026-11-20"/,'future dates are not marked missed');
+redesign.click({period:'year'});
+redesigned=redesign.audit.progress();
+assert.equal((redesigned.match(/data-month-select=/g)||[]).length,12);
+assert.doesNotMatch(redesigned,/year-month-bar|progressbar/,'year uses percentages instead of bars');
+assert.match(redesigned,/data-month-select="11"[^>]*disabled/,'future month disabled');
+redesign.click({monthSelect:'11'});
+assert.match(redesign.audit.progress(),/data-progress-view="year"/,'future month cannot bypass the period boundary');
+redesign.click({monthSelect:'10'});
+assert.deepEqual(copy(redesign.audit.range()),['2026-11-01','2026-11-30']);
+assert.match(redesign.audit.progress(),/id="progressDayDetails" hidden/,'month drill-down starts collapsed');
+
+// A rounded 100% must not falsely paint an incomplete month as completed.
+const almost=fixture();almost.habits=Array.from({length:251},(_,i)=>({id:i+1,name:'Activity '+i,icon:'✨',paused:false,created:'2026-11-19',days:[1,1,1,1,1,1,1]}));
+almost.records={'2026-11-19':Object.fromEntries(Array.from({length:250},(_,i)=>[i+1,true]))};
+const rounding=app(almost);rounding.click({period:'year'});
+assert.match(rounding.audit.progress(),/class="year-month some selected"[^>]*data-month-select="10"/,'status uses exact completed count, independent of rounded percentage');
+console.log('Progress redesign checks passed: collapsed defaults, weekly daily totals, intensity, no bars, neutral future dates, year drill-down and exact completion status.');
+
+
+const missedMark=app(fixture());missedMark.click({page:'Progress'});
+assert.match(missedMark.audit.progress(),/class="status-box missed"[^>]*><span aria-hidden="true">×<\/span>/,'missed activity has a cross');
+missedMark.click({period:'month'});
+assert.match(missedMark.audit.progress(),/class="date missed [^"]*"[^>]*>[^]*?<small class="missed-mark" aria-hidden="true">×<\/small>/,'missed calendar day has a cross');
+assert.doesNotMatch(missedMark.audit.progress(),/data-home-complete|type="checkbox"/,'missed symbols never introduce editing');
