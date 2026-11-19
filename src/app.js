@@ -52,7 +52,7 @@ function home() {
   if (activityScreen === 'schedule') return scheduleScreen();
 
   const summary = stats(today);
-  const habits = manage ? state.habits : todays();
+  const habits = manage ? state.habits : sortedActivities(todays(),dayKey);
   return `<section class="card today-card">
     <div class="head today-head">
       <div><h1 class="title today-title">Today</h1><div class="muted">${formatLong(today)}</div></div>
@@ -69,7 +69,7 @@ function home() {
         <span class="label">${esc(habit.name)}</span>`;
       return `<div class="activity sortable-row home-activity ${complete?'done':''}" data-sort-id="${habit.id}">
         ${manage ? `<div class="home-checkin home-manage-name">${name}</div>` :
-          `<label class="home-checkin">${name}<input type="checkbox" aria-label="Complete ${esc(habit.name)}" data-check="${habit.id}" data-date="${dayKey}" ${complete?'checked':''}></label>`}
+          `<button type="button" class="home-checkin activity-toggle ${complete?'is-complete':''}" data-home-complete="${habit.id}" aria-pressed="${complete}" aria-label="${esc(habit.name)}, ${complete?'completed. Tap to undo':'pending. Tap to complete'}">${name}</button>`}
 
         ${manage?`<span class="drag-handle" role="button" aria-label="Move ${esc(habit.name)} with the up or down arrow keys" tabindex="0">⠿</span>
           <button class="home-edit" data-edit="${habit.id}" aria-label="Edit ${esc(habit.name)}">⋯</button>`:''}
@@ -290,7 +290,14 @@ function render(revealDate = false) {
   grid.scrollTo({ left: grid.scrollLeft + column.left - bounds.left - (grid.clientWidth - column.width) / 2,
     behavior: oldGrid && !reduce ? 'smooth' : 'auto' });
 }
-document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
+document.addEventListener('click',e=>{let t=e.target.closest('button,[data-action],[data-date-select]');if(!t)return;if(t.dataset.homeComplete){
+ if(page!=='Home'||manage||activityScreen!=='list')return;
+ const id=Number(t.dataset.homeComplete),habit=state.habits.find(h=>h.id===id);
+ if(!habit||!scheduled(habit,today))return;
+ mark(id,dayKey,!done(habit,dayKey));
+ document.querySelector(`[data-home-complete="${id}"]`)?.focus({preventScroll:true});
+ return;
+}if(t.dataset.page){page=t.dataset.page;activityScreen='list';render();window.scrollTo(0,0);return}if(t.dataset.filter){filter=t.dataset.filter;render()}if(t.dataset.period){
   period=t.dataset.period;periodOffset=0;selectedDate=dayKey;expanded=true;periodPickerOpen=false;
   render();
   document.querySelector(`[data-period="${period}"]`)?.focus({preventScroll:true});
