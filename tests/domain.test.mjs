@@ -96,3 +96,5 @@ await build({stdin:{contents:'export {Progress} from "./src/Progress";export {Ap
 const rhythm=await import('../.test-build/rhythm-test.js');const rhythmMarkup=renderToStaticMarkup(React.createElement(rhythm.AppProvider,null,React.createElement(rhythm.Progress,{active:true})));
 assert.ok(rhythmMarkup.includes('aria-label="Rhythm overview"'));assert.ok(rhythmMarkup.includes('rhythm-summary'));assert.ok(!rhythmMarkup.includes('dashboard-chart-detail'),'No day detail until a chart bar is selected');assert.ok(!rhythmMarkup.includes('period-track'),'No redundant overall meter');assert.ok(!rhythmMarkup.includes('Your progress'));assert.ok(!rhythmMarkup.includes('Completed / scheduled'));assert.equal((rhythmMarkup.match(/class="dashboard-bar /g)||[]).length,7);assert.ok(rhythmMarkup.includes('&lt;img'),'User names remain escaped inside calendar details');
 console.log('Rhythm card rendering passed: chart-first card, 7 bars, compact footer, no duplicate meter or default detail.');
+
+assert.ok(!rhythmMarkup.includes("Activity breakdown"),"Activity breakdown removed from Progress");
