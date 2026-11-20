@@ -1181,3 +1181,19 @@ html[data-strike-style="adaptive"] .completed-card .label:after{height:var(--str
  :root[data-theme] .unified-progress-card .weekly-detail{grid-template-columns:minmax(0,37%) minmax(0,1fr)!important;gap:4px!important}
  .unified-progress-card .global-date-label{font-size:.8125rem!important;line-height:1.4}
 }
+
+/* Activity library, shared catalog and theme vocabulary with Welcome. */
+:root[data-screen="add"] .app-chrome{display:none}
+:root[data-screen="add"] .app{padding-top:max(16px,env(safe-area-inset-top))}
+.library-intro{margin:0 0 16px}
+.library-own{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px}
+.library-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;touch-action:pan-y pinch-zoom}
+.library-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:104px;padding:12px;text-align:left;border:1px solid var(--theme-line);border-radius:13px;background:var(--theme-surface);color:var(--theme-text);font-size:.875rem;line-height:1.45}
+.library-name{grid-column:1/-1;overflow-wrap:anywhere;font-weight:500}
+.library-icon{display:flex;align-items:center}.library-icon .activity-svg{width:24px;height:24px}
+.library-state{font-size:.75rem;color:var(--theme-muted);align-self:center}
+.library-choice[aria-pressed="true"]{background:var(--theme-soft);border-color:var(--theme-accent)}
+.library-choice[aria-pressed="true"] .library-state{color:var(--theme-accent);font-weight:600}
+.library-choice:disabled{opacity:.65;cursor:default}
+.library-note{font-size:.8125rem!important;line-height:1.5;margin:16px 0 0}
+@media(hover:hover){.library-choice:not(:disabled):hover{border-color:var(--theme-control-border);background:var(--theme-soft)}}

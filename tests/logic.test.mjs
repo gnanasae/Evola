@@ -503,3 +503,21 @@ const fromInstall=app(fixture(),{search:'?appIcon=leaf'});assert.equal(fromInsta
 const remembered=fixture();remembered.settings.appIcon='compass';assert.equal(app(remembered,{search:'?appIcon=leaf'}).audit.state.settings.appIcon,'compass','saved user choice overrides an older install URL');
 for(const [key,icon] of Object.entries(appIcons)){for(const size of [32,180,192,512]){const png=readFileSync(new URL(`../src/${icon.path}/icon-${size}.png`,import.meta.url));assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);}const manifest=JSON.parse(readFileSync(new URL(`../src/manifests/${key}.webmanifest`,import.meta.url),'utf8'));assert.ok(manifest.start_url.includes('appIcon='+key));assert.equal(manifest.icons.length,2);}
 console.log('App icon checks passed: five packs, PNG dimensions, persisted choice, install URL and invalid-key guards.');
+
+const addCatalog=app(fixture());const originalCatalog=copy(addCatalog.audit.state);
+addCatalog.click({action:'add'});assert.match(addCatalog.audit.home(),/Create your own/);assert.match(addCatalog.audit.home(),/Activity category/);
+const categoryHtml=addCatalog.audit.home();assert.match(categoryHtml,/Wellbeing/);
+addCatalog.click({addStarter:'1'});addCatalog.click({addCategory:'Movement'});addCatalog.click({addStarter:'10'});
+assert.match(addCatalog.audit.home(),/2 selected/,'selection survives category changes');
+addCatalog.click({action:'add-own'});assert.match(addCatalog.audit.home(),/Back to Add activity/);
+addCatalog.click({action:'back-list'});assert.match(addCatalog.audit.home(),/2 selected/,'custom editor back preserves selections');
+addCatalog.click({action:'add-library-submit'});assert.equal(addCatalog.audit.state.habits.length,originalCatalog.habits.length+2);
+assert.equal(addCatalog.audit.state.habits[0].name,'Meditation');assert.equal(addCatalog.audit.state.habits[1].name,'Workout');
+assert.deepEqual(copy(addCatalog.audit.state.records),originalCatalog.records,'adding does not replace history');
+assert.deepEqual(copy(addCatalog.audit.state.settings),originalCatalog.settings,'adding does not replace preferences');
+addCatalog.click({action:'add'});const alreadyHtml=addCatalog.audit.home();assert.match(alreadyHtml,/Already added: Meditation/);
+addCatalog.click({addStarter:'1'});addCatalog.click({action:'add-library-submit'});assert.equal(addCatalog.audit.state.habits.length,originalCatalog.habits.length+2,'already-added catalog items cannot be duplicated');
+addCatalog.click({action:'add'});addCatalog.click({action:'add-own'});addCatalog.audit.draft({name:'Practice guitar'});addCatalog.click({action:'save-edit'});
+assert.equal(addCatalog.audit.state.habits[0].name,'Practice guitar');
+addCatalog.click({action:'add'});addCatalog.click({action:'back-list'});assert.doesNotMatch(addCatalog.audit.home(),/Create your own/,'back leaves library after custom save');
+console.log('Add library checks passed: category selection, batch add, duplicates, custom editor back/save, history/settings preservation.');
