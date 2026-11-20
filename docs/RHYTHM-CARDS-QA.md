@@ -1,0 +1,5 @@
+# Rhythm cards v66
+
+Rhythm overview now contains only heading/period control, larger chart bars and a compact completion footer. Selected-bar details are absent by default and clear when period changes. Removed duplicate overall progress bar and headings. Calendar is a separate theme-aware card with compact 44px date cells; existing date navigation, read-only day details and weekly activity breakdown retained.
+
+Passed production build/TypeScript, regression suite and new server-render tests for chart-first layout, seven default bars, escaped names, no duplicate meter or default detail. Existing bucket parity, leap-month and future-exclusion tests pass. Browser: Home completion fed 1/4 and 25% to chart; selected Friday showed correct detail; previous/next navigation passed. Twelve responsive cases (three periods at 320/390/520/844px), no horizontal overflow. Both card surfaces/padding/borders checked across all 14 themes, no overflow. No console errors observed. Physical devices/native Safari not tested.

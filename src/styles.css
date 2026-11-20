@@ -1380,3 +1380,30 @@ button.drag-handle:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.dashboard-bar-track>span{transition:none}}
 
 @media(max-width:380px){.dashboard-bars.annual-bars{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.annual-bars .dashboard-bar-label{font-size:12px}}
+
+/* Chart-first cards: the rhythm is primary; details appear on selection. */
+.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card{padding:16px;border:1px solid var(--theme-line);border-radius:18px;background:var(--theme-surface);box-shadow:none}
+.progress-dashboard .rhythm-card{margin-bottom:12px}
+.rhythm-card .dashboard-title-row{margin-bottom:8px}
+.rhythm-card .dashboard-title-row h1{font-size:18px;font-weight:500}
+.rhythm-card .dashboard-rhythm{padding:0;margin:0;background:transparent;border-radius:0}
+.rhythm-card .dashboard-bars{margin-top:10px}
+.rhythm-card .dashboard-bar-track{height:120px;width:28px;border-radius:7px}
+.rhythm-card .dashboard-bar[aria-pressed=true]{background:var(--theme-picked);background:color-mix(in srgb,var(--theme-accent) 15%,var(--theme-surface))}
+.rhythm-card .dashboard-bar[aria-pressed=true] .dashboard-bar-track{background:var(--theme-soft);background:color-mix(in srgb,var(--theme-accent) 24%,var(--theme-surface))}
+.rhythm-card .dashboard-bar[aria-pressed=true] .dashboard-bar-label{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px;font-weight:500;color:var(--theme-accent)}
+.rhythm-card .dashboard-chart-detail{padding:9px 0 0}
+.rhythm-summary{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--theme-line);font-size:13px;color:var(--theme-muted)}
+.rhythm-summary strong{font-size:16px;font-weight:500;color:var(--theme-accent);font-variant-numeric:tabular-nums}
+.progress-dashboard .dashboard-calendar-heading{margin-bottom:8px}
+:root[data-theme] .progress-dashboard .activity-calendar-card .dashboard-date-nav{margin:0 0 10px!important;order:0}
+.progress-dashboard .activity-calendar-card .cal{gap:3px;margin-top:6px}
+.progress-dashboard .activity-calendar-card .date{min-height:44px;border-radius:10px}
+.rhythm-card .annual-bars .dashboard-bar-track{width:18px}
+@media(max-width:360px){.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card{padding:14px}.rhythm-card .dashboard-bar-track{width:25px}.rhythm-card .dashboard-bars{gap:4px}}
+
+:root[data-theme] .progress-dashboard .activity-calendar-card{padding:16px!important;border:1px solid var(--theme-line)!important;border-radius:18px!important;background:var(--theme-surface)!important}
+@media(max-width:360px){:root[data-theme] .progress-dashboard .activity-calendar-card{padding:14px!important}}
+
+:root[data-theme] .unified-progress-card.progress-dashboard .activity-calendar-card .cal{gap:3px!important}
+:root[data-theme] .unified-progress-card.progress-dashboard .activity-calendar-card .cal .date{min-height:44px!important;height:44px!important}
