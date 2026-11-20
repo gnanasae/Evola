@@ -1116,3 +1116,12 @@ html[data-strike-style="adaptive"] .completed-card .label:after{height:var(--str
 .app-icon-picker .appearance-options button{display:flex;align-items:center;gap:10px}
 .app-icon-picker .appearance-options img{border-radius:12px}
 @media(max-width:360px){.app-icon-picker .appearance-options button{flex-direction:column;align-items:flex-start;gap:8px}}
+
+/* Dedicated activity pages share the App Setting navigation pattern. */
+:root:is([data-screen="edit"],[data-screen="manage"]) :is(.header,.app-navigation,#navSentinel){display:none!important}
+:root:is([data-screen="edit"],[data-screen="manage"]) .app{padding-top:max(16px,env(safe-area-inset-top))}
+:root[data-theme] :is(.activity-editor,.today-card.is-managing){margin:0;min-height:calc(100dvh - 44px);border:0;border-radius:0;padding:12px 9px 24px;background:transparent}
+.page-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:18px}
+:root[data-theme] .page-header h1{margin:0;font-family:'Evola Outfit',sans-serif;font-size:24px!important;font-weight:300!important;letter-spacing:0;text-align:center;line-height:1.25}
+.is-managing .home-section-line{gap:10px;flex-wrap:wrap}
+.is-managing .home-section-line .btn{margin-left:auto}

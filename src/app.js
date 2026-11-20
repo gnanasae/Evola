@@ -90,16 +90,16 @@ function home() {
   const completed = manage ? [] : todays().filter(h=>done(h,dayKey));
   const rowHint = manage ? 'Drag to reorder · Tap to edit.' : 'Tap an activity to complete it. Undo from Completed.';
   return `<section class="card today-card ${manage?'is-managing':''}">
-    <div class="head today-head">
+    ${manage?`<header class="page-header"><button class="settings-back" data-action="manage" aria-label="Back to Home">${activityIcon('chevron-left')}</button><h1 tabindex="-1">Manage activities</h1><span aria-hidden="true"></span></header><div class="divider"></div>`:`<div class="head today-head">
       <div><h1 class="title today-title">${manage?'Manage activities':'Today'}</h1><div class="muted">${manage?state.habits.length+' activities':formatLong(today)}</div></div>
       <div class="home-activity-actions">
         <button class="btn outline tiny" data-action="manage" aria-pressed="${manage}">${manage?'Done':'Manage'}</button>
         <button class="btn tiny" data-action="add" aria-label="Add activity">+ Add</button>
       </div>
-    </div>
+    </div>`}
     ${manage?'':`<div class="home-summary"><div class="today-count">${summary.done} of ${summary.total} complete</div><span class="home-rate">${summary.rate}%</span></div>
     <div class="progress today-track" role="progressbar" aria-label="Today's activities completed" aria-valuenow="${summary.rate}"><div style="width:${summary.rate}%"></div></div>
-    `}<div class="home-section-line"><h2>${manage?'Your routine':'Up next'}</h2><span class="muted">${manage?habits.length:summary.total-summary.done}${manage?' activities':' left'}</span></div><p class="muted home-hint">${rowHint}</p>
+    `}<div class="home-section-line"><h2>${manage?'Your routine':'Up next'}</h2><span class="muted">${manage?habits.length:summary.total-summary.done}${manage?' activities':' left'}</span>${manage?'<button class="btn outline tiny" data-action="add" aria-label="Add activity">+ Add</button>':''}</div><p class="muted home-hint">${rowHint}</p>
     <div class="today-list">${habits.map(habit => {
       const complete = !manage && done(habit, dayKey);
       const name = `<span class="activity-icon" aria-hidden="true">${activityIcon(habit.icon)}</span>
@@ -119,9 +119,9 @@ function editScreen() {
   const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   const skips = [...(draft.skips ?? [])].sort();
   return `<section class="card editcard activity-editor">
-    <header class="activity-editor-header">
-      <button type="button" class="backbtn" data-action="back-list" aria-label="Back to Home">←</button>
-      <h1>${title}</h1>
+    <header class="activity-editor-header page-header">
+      <button type="button" class="settings-back" data-action="back-list" aria-label="${manage?'Back to Manage activities':'Back to Home'}">${activityIcon('chevron-left')}</button>
+      <h1>${title}</h1><span aria-hidden="true"></span>
     </header>
     <label class="editor-label" for="editName">Activity name</label>
     <div class="editor-name">
@@ -308,7 +308,7 @@ document.addEventListener('change', ({target}) => {
 });
 
 function render(revealDate = false) {
-  document.documentElement.dataset.screen=page==='Settings'?'settings':page==='Home'?activityScreen:'list';
+  document.documentElement.dataset.screen=page==='Settings'?'settings':page==='Home'?(activityScreen==='list'&&manage?'manage':activityScreen):'list';
   applyTheme();
   const skippedDatesOpen = document.getElementById('editSkippedDates')?.open;
   const oldGrid = document.getElementById('weeklyDetailScroll');
@@ -423,7 +423,7 @@ if(t.dataset.monthSelect!==undefined){
   selectedDate=periodOffset===0?dayKey:iso(new Date(year,month,1));expanded=false;periodPickerOpen=false;
   render();document.querySelector('[data-period="month"]')?.focus({preventScroll:true});return;
 }
-if(t.dataset.pickIcon){syncDraft();draft.icon=t.dataset.pickIcon;draft.iconManual=true;render();return}if(t.dataset.edit!==undefined){startEdit(Number(t.dataset.edit));return}if(t.dataset.pause){let h=state.habits.find(h=>h.id===Number(t.dataset.pause));h.paused=!h.paused;save();render()}if(t.dataset.repeat){syncDraft();scheduleMode=t.dataset.repeat;if(scheduleMode==='daily')draft.days=[1,1,1,1,1,1,1];else if(scheduleMode==='weekdays')draft.days=[1,1,1,1,1,0,0];else if(!draft.days.some(Boolean))draft.days=[1,0,0,0,0,0,0];render();return}if(t.dataset.day!==undefined){syncDraft();let i=Number(t.dataset.day);draft.days[i]=draft.days[i]?0:1;scheduleMode='custom';render();return}if(t.dataset.skip){syncDraft();let k=t.dataset.skip;draft.skips??=[];draft.skips=draft.skips.includes(k)?draft.skips.filter(x=>x!==k):[...draft.skips,k];render();return}let a=t.dataset.action;if(!a)return;if(a==='undo-move'){if(undoOrder){const order=new Map(undoOrder.map((id,i)=>[id,i]));state.habits.sort((a,b)=>(order.get(a.id)??1e9)-(order.get(b.id)??1e9));undoOrder=null;save();render();document.getElementById('app-status').textContent='Previous order restored.'}return}if(a==='auto-icon'){syncDraft();draft.iconManual=false;draft.iconAuto=true;draft.icon=suggestedActivityIcon(draft.name);render();return}if(a==='track-prev')trackWeekOffset--;if(a==='track-next')trackWeekOffset++;if(a==='track-today'){trackWeekOffset=0;trackCalendarOpen=false}if(a==='track-calendar')trackCalendarOpen=!trackCalendarOpen;if(a==='manage'){manage=!manage;render();document.querySelector('[data-action=manage]')?.focus({preventScroll:true});return}if(a==='back-list'){activityScreen='list';page='Home';draft=null;render();window.scrollTo(0,0);return}if(a==='back-edit'){activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='open-schedule'){syncDraft();activityScreen='schedule';render();window.scrollTo(0,0);return}if(a==='save-schedule'){syncDraft();activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='calendar-toggle'){syncDraft();calendarOpen=!calendarOpen}if(a==='schedule-today'){scheduleMonth=new Date(today.getFullYear(),today.getMonth(),1)}if(a==='schedule-prev'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()-1,1)}if(a==='schedule-next'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()+1,1)}if(a==='add-skip-date'){
+if(t.dataset.pickIcon){syncDraft();draft.icon=t.dataset.pickIcon;draft.iconManual=true;render();return}if(t.dataset.edit!==undefined){startEdit(Number(t.dataset.edit));return}if(t.dataset.pause){let h=state.habits.find(h=>h.id===Number(t.dataset.pause));h.paused=!h.paused;save();render()}if(t.dataset.repeat){syncDraft();scheduleMode=t.dataset.repeat;if(scheduleMode==='daily')draft.days=[1,1,1,1,1,1,1];else if(scheduleMode==='weekdays')draft.days=[1,1,1,1,1,0,0];else if(!draft.days.some(Boolean))draft.days=[1,0,0,0,0,0,0];render();return}if(t.dataset.day!==undefined){syncDraft();let i=Number(t.dataset.day);draft.days[i]=draft.days[i]?0:1;scheduleMode='custom';render();return}if(t.dataset.skip){syncDraft();let k=t.dataset.skip;draft.skips??=[];draft.skips=draft.skips.includes(k)?draft.skips.filter(x=>x!==k):[...draft.skips,k];render();return}let a=t.dataset.action;if(!a)return;if(a==='undo-move'){if(undoOrder){const order=new Map(undoOrder.map((id,i)=>[id,i]));state.habits.sort((a,b)=>(order.get(a.id)??1e9)-(order.get(b.id)??1e9));undoOrder=null;save();render();document.getElementById('app-status').textContent='Previous order restored.'}return}if(a==='auto-icon'){syncDraft();draft.iconManual=false;draft.iconAuto=true;draft.icon=suggestedActivityIcon(draft.name);render();return}if(a==='track-prev')trackWeekOffset--;if(a==='track-next')trackWeekOffset++;if(a==='track-today'){trackWeekOffset=0;trackCalendarOpen=false}if(a==='track-calendar')trackCalendarOpen=!trackCalendarOpen;if(a==='manage'){manage=!manage;render();window.scrollTo(0,0);document.querySelector(manage?'.page-header h1':'[data-action=manage]')?.focus({preventScroll:true});return}if(a==='back-list'){activityScreen='list';page='Home';draft=null;render();window.scrollTo(0,0);return}if(a==='back-edit'){activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='open-schedule'){syncDraft();activityScreen='schedule';render();window.scrollTo(0,0);return}if(a==='save-schedule'){syncDraft();activityScreen='edit';render();window.scrollTo(0,0);return}if(a==='calendar-toggle'){syncDraft();calendarOpen=!calendarOpen}if(a==='schedule-today'){scheduleMonth=new Date(today.getFullYear(),today.getMonth(),1)}if(a==='schedule-prev'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()-1,1)}if(a==='schedule-next'){scheduleMonth=new Date(scheduleMonth.getFullYear(),scheduleMonth.getMonth()+1,1)}if(a==='add-skip-date'){
   const input=document.getElementById('editSkipDate');
   if(!input.value||input.value<dayKey||!input.checkValidity()){input.focus();return}
   syncDraft();
