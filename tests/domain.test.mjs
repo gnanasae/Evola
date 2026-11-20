@@ -85,3 +85,9 @@ assert.ok(!markup.includes('completed-undo'),'No extra Undo chrome');
 assert.ok(markup.includes('floating-actions'),'Floating action menus');
 assert.ok(markup.includes('Hold an activity'),'Long press instructions');
 console.log('Refined Home rendering checks passed.');
+
+await build({entryPoints:['src/progress-chart.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/progress-chart.js'});
+const {progressBuckets}=await import('../.test-build/progress-chart.js');
+for(const period of ['week','month','year']){const r=d.range(today,period,0,'monday'),all=progressBuckets(saved,r.start,r.end,today,period),expected=d.totalStats(saved,r.start,r.end,today);assert.equal(all.reduce((n,b)=>n+b.done,0),expected.done);assert.equal(all.reduce((n,b)=>n+b.total,0),expected.total);assert.ok(all.every(b=>b.start<=b.end));if(period==='week')assert.equal(all.length,7);if(period==='year')assert.equal(all.length,12);for(let i=1;i<all.length;i++)assert.equal(d.iso(d.addDays(all[i-1].end,1)),d.iso(all[i].start),'buckets have no gaps or overlaps');}
+const feb=progressBuckets(saved,d.dateFrom('2024-02-01'),d.dateFrom('2024-02-29'),d.dateFrom('2024-02-15'),'month');assert.equal(d.iso(feb.at(-1).end),'2024-02-29');assert.ok(feb.filter(b=>b.future).every(b=>b.total===0&&b.done===0));
+console.log('Dashboard checks passed: bucket totals match summaries, contiguous spans, future exclusion, leap month and all 12 months.');

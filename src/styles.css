@@ -1337,3 +1337,46 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .unified-progress-card .simple-progress-score>div{font-size:14px}
 :root[data-theme] .unified-progress-card .simple-progress-score strong{font-size:30px;font-weight:550;letter-spacing:-.8px}
 :root[data-theme] .unified-progress-card .period-track{height:5px;margin:10px 0 8px}
+
+/* Home-aligned Progress: summary, bar, then a single date/control line. */
+:root[data-theme] .unified-progress-card .simple-progress-score{margin-top:0!important}
+:root[data-theme] .unified-progress-card .home-matched-date{grid-template-columns:minmax(0,1fr) 36px 36px!important;gap:0!important;margin-top:0!important}
+.home-matched-date .progress-period-control{max-width:100%;width:100%;min-width:0}
+:root[data-theme] .home-matched-date .progress-period-control select{width:100%;font-size:13px!important;color:var(--theme-muted);padding-right:20px;min-height:40px}
+.home-matched-date .progress-period-control>.svg-icon{right:2px}
+:root[data-theme] .unified-progress-card .home-matched-date .global-arrow{width:36px!important;min-width:36px;height:44px!important}
+
+/* Progress dashboard: real scheduled completion, theme-aware chart and calendar. */
+.dashboard-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.dashboard-title-row h1{font-size:19px;font-weight:500;letter-spacing:-.4px;margin:0}
+.dashboard-title-row .progress-period-control{max-width:125px}
+:root[data-theme] .dashboard-title-row .progress-period-control select{width:125px;font-size:14px!important;color:var(--theme-muted)}
+:root[data-theme] .progress-dashboard .simple-progress-score strong{font-size:42px;font-weight:400;letter-spacing:-1.5px}
+:root[data-theme] .progress-dashboard .period-track{height:5px;margin:12px 0 0}
+:root[data-theme] .progress-dashboard .dashboard-date-nav{margin:2px 0 18px!important}
+.dashboard-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dashboard-section-head h2{font-size:14px;font-weight:500;margin:0}
+.dashboard-section-head>span{font-size:12px;color:var(--theme-muted)}
+.dashboard-rhythm{background:var(--theme-soft);border-radius:18px;padding:18px 14px 0;margin:0 0 26px}
+.dashboard-bars{display:grid;grid-template-columns:repeat(var(--bucket-count),minmax(0,1fr));gap:6px;margin-top:18px}
+.dashboard-bar{display:flex;flex-direction:column;align-items:center;gap:9px;background:transparent;border:0;padding:8px 0;color:var(--theme-muted);font-size:12px;border-radius:8px;min-width:0;touch-action:pan-y pinch-zoom}
+.dashboard-bar[aria-pressed=true]{background:var(--theme-picked);color:var(--theme-accent)}
+.dashboard-bar-track{position:relative;display:block;width:18px;max-width:75%;height:80px;background:var(--theme-line);border-radius:6px;overflow:hidden}
+.dashboard-bar-track>span{position:absolute;bottom:0;left:0;right:0;background:var(--theme-accent);border-radius:5px;transition:height .18s ease}
+.dashboard-bar.upcoming{opacity:.45}
+.dashboard-bar-label{font-size:12px;white-space:nowrap}
+.annual-bars{gap:2px}.annual-bars .dashboard-bar-label{font-size:11px}.annual-bars .dashboard-bar-track{width:14px}
+.dashboard-chart-detail{padding:14px 0 16px;margin:0;text-align:center;font-size:13px;color:var(--theme-muted)}
+.dashboard-calendar-heading{margin-bottom:16px}
+.progress-dashboard .activity-calendar-card{display:flex;flex-direction:column}
+.progress-dashboard .activity-calendar-card>.cal,.progress-dashboard .activity-calendar-card>.year-grid{order:1}
+.progress-dashboard .progress-legend{order:2}
+.progress-dashboard .simple-date-detail{order:3}
+.dashboard-week-breakdown{order:4;margin-top:20px;border-top:1px solid var(--theme-line)}
+.dashboard-week-breakdown>summary{min-height:48px;display:flex;align-items:center;font-size:14px;color:var(--theme-muted);cursor:pointer}
+.dashboard-week-breakdown .weekly-detail{margin-top:12px}
+@media(hover:hover){.dashboard-bar:hover{background:var(--theme-picked)}}
+@media(max-width:360px){.dashboard-rhythm{padding:16px 10px 0}.dashboard-bars{gap:3px}.annual-bars{gap:1px}.annual-bars .dashboard-bar-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.dashboard-bar-track>span{transition:none}}
+
+@media(max-width:380px){.dashboard-bars.annual-bars{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.annual-bars .dashboard-bar-label{font-size:12px}}
