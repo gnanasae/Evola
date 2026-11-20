@@ -1322,3 +1322,18 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .progress-period-control select{appearance:none!important;-webkit-appearance:none!important;background-image:none!important}
 .progress-period-control>.svg-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;pointer-events:none;color:var(--theme-accent)}
 .progress-period-control>.svg-icon .activity-svg{width:15px;height:15px;stroke:currentColor}
+
+/* Compact shared canvas and single-line period / rate header. */
+.app{width:100%;max-width:520px;margin-inline:auto}
+:root[data-theme] .unified-progress-card .compact-progress-head{display:flex!important;align-items:center;justify-content:space-between;gap:16px;min-height:44px}
+.compact-progress-head .progress-period-picker{margin:0;min-width:0}
+.compact-progress-head .progress-period-control{max-width:100%}
+:root[data-theme] .compact-progress-head .progress-period-control select{width:130px}
+.compact-progress-rate{font-size:32px;font-weight:400;letter-spacing:-1px;color:var(--theme-accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+:root[data-theme] .unified-progress-card .simple-progress-score{margin:6px 0 0;min-height:0}
+:root[data-theme] .unified-progress-card .period-track{margin-top:14px}
+
+:root[data-theme] .unified-progress-card .simple-progress-score{justify-content:space-between;align-items:center;min-height:42px;margin-top:8px;gap:12px}
+:root[data-theme] .unified-progress-card .simple-progress-score>div{font-size:14px}
+:root[data-theme] .unified-progress-card .simple-progress-score strong{font-size:30px;font-weight:550;letter-spacing:-.8px}
+:root[data-theme] .unified-progress-card .period-track{height:5px;margin:10px 0 8px}
