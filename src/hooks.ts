@@ -15,8 +15,10 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
     if(!enabled)return;
     let swipe:{id:number;x:number;y:number;time:number;locked:boolean}|null=null,blocked=0;
     const down=(e:PointerEvent)=>{if(e.isPrimary===false){swipe=null;return;}if(e.button!==0)return;const target=e.target;if(!(target instanceof Element))return;
-      const blank=target===document.body||target===document.documentElement||target.matches('.app,.page-stage,#view,#root');
+      const blank=target===document.body||target===document.documentElement||target.matches('.app,.page-stage,#view,#root,.home-stream,.unified-progress-card,.activity-calendar-card');
       if(!target.closest(region)&&!blank)return;
+      if(target.closest('.swipe-activity,dialog,[role=dialog],[role=alertdialog]'))return;
+      if(region==='.page-stage'&&!blank)return;
       if(target.closest('input,select,textarea,summary,a,.drag-handle,.app-chrome,.page-header,.settings-header,form'))return;
       if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice'))return;
       if(e.pointerType==='mouse'&&!blank&&!target.closest('.library-catalog,.starter-catalog'))return;

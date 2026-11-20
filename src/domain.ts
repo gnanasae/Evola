@@ -78,3 +78,8 @@ export function reorder(s:AppState,from:number,to:number){const i=s.habits.findI
 export function removeHabit(s:AppState,id:number){return {...s,habits:s.habits.filter(h=>h.id!==id),records:Object.fromEntries(Object.entries(s.records).map(([key,value])=>{const record={...value};delete record[id];return [key,record];}))};}
 export const longDate=(d:Date)=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 export const shortDate=(d:Date)=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+export function weekRangeLabel(start:Date,end:Date){
+  if(start.getFullYear()!==end.getFullYear())return shortDate(start)+' – '+shortDate(end);
+  if(start.getMonth()===end.getMonth())return `${start.getDate()}–${end.getDate()} ${end.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}`;
+  return start.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+shortDate(end);
+}

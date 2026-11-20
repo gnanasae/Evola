@@ -61,6 +61,21 @@ await build({stdin:{contents:'export {Home} from "./src/Activities";export {AppP
 const {Home,AppProvider}=await import('../.test-build/react-test.js');
 const hostile=fixture();hostile.habits[0].name='<img src=x onerror=alert(1)>';
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(hostile):'yes'};globalThis.location={search:''};
-const markup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onManage(){},onAdd(){}})));
-assert.ok(!markup.includes('<img src=x'));assert.ok(markup.includes('&lt;img'));assert.ok(markup.includes('Today'));assert.ok(markup.includes('Manage'));
+const markup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
+assert.ok(!markup.includes('<img src=x'));assert.ok(markup.includes('&lt;img'));assert.ok(markup.includes('Today'));assert.ok(!markup.includes('>Manage<'));assert.ok(markup.includes('Add activity'));
 console.log(`React migration checks passed: ${parityDays} daily parity cases, weekly/monthly/yearly parity, immutable CRUD/history, storage migration, validation, duplicates, drag geometry, swipe guards and escaped React rendering.`);
+
+await build({entryPoints:['src/row-gestures.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/row-gestures.js'});
+const {RowGesture,ROW_ACTION_WIDTH}=await import('../.test-build/row-gestures.js');
+const g=new RowGesture();g.begin(200,50,false);assert.deepEqual(g.finish(200,50),{handled:false,open:false},'tap remains completion');
+g.begin(200,50,false);assert.equal(g.move(188,51).kind,'reveal');assert.equal(g.finish(110,53).open,true,'left swipe opens actions');
+g.begin(100,50,true);assert.equal(g.move(200,52).reveal,32);assert.equal(g.finish(220,52).open,false,'right swipe closes actions');
+g.begin(200,50,false);assert.equal(g.move(195,120).kind,'vertical');assert.equal(g.longPress(),false);assert.equal(g.finish(195,120).handled,false,'vertical scroll does not open actions');
+g.begin(200,50,false);assert.equal(g.longPress(),true);assert.deepEqual(g.finish(200,50),{handled:true,open:true},'held press opens actions without completing');
+g.begin(200,50,false);g.move(180,50);assert.equal(g.longPress(),false,'movement cancels hold');assert.equal(g.finish(150,50).open,false,'short swipe snaps closed');
+g.begin(200,50,true);assert.equal(g.cancel(),true);assert.equal(g.active,false);g.begin(200,50,false);assert.equal(g.move(-900,50).reveal,ROW_ACTION_WIDTH,'reveal is bounded');
+console.log('Row action checks passed: tap, left/right swipe, vertical scroll, long press, short-swipe threshold, cancellation and bounded reveal.');
+
+assert.equal(d.weekRangeLabel(d.dateFrom('2026-11-16'),d.dateFrom('2026-11-22')),'16–22 November 2026');
+assert.equal(d.weekRangeLabel(d.dateFrom('2026-11-30'),d.dateFrom('2026-12-06')),'30 Nov – 6 Dec 2026');
+assert.equal(d.weekRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03')),'28 Dec 2026 – 3 Jan 2027');

@@ -1,0 +1,422 @@
+{
+  "date": "2026-11-20",
+  "changes": [
+    "Card-free Home and Progress",
+    "Plain plus beside Up next",
+    "Date below overall progress bar",
+    "Swipe-left Edit/Delete with no three-dot button",
+    "Long-press and keyboard actions",
+    "Native delete confirmation",
+    "Not scheduled status guide",
+    "Management retained in Settings"
+  ],
+  "automated": [
+    "84 daily calculation parity cases and period parity",
+    "Immutable CRUD and historical schedules",
+    "Backup validation",
+    "Escaped React text",
+    "Row gesture tap/swipe/hold/vertical-cancel state machine",
+    "Compact date labels at month/year boundaries"
+  ],
+  "browser": [
+    "Native pointer row swipe opened actions without completion or page change",
+    "Held pointer opened actions without completion",
+    "Left Arrow and Escape controlled actions",
+    "Edit opened correct activity",
+    "Delete dialog focused Cancel; cancellation retained activity",
+    "Confirmed deletion of disposable test activity persisted after reload",
+    "Completed task Undo updated totals",
+    "Blank-space swipe switched pages",
+    "Month details default closed; year has 12 months",
+    "Settings retains ordering and paused-activity access"
+  ],
+  "layouts": [
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Settings",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Settings",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Settings",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Settings",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Settings",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Settings",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Home",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Home",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Home",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Home",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Home",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Home",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Home actions",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Editor",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Editor",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Editor",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Editor",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Editor",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Editor",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Week",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Week",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Week",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Week",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Week",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Week",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Month",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Month",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Month",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Month",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Month",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Month",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Year",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Year",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Year",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Year",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Year",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Year",
+      "width": 1024
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Manage",
+      "width": 320
+    },
+    {
+      "height": 812,
+      "overflow": false,
+      "page": "Manage",
+      "width": 375
+    },
+    {
+      "height": 844,
+      "overflow": false,
+      "page": "Manage",
+      "width": 390
+    },
+    {
+      "height": 915,
+      "overflow": false,
+      "page": "Manage",
+      "width": 412
+    },
+    {
+      "height": 390,
+      "overflow": false,
+      "page": "Manage",
+      "width": 844
+    },
+    {
+      "height": 768,
+      "overflow": false,
+      "page": "Manage",
+      "width": 1024
+    }
+  ],
+  "themeActionContrast": [
+    {
+      "minContrast": 4.943129272710951,
+      "theme": "mint"
+    },
+    {
+      "minContrast": 5.243446754661596,
+      "theme": "ocean"
+    },
+    {
+      "minContrast": 5.146813084986899,
+      "theme": "lavender"
+    },
+    {
+      "minContrast": 7.936410944279623,
+      "theme": "dusk"
+    },
+    {
+      "minContrast": 5.4056514166363625,
+      "theme": "aurora"
+    },
+    {
+      "minContrast": 5.492507941178776,
+      "theme": "sorbet"
+    },
+    {
+      "minContrast": 8.768315758309937,
+      "theme": "ink"
+    },
+    {
+      "minContrast": 5.491483661635902,
+      "theme": "glacier"
+    },
+    {
+      "minContrast": 5.4818950143399,
+      "theme": "matcha"
+    },
+    {
+      "minContrast": 5.470530160438358,
+      "theme": "rose"
+    },
+    {
+      "minContrast": 5.529920368255884,
+      "theme": "dune"
+    },
+    {
+      "minContrast": 8.481669925791893,
+      "theme": "orchid"
+    },
+    {
+      "minContrast": 7.188030126979997,
+      "theme": "lagoon"
+    },
+    {
+      "minContrast": 7.68330822088164,
+      "theme": "mono"
+    }
+  ],
+  "consoleErrorsObserved": 0,
+  "limits": [
+    "Responsive browser tests are not physical iPhone/Android certification",
+    "Native Safari/WebKit remains unverified"
+  ]
+}

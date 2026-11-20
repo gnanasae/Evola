@@ -18,3 +18,7 @@ Use Node.js 24 LTS and npm. Run `npm ci`, `npm run dev`, `npm run typecheck`, `n
 ## Commercial readiness
 
 This build stores data locally in the browser. It does not provide authenticated multi-user cloud storage, billing or notifications. See [the commercial roadmap](docs/COMMERCIAL-ROADMAP.html) for the architecture, authorization requirements, release gates and rollback plan. Never place service-role keys or other secrets in client source or Vite public environment variables.
+
+## Activity actions
+
+Home and Progress use the approved card-free layout. Tap an activity to complete it, and undo from the collapsed Completed section. Swipe left or hold a row to reveal Edit and Delete. Keyboard users can press Left Arrow or Shift+F10 on a row; Escape closes the actions. Row swipes do not trigger page navigation. Swipe blank content to switch Home and Progress. Deletion requires confirmation. Activity order and paused activities remain available under Settings → Manage activities. See `docs/REDESIGN-QA.json` for the release checks.
