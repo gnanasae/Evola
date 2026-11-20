@@ -1258,3 +1258,20 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .unified-progress-card .status-box.rest{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-muted) 17%,var(--theme-page))!important}
 @media(hover:hover){.home-add-icon:hover{color:var(--theme-text)}.activity-row-actions button:hover{filter:brightness(.96)}}
 @media(prefers-reduced-motion:reduce){.activity-row-front{transition:none}}
+/* Refined activity list: gestures reveal a floating menu, never shift rows. */
+.home-stream .swipe-activity,.completed-card .swipe-activity{overflow:visible;border:0!important;min-height:66px}
+.home-stream .swipe-activity:after,.completed-card .swipe-activity:after{content:'';position:absolute;bottom:0;left:46px;right:0;height:1px;background:var(--theme-line);background:color-mix(in srgb,var(--theme-line) 55%,transparent);pointer-events:none}
+.activity-row-front{width:100%;background:transparent;z-index:auto;transition:none}
+.home-stream .home-activity .home-checkin,.completed-card .swipe-activity .home-checkin{min-height:66px;border-radius:10px!important;transition:background .16s ease}
+.home-stream .home-activity .home-checkin:active,.completed-card .swipe-activity .home-checkin:active{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 13%,var(--theme-page))!important}
+@media(hover:hover){.home-stream .home-activity .home-checkin:hover,.completed-card .swipe-activity .home-checkin:hover{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 7%,var(--theme-page))!important}}
+.activity-row-actions.floating-actions{z-index:20;inset:0 2px auto auto;width:148px;display:grid;padding:4px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);box-shadow:0 8px 24px #0003;visibility:hidden}
+.actions-open .floating-actions{visibility:visible}
+.activity-row-actions.floating-actions.float-above{top:auto;bottom:0}
+.activity-row-actions.floating-actions button{flex-direction:row;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;font-size:14px;background:transparent;color:var(--theme-text)}
+.activity-row-actions.floating-actions .row-delete-action{border-top:1px solid var(--theme-line);border-radius:0 0 8px 8px;color:var(--theme-error);background:transparent}
+.activity-row-actions.floating-actions button:hover{background:var(--theme-soft)}
+.completed-card{margin-top:32px!important}
+.completed-card .label{color:var(--theme-muted)}
+.completion-transition .label{text-decoration:line-through;text-decoration-color:var(--theme-accent);text-decoration-thickness:2px}
+@media(prefers-reduced-motion:reduce){.home-checkin{transition:none!important}}

@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-20",
+  "version": 58,
+  "passed": [
+    "Production build and TypeScript",
+    "84 daily parity cases and week/month/year regression",
+    "Immutable CRUD, schedule history, backup validation",
+    "Long press opens without completing; outside tap consumes click",
+    "Menu leaves row positions unchanged",
+    "Completion, Completed dropdown and Undo",
+    "Native Home row swipe to Progress and blank swipe back",
+    "Keyboard Shift+F10, Edit page, Delete confirmation Cancel",
+    "14 themes: 148px menu, themed surfaces/text, within viewport",
+    "30 responsive cases: Home, Menu, Week, Month, Year at widths 320,375,390,412,844,1024",
+    "No horizontal overflow or menu bounds failures",
+    "No browser console errors"
+  ],
+  "limitations": [
+    "Browser viewport tests at iPhone and Android sizes, no physical devices",
+    "Native Safari and Android Chrome engines not available; not a complete device certification"
+  ]
+}

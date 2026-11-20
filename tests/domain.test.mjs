@@ -79,3 +79,9 @@ console.log('Row action checks passed: tap, left/right swipe, vertical scroll, l
 assert.equal(d.weekRangeLabel(d.dateFrom('2026-11-16'),d.dateFrom('2026-11-22')),'16–22 November 2026');
 assert.equal(d.weekRangeLabel(d.dateFrom('2026-11-30'),d.dateFrom('2026-12-06')),'30 Nov – 6 Dec 2026');
 assert.equal(d.weekRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03')),'28 Dec 2026 – 3 Jan 2027');
+
+assert.ok(!markup.includes('type="checkbox"'),'Home completion uses tappable rows');
+assert.ok(!markup.includes('completed-undo'),'No extra Undo chrome');
+assert.ok(markup.includes('floating-actions'),'Floating action menus');
+assert.ok(markup.includes('Hold an activity'),'Long press instructions');
+console.log('Refined Home rendering checks passed.');
