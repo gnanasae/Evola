@@ -1,0 +1,80 @@
+import { appIcons } from './app-icons.js';
+import { validateState } from './backup.js';
+
+export interface Schedule { days: (number|boolean)[]; paused: boolean; skips?: string[] }
+export interface ScheduleChange extends Schedule { effective: string }
+export interface Habit extends Schedule {
+  id: number; name: string; icon: string; created?: string; reminder?: boolean;
+  time?: string; iconManual?: boolean; iconAuto?: boolean; scheduleHistory?: ScheduleChange[];
+}
+export interface Settings {
+  reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
+  strikeStyle: 'simple'|'adaptive'; iconStyle: 'outline'|'duotone'; strikeWidth:number;
+  strikeSparkles:boolean; appIcon:string; theme:string;
+}
+export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
+export type Period = 'week'|'month'|'year';
+export type DayStatus = 'completed'|'missed'|'pending'|'rest';
+export interface Stats { total:number; done:number; rate:number }
+export const iso=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
+export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
+export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
+export const weekday=(d:Date)=>(d.getDay()+6)%7;
+export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',strikeStyle:'simple',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint'};
+export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
+export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
+export function normalizeState(data:AppState):AppState {
+  const s={...defaultSettings,...data.settings};
+  for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
+  if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
+  if(!['12','24'].includes(s.timeFormat))s.timeFormat='12';
+  if(!['simple','adaptive'].includes(s.strikeStyle))s.strikeStyle='simple';
+  if(!['outline','duotone'].includes(s.iconStyle))s.iconStyle='duotone';
+  s.strikeWidth=Math.max(1,Math.min(5,Number(s.strikeWidth)||2));
+  if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
+  return {...data,settings:s};
+}
+export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice:string}{
+  try{const saved=storage.getItem('evola_v1');if(saved===null)return {data:initialState(),notice:''};const parsed:unknown=JSON.parse(saved);if(!validateState(parsed))throw Error();return {data:normalizeState(parsed),notice:''};}
+  catch{return {data:initialState(),notice:'Saved activities could not be loaded. Import your Evola backup from Settings to recover them.'};}
+}
+export function scheduleAt(h:Habit,key:string):Schedule {let latest:ScheduleChange|undefined;for(const entry of h.scheduleHistory??[])if(entry.effective<=key&&(!latest||latest.effective<=entry.effective))latest=entry;return latest??h;}
+export function scheduled(h:Habit,d:Date){const key=iso(d),rule=scheduleAt(h,key);return (!h.created||key>=h.created)&&!rule.paused&&!!rule.days[weekday(d)]&&!rule.skips?.includes(key);}
+export const completed=(s:AppState,h:Habit,key:string)=>s.records[key]?.[h.id]===true;
+export function stats(s:AppState,d:Date):Stats {let total=0,done=0;for(const h of s.habits)if(scheduled(h,d)){total++;if(completed(s,h,iso(d)))done++;}return {total,done,rate:total?Math.round(done/total*100):0};}
+export function startWeek(d:Date,weekStart:Settings['weekStart']){return addDays(d,-((d.getDay()+(weekStart==='sunday'?0:6))%7));}
+export function range(today:Date,period:Period,offset:number,weekStart:Settings['weekStart']){
+  if(period==='week'){const start=addDays(startWeek(today,weekStart),offset*7);return {start,end:addDays(start,6)};}
+  if(period==='month'){const start=new Date(today.getFullYear(),today.getMonth()+offset,1,12);return {start,end:new Date(start.getFullYear(),start.getMonth()+1,0,12)};}
+  return {start:new Date(today.getFullYear()+offset,0,1,12),end:new Date(today.getFullYear()+offset,11,31,12)};
+}
+export function totalStats(s:AppState,start:Date,end:Date,today:Date){let total=0,done=0;for(let d=new Date(start);d<=end&&d<=today;d=addDays(d,1)){const st=stats(s,d);total+=st.total;done+=st.done;}return {total,done,rate:total?Math.round(done/total*100):null};}
+export function dayStatus(s:AppState,h:Habit,d:Date,today:Date):DayStatus{return !scheduled(h,d)?'rest':completed(s,h,iso(d))?'completed':iso(d)<iso(today)?'missed':'pending';}
+export function calendarStatus(s:AppState,d:Date,today:Date){if(iso(d)>iso(today))return 'future';const st=stats(s,d);return !st.total?'rest':st.done===st.total?'completed':st.done?'partial':iso(d)===iso(today)?'today':'missed';}
+export function markComplete(s:AppState,id:number,key:string,value:boolean,today=iso(todayDate())):AppState{
+  const h=s.habits.find(x=>x.id===id);if(key>today||!h||!scheduled(h,dateFrom(key)))return s;
+  return {...s,records:{...s.records,[key]:{...s.records[key],[id]:value}}};
+}
+export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppState {
+  const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
+  if(!h.name||h.name.length>80||!h.days.some(Boolean))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
+  if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
+  if(isNew){h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
+  const old=s.habits.find(x=>x.id===h.id);if(!old)return s;
+  if(JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([h.days,h.skips,h.paused])){
+    const history=old.scheduleHistory??[{effective:old.created??'0001-01-01',days:old.days,skips:old.skips??[],paused:old.paused}];
+    h.scheduleHistory=[...history.filter(x=>x.effective!==key),{effective:key,days:[...h.days],skips:[...h.skips],paused:h.paused}];
+  }
+  return {...s,habits:s.habits.map(x=>x.id===h.id?h:x)};
+}
+export function nextId(habits:Habit[]){const used=new Set(habits.map(h=>h.id));let id=1;while(used.has(id))id++;return id;}
+export function addActivities(s:AppState,items:{name:string;icon:string}[],key:string):AppState {
+  const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>h.name.trim().toLocaleLowerCase()));
+  for(const item of items){const name=item.name.trim().replace(/\s+/g,' '),token=name.toLocaleLowerCase();if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
+  return added.length?{...s,habits:[...added,...habits]}:s;
+}
+export function reorder(s:AppState,from:number,to:number){const i=s.habits.findIndex(h=>h.id===from),j=s.habits.findIndex(h=>h.id===to);if(i<0||j<0||i===j)return s;const habits=[...s.habits];const [h]=habits.splice(i,1);habits.splice(j,0,h);return {...s,habits};}
+export function removeHabit(s:AppState,id:number){return {...s,habits:s.habits.filter(h=>h.id!==id),records:Object.fromEntries(Object.entries(s.records).map(([key,value])=>{const record={...value};delete record[id];return [key,record];}))};}
+export const longDate=(d:Date)=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+export const shortDate=(d:Date)=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});

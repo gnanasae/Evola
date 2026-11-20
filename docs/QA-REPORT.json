@@ -1,0 +1,662 @@
+{
+  "date": "2026-11-20",
+  "baselinePublishedVersion": 55,
+  "stack": {
+    "react": "19.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "automated": {
+    "dailyCalculationParityCases": 84,
+    "periodParity": "Week/Month/Year with both week starts",
+    "checks": [
+      "immutable CRUD",
+      "schedule history",
+      "legacy storage compatibility",
+      "duplicate prevention",
+      "backup validation (20 malformed fixtures)",
+      "escaped React rendering",
+      "drag geometry",
+      "swipe guards"
+    ]
+  },
+  "browserChecks": [
+    "Existing v55 routine opened without loss",
+    "Complete and Undo",
+    "Editor required-name validation",
+    "Reminder preference save",
+    "Keyboard reorder and Undo",
+    "Native pointer drag and Undo",
+    "Catalog multi-selection and custom editor back",
+    "Batch add integrates with Progress",
+    "Whole-column selection and outside reset to today",
+    "Month details closed by default and expandable",
+    "Year renders 12 months",
+    "14 theme choices applied",
+    "App icon and Sunday week preference survive reload",
+    "Fresh onboarding with custom activity survives reload",
+    "Export download",
+    "80-character name retains edit controls",
+    "Delete cancellation and confirmed removal of disposable test activity",
+    "Blank-area swipe fixed and retested",
+    "Vite development server renders correctly"
+  ],
+  "responsive": [
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Home",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Home",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Home",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Home",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Home",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Today"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Home",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Manage",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Manage",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Manage",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Manage",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Manage",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Manage activities"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Manage",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Add catalog",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Editor",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Editor",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Editor",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Editor",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Editor",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Add activity"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Editor",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Week",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Week",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Week",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Week",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Week",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Week",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Month",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Month",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Month",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Month",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Month",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Month",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Year",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Year",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Year",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Year",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Year",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Progress"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Year",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Settings",
+      "width": 320
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Settings",
+      "width": 375
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Settings",
+      "width": 390
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Settings",
+      "width": 412
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Settings",
+      "width": 844
+    },
+    {
+      "heading": [
+        "App Setting"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Settings",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Welcome to Evola",
+        "App Setting"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Welcome",
+      "width": 1024
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 320
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 812,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 375
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 844,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 390
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 915,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 412
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 390,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 844
+    },
+    {
+      "heading": [
+        "Make it your routine",
+        "App Setting"
+      ],
+      "height": 768,
+      "overflow": false,
+      "page": "Welcome choices",
+      "width": 1024
+    }
+  ],
+  "themes": [
+    {
+      "accent": "#168451",
+      "theme": "mint"
+    },
+    {
+      "accent": "#225e94",
+      "theme": "ocean"
+    },
+    {
+      "accent": "#694299",
+      "theme": "lavender"
+    },
+    {
+      "accent": "#a3c7ff",
+      "theme": "dusk"
+    },
+    {
+      "accent": "#503ea0",
+      "theme": "aurora"
+    },
+    {
+      "accent": "#a33d63",
+      "theme": "sorbet"
+    },
+    {
+      "accent": "#9ae5ce",
+      "theme": "ink"
+    },
+    {
+      "accent": "#095f85",
+      "theme": "glacier"
+    },
+    {
+      "accent": "#396432",
+      "theme": "matcha"
+    },
+    {
+      "accent": "#913d64",
+      "theme": "rose"
+    },
+    {
+      "accent": "#835318",
+      "theme": "dune"
+    },
+    {
+      "accent": "#f3b5f5",
+      "theme": "orchid"
+    },
+    {
+      "accent": "#77e7dd",
+      "theme": "lagoon"
+    },
+    {
+      "accent": "#f8f8f8",
+      "theme": "mono"
+    }
+  ],
+  "limits": [
+    "No physical iPhone or Android device certification",
+    "No native Safari/WebKit verification",
+    "No independent security penetration test",
+    "No authenticated multi-user backend, billing or notifications in this release"
+  ]
+}

@@ -1,0 +1,47 @@
+import { useEffect, useRef, useState } from 'react';
+import type { RefObject } from 'react';
+import { todayDate } from './domain';
+
+export function useToday(){
+  const [today,setToday]=useState(todayDate);
+  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const refresh=()=>{const next=todayDate();setToday(old=>old.getTime()===next.getTime()?old:next);clearTimeout(timer);const now=new Date();timer=setTimeout(refresh,Math.max(1000,new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).getTime()-now.getTime()+100));};refresh();window.addEventListener('focus',refresh);window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',refresh);return()=>{clearTimeout(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pageshow',refresh);document.removeEventListener('visibilitychange',refresh);};},[]);
+  return today;
+}
+export function useFocus(ref:RefObject<HTMLElement|null>,key:unknown){useEffect(()=>{ref.current?.focus({preventScroll:true});},[ref,key]);}
+export function swipeDirection(dx:number,dy:number,elapsed:number){return Math.abs(dx)>=64&&Math.abs(dx)>=Math.abs(dy)*1.5&&elapsed<=1200?(dx<0?1:-1):0;}
+export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region='.page-stage'){
+  const callback=useRef(onSwipe);callback.current=onSwipe;
+  useEffect(()=>{
+    if(!enabled)return;
+    let swipe:{id:number;x:number;y:number;time:number;locked:boolean}|null=null,blocked=0;
+    const down=(e:PointerEvent)=>{if(e.isPrimary===false){swipe=null;return;}if(e.button!==0)return;const target=e.target;if(!(target instanceof Element))return;
+      const blank=target===document.body||target===document.documentElement||target.matches('.app,.page-stage,#view,#root');
+      if(!target.closest(region)&&!blank)return;
+      if(target.closest('input,select,textarea,summary,a,.drag-handle,.app-chrome,.page-header,.settings-header,form'))return;
+      if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice'))return;
+      if(e.pointerType==='mouse'&&!blank&&!target.closest('.library-catalog,.starter-catalog'))return;
+      blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
+    };
+    const move=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
+    const up=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const last=swipe;swipe=null;if(!last.locked)return;blocked=Date.now()+450;const direction=swipeDirection(e.clientX-last.x,e.clientY-last.y,Date.now()-last.time);if(direction)callback.current(direction);};
+    const cancel=()=>{swipe=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
+    document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);document.addEventListener('click',click,true);window.addEventListener('blur',cancel);
+    return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('click',click,true);window.removeEventListener('blur',cancel);};
+  },[enabled,region]);
+}
+export interface RowGeometry {id:number;top:number;bottom:number;left:number;right:number}
+export const dropTarget=(rows:RowGeometry[],x:number,y:number,from:number)=>rows.find(r=>r.id!==from&&x>=r.left&&x<=r.right&&y>=r.top&&y<r.bottom)?.id??null;
+export function useReorder(ref:RefObject<HTMLDivElement|null>,onMove:(from:number,to:number)=>void){
+  const callback=useRef(onMove);callback.current=onMove;
+  useEffect(()=>{
+    const list=ref.current;if(!list)return;
+    let drag:{id:number;pointer:number;x:number;y:number;scroll:number;row:HTMLElement;rows:RowGeometry[];active:boolean;target:number|null}|null=null;
+    const clean=()=>{if(drag){drag.row.style.transform='';drag.row.classList.remove('dragging');}list.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));list.classList.remove('is-dropping');drag=null;};
+    const down=(e:PointerEvent)=>{const target=e.target;if(e.isPrimary===false){clean();return;}if(!(target instanceof Element)||e.button!==0)return;const handle=target.closest<HTMLElement>('.drag-handle'),row=handle?.closest<HTMLElement>('[data-sort-id]');if(!handle||!row)return;e.preventDefault();drag={id:Number(row.dataset.sortId),pointer:e.pointerId,x:e.clientX,y:e.clientY,scroll:window.scrollY,row,rows:[...list.querySelectorAll<HTMLElement>('[data-sort-id]')].map(r=>({id:Number(r.dataset.sortId),...r.getBoundingClientRect().toJSON()})),active:false,target:null};try{handle.setPointerCapture(e.pointerId);}catch{/* Cancel/up handlers still clean up unsupported captures. */}};
+    const move=(e:PointerEvent)=>{const d=drag;if(!d||d.pointer!==e.pointerId)return;const delta=e.clientY-d.y+window.scrollY-d.scroll;if(!d.active&&Math.hypot(e.clientX-d.x,delta)>5)d.active=true;if(!d.active)return;e.preventDefault();d.row.classList.add('dragging');d.row.style.transform=`translateY(${delta}px)`;const y=e.clientY+window.scrollY-d.scroll;d.target=dropTarget(d.rows,e.clientX,y,d.id);list.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'));if(d.target!==null)list.querySelector(`[data-sort-id="${d.target}"]`)?.classList.add('drop-target');if(e.clientY<90)window.scrollBy(0,-12);else if(e.clientY>innerHeight-105)window.scrollBy(0,12);};
+    const up=(e:PointerEvent)=>{if(!drag||drag.pointer!==e.pointerId)return;const {active,id,target}=drag;clean();if(active&&target!==null)callback.current(id,target);};
+    const hide=()=>{if(document.hidden)clean();};const context=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('.drag-handle'))e.preventDefault();};
+    list.addEventListener('pointerdown',down);list.addEventListener('contextmenu',context);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',clean);document.addEventListener('visibilitychange',hide);window.addEventListener('blur',clean);
+    return()=>{clean();list.removeEventListener('pointerdown',down);list.removeEventListener('contextmenu',context);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',clean);document.removeEventListener('visibilitychange',hide);window.removeEventListener('blur',clean);};
+  },[ref]);
+}

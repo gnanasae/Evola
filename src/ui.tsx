@@ -1,0 +1,17 @@
+import { useRef } from 'react';
+import type { ReactNode } from 'react';
+import { iconMarkup } from './catalog';
+import { useFocus } from './hooks';
+
+// Only bundled, trusted SVG assets enter this boundary. User text is always JSX.
+export function Icon({name}:{name:string}){return <span className="svg-icon" aria-hidden="true" dangerouslySetInnerHTML={{__html:iconMarkup(name)}}/>;}
+export function PageHeader({title,onBack,backLabel='Back to Home'}:{title:string;onBack:()=>void;backLabel?:string}){
+  const titleRef=useRef<HTMLHeadingElement>(null);useFocus(titleRef,title);
+  return <header className="page-header"><button type="button" className="settings-back" onClick={onBack} aria-label={backLabel}><Icon name="chevron-left"/></button><h1 ref={titleRef} tabIndex={-1}>{title}</h1><span aria-hidden="true"/></header>;
+}
+export function StatusBox({status}:{status:'completed'|'missed'|'pending'|'rest'}){const label={completed:'Completed',missed:'Missed',pending:'Pending',rest:'Not scheduled'}[status];return <span className={'status-box '+status} role="img" aria-label={label} title={label}>{status==='missed'&&<span aria-hidden="true">×</span>}</span>;}
+export function Picker({label,value,options,onChange,iconPack=false}:{label:string;value:string;options:{value:string;name:string;description?:string;image?:string}[];onChange:(value:string)=>void;iconPack?:boolean}){
+  const ref=useRef<HTMLDetailsElement>(null),current=options.find(o=>o.value===value)??options[0];
+  return <details ref={ref} className={'appearance-picker '+(iconPack?'app-icon-picker':'')}><summary><span>{label}</span><span className="appearance-current">{current.image&&<img src={current.image} alt="" width={26} height={26}/>} {current.name}</span><Icon name="chevron-down"/></summary><div className="appearance-options" role="group" aria-label={label==='App icon'?'App icon choices':label}>{options.map(o=><button key={o.value} type="button" aria-pressed={value===o.value} onClick={()=>{onChange(o.value);if(ref.current){ref.current.open=false;ref.current.querySelector('summary')?.focus({preventScroll:true});}}}>{o.image&&<img src={o.image} alt="" width={48} height={48}/>}<span>{o.name}</span>{o.description&&<small>{o.description}</small>}</button>)}</div></details>;
+}
+export function Switch({label,checked,onChange,children,id}:{label:string;checked:boolean;onChange:(value:boolean)=>void;children?:ReactNode;id?:string}){return <label className="setting-row"><span><span className="setting-label">{label}</span>{children&&<span className="muted preference-help">{children}</span>}</span><input id={id} type="checkbox" className="switch" role="switch" checked={checked} onChange={e=>onChange(e.target.checked)}/></label>;}

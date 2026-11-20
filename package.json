@@ -1,16 +1,30 @@
 {
   "name": "evola",
-  "version": "35.0.0",
+  "version": "56.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "test": "node tests/logic.test.mjs && node tests/backup.test.mjs",
-    "icons": "node scripts/generate-app-icons.mjs"
+    "build": "tsc --noEmit && vite build",
+    "test": "node tests/domain.test.mjs && node tests/backup.test.mjs",
+    "icons": "node scripts/generate-app-icons.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test:baseline": "node tests/logic.test.mjs",
+    "prebuild": "node scripts/prepare-public.mjs",
+    "predev": "node scripts/prepare-public.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
     "lucide-static": "^1.76.0",
-    "@resvg/resvg-js": "2.6.2"
+    "@resvg/resvg-js": "2.6.2",
+    "vite": "8.3.8",
+    "typescript": "7.0.2",
+    "@vitejs/plugin-react": "6.3.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

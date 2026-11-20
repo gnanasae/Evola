@@ -1,0 +1,33 @@
+import { Component, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
+import type { Habit } from './domain';
+import { appIcons } from './app-icons.js';
+import { ActivityLibrary, Editor, Home, Manage } from './Activities';
+import type { LibrarySession } from './Activities';
+import { Progress } from './Progress';
+import { Settings } from './Settings';
+import { Welcome } from './Welcome';
+import { useApp } from './store';
+import { useSwipe } from './hooks';
+import { Icon } from './ui';
+
+type MainPage='home'|'progress'|'settings'|'manage';
+type ReturnPage='home'|'manage';
+type Route={name:MainPage}|{name:'add';returnTo:ReturnPage}|{name:'editor';returnTo:ReturnPage;fromLibrary:boolean;habit:Habit|null};
+export class ErrorBoundary extends Component<{children:ReactNode},{failed:boolean}>{
+  state={failed:false};static getDerivedStateFromError(){return {failed:true};}
+  componentDidCatch(error:Error,info:ErrorInfo){console.error('Evola render failed',error,info.componentStack);}
+  render(){return this.state.failed?<main className="app"><section className="card"><h1>Evola needs to reload</h1><p>Your saved routine is still in this browser.</p><button className="btn" onClick={()=>location.reload()}>Reload app</button></section></main>:this.props.children;}
+}
+export function App(){
+  const {data,notice,message,announce}=useApp(),[route,setRoute]=useState<Route>({name:'home'}),[welcome,setWelcome]=useState<null|{replay:boolean}>(()=>{try{return localStorage.getItem('evola_setup_done_v1')?null:{replay:false};}catch{return null;}}),[library,setLibrary]=useState<LibrarySession>({category:'Wellbeing',selected:new Set()});
+  const previousWelcome=useRef(!!welcome);
+  useEffect(()=>{if(previousWelcome.current&&!welcome&&route.name==='settings')document.getElementById('settingsWelcome')?.focus({preventScroll:true});previousWelcome.current=!!welcome;},[welcome,route.name]);
+  const navigate=(next:Route)=>{setRoute(next);window.scrollTo(0,0);announce(next.name==='progress'?'Progress page':next.name==='home'?'Home page':'');};
+  useLayoutEffect(()=>{document.documentElement.dataset.screen=route.name==='editor'?'edit':route.name==='home'||route.name==='progress'?'list':route.name;},[route.name]);
+  useEffect(()=>{if(route.name==='home'||route.name==='progress')document.title='Evola · Small steps. Better every day.';else document.title=(route.name==='settings'?'App Setting':route.name==='manage'?'Manage activities':'Add / edit activity')+' · Evola';},[route.name]);
+  useSwipe(!welcome&&(route.name==='home'||route.name==='progress'),d=>{if(d===1&&route.name==='home')navigate({name:'progress'});if(d===-1&&route.name==='progress')navigate({name:'home'});});
+  const startAdd=(returnTo:ReturnPage)=>{setLibrary({category:'Wellbeing',selected:new Set()});navigate({name:'add',returnTo});};
+  const brand=appIcons[data.settings.appIcon]??appIcons.sprout;
+  return <>{welcome&&<Welcome replay={welcome.replay} onClose={added=>{setWelcome(null);if(added||!welcome.replay)navigate({name:'home'});}}/>}<main className="app" inert={!!welcome}><div className="app-chrome"><header className="header"><div className="brand"><span className="sprout" dangerouslySetInnerHTML={{__html:brand.headerSvg}}/><div><strong>Evola</strong><div className="tag">Small steps. Better every day.</div></div></div><button className="settings" id="topSettings" aria-label="Settings" onClick={()=>navigate({name:'settings'})}><Icon name="settings-2"/></button></header><nav className="app-navigation" aria-label="Main navigation"><div className="navinner" id="nav">{(['home','progress'] as const).map(page=><button className={'nav '+(route.name===page?'active':'')} key={page} aria-current={route.name===page?'page':undefined} onClick={()=>navigate({name:page})}>{page==='home'?'Home':'Progress'}</button>)}</div></nav></div><div className="page-stage"><div id="view" role="region" aria-label="Page content">{notice&&<div className="insight" role="status">{notice}</div>}{route.name==='home'&&<Home onManage={()=>navigate({name:'manage'})} onAdd={()=>startAdd('home')}/>}<div hidden={route.name!=='progress'}><Progress active={route.name==='progress'}/></div>{route.name==='manage'&&<Manage onBack={()=>navigate({name:'home'})} onAdd={()=>startAdd('manage')} onEdit={habit=>navigate({name:'editor',habit,returnTo:'manage',fromLibrary:false})}/>} {route.name==='add'&&<ActivityLibrary backLabel={route.returnTo==='manage'?'Back to Manage activities':'Back to Home'} session={library} onSession={setLibrary} onBack={()=>navigate({name:route.returnTo})} onOwn={()=>navigate({name:'editor',habit:null,returnTo:route.returnTo,fromLibrary:true})} onDone={()=>navigate({name:route.returnTo})}/>} {route.name==='editor'&&<Editor key={route.habit?.id??'new'} habit={route.habit} backLabel={route.fromLibrary?'Back to Add activity':route.returnTo==='manage'?'Back to Manage activities':'Back to Home'} onBack={()=>navigate(route.fromLibrary?{name:'add',returnTo:route.returnTo}:{name:route.returnTo})} onDone={()=>navigate({name:route.returnTo})}/>} {route.name==='settings'&&<Settings onBack={()=>navigate({name:'home'})} onWelcome={()=>setWelcome({replay:true})}/>}</div></div><p id="app-status" className="sr-only" role="status">{message}</p></main></>;
+}

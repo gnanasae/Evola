@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateState } from '../src/backup.js';
 
-const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/gm, '');
+const source = readFileSync(new URL('./legacy-app.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/gm, '');
 const copy = value => JSON.parse(JSON.stringify(value));
 function app(saved,options={}) {
   let clock = '2026-11-19T10:00:00';

@@ -1033,7 +1033,7 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 :root[data-theme] .app-navigation .nav .activity-svg{stroke:currentColor!important}
 @media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
 /* Approved lightweight brand and underline navigation. */
-@font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:swap;src:url('./fonts/outfit-light.ttf') format('truetype')}
+@font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/outfit-light.ttf') format('truetype')}
 :root[data-theme] .brand{gap:3px;align-items:flex-start}
 .brand .sprout{display:grid;place-items:center;width:26px;min-width:26px;height:31px;background:transparent;border-radius:0}
 :root[data-theme] .evola-outline-mark{width:26px;height:26px;stroke:var(--theme-accent);stroke-width:1.5;fill:none;display:block}
@@ -1197,3 +1197,15 @@ html[data-strike-style="adaptive"] .completed-card .label:after{height:var(--str
 .library-choice:disabled{opacity:.65;cursor:default}
 .library-note{font-size:.8125rem!important;line-height:1.5;margin:16px 0 0}
 @media(hover:hover){.library-choice:not(:disabled):hover{border-color:var(--theme-control-border);background:var(--theme-soft)}}
+
+/* React component boundaries retain the established visual tokens. */
+.svg-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
+.svg-icon>.activity-svg{display:block}
+.preference-help{display:block;margin-top:3px}
+button.drag-handle{border:0;padding:0;background:transparent;color:var(--theme-muted);cursor:grab}
+button.drag-handle:active{cursor:grabbing}
+.sortable-row.dragging{position:relative;z-index:10}
+.unified-progress-card .global-nav-head h1{margin:0}
+.completed-card .home-checkin .label{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#root{min-height:100dvh}
