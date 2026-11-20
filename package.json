@@ -1,6 +1,6 @@
 {
   "name": "evola",
-  "version": "61.0.0",
+  "version": "62.0.0",
   "private": true,
   "type": "module",
   "scripts": {

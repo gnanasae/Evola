@@ -1304,3 +1304,9 @@ button.drag-handle:active{cursor:grabbing}
 .home-stream .home-checkin:active:before,.completed-card .swipe-activity .home-checkin:active:before{opacity:.11}
 .actions-open .home-checkin:before{opacity:.065}
 @media(prefers-reduced-motion:reduce){.home-checkin:before{transition:none}}
+
+/* Period pills distinguish local filters from page navigation. */
+:root[data-theme] .unified-progress-card .global-view-switch{gap:8px!important}
+:root[data-theme] .unified-progress-card .global-view-switch button{min-width:72px!important;padding:10px 18px!important;border-radius:9px!important}
+:root[data-theme] .unified-progress-card .global-view-switch button.active{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 14%,var(--theme-page))!important;color:var(--theme-accent)!important}
+.unified-progress-card .global-view-switch button:after{display:none!important}
