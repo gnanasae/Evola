@@ -1051,8 +1051,8 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
 @media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:transparent!important;color:var(--theme-accent)!important}}
 :root[data-theme] .app-navigation .nav{width:auto!important;min-width:60px!important;max-width:none!important}
-/* Today is identified by its date underline; only explicit selection fills a column. */
-:root[data-theme] .unified-progress-card .weekly-days :is(.weekly-day.today:not(.selected),.weekly-cell.today:not(.selected)){background:transparent!important;box-shadow:none!important}
+/* Today stays highlighted; an inspected day has a separate temporary highlight. */
+:root[data-theme] .unified-progress-card .weekly-days :is(.weekly-day.today,.weekly-cell.today){background:var(--theme-soft)!important;box-shadow:none!important}
 .weekly-cell[data-date-select]{cursor:pointer;touch-action:manipulation}
 /* Navigation follows the page gradient rather than looking like a filled input. */
 #navSentinel{display:block;height:1px;pointer-events:none}
@@ -1083,3 +1083,36 @@ body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
 .settings-card>.head{gap:16px;align-items:center}
 .settings-card>.head h1{margin:0}
 .settings-card>.head .btn{flex-shrink:0}
+.welcome-panel{touch-action:pan-y pinch-zoom}
+.starter-catalog{touch-action:pan-y pinch-zoom}
+.starter-custom-editor{margin:0 0 20px;border-block:1px solid var(--theme-line);color:var(--theme-text)}
+.starter-custom-editor summary{padding:13px 0;min-height:44px;font-size:14px;font-weight:550;color:var(--theme-accent);cursor:pointer}
+.starter-custom-editor form{padding:0 0 14px}
+.starter-custom-editor label{display:block;font-size:13px;margin-bottom:7px}
+.starter-custom-entry{display:flex;align-items:center;gap:8px}
+.starter-custom-entry .field{margin:0;min-width:0;font-size:16px}
+.welcome-panel .starter-custom-entry .btn{width:auto;min-width:58px;min-height:44px}
+.welcome-panel .starter-custom-error{font-size:13px;color:var(--theme-error);margin:8px 0 0}
+.starter-custom-cards .starter-name{overflow-wrap:anywhere}
+
+:root[data-theme] .unified-progress-card .weekly-days :is(.weekly-day.selected:not(.today),.weekly-cell.selected:not(.today)){background:var(--theme-picked)!important}
+
+.progress-legend .legend-pending{width:12px;height:12px;background:transparent;border:1px solid var(--theme-control-border);border-radius:4px}
+.settings-card>.settings-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+:root[data-theme] .settings-header h1{font-family:'Evola Outfit',sans-serif;font-weight:300!important;font-size:24px!important;letter-spacing:0;text-align:center}
+.settings-back{display:grid;place-items:center;width:44px;height:44px;background:transparent;border:0;border-radius:10px;color:var(--theme-text);padding:0;cursor:pointer}
+.settings-back .activity-svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.75}
+@media(hover:hover){.settings-back:hover{background:var(--theme-soft)}}
+/* Long custom names must never displace drag or edit controls. */
+.today-card .today-list{min-width:0;grid-template-columns:minmax(0,1fr)}
+.today-card .home-activity{min-width:0;max-width:100%}
+.today-card .home-checkin{min-width:0}
+.today-card .home-checkin .label{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.is-managing .home-manage-name{flex:1 1 0!important;width:auto!important;min-width:0!important}
+.is-managing .home-edit{flex:0 0 44px}
+html[data-strike-style="adaptive"] .completed-card .label:after{height:var(--strike-width,2px)}
+.app-icon-picker .appearance-current{display:flex;align-items:center;gap:8px}
+.app-icon-picker img{border-radius:10px;flex-shrink:0}
+.app-icon-picker .appearance-options button{display:flex;align-items:center;gap:10px}
+.app-icon-picker .appearance-options img{border-radius:12px}
+@media(max-width:360px){.app-icon-picker .appearance-options button{flex-direction:column;align-items:flex-start;gap:8px}}

@@ -1,11 +1,12 @@
 import vm from 'node:vm';
+import { appIcons } from '../src/app-icons.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateState } from '../src/backup.js';
 
 const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8').replace(/^import[^\n]+\n/gm, '');
 const copy = value => JSON.parse(JSON.stringify(value));
-function app(saved) {
+function app(saved,options={}) {
   let clock = '2026-11-19T10:00:00';
   class TestDate extends Date {
     constructor(...args) { super(...(args.length ? args : [clock])); }
@@ -28,9 +29,9 @@ function app(saved) {
     getElementById:id=>fields.get(id)??null, querySelector:()=>null,
     querySelectorAll:selector=>rows.filter(row=>row.closest(selector)),elementFromPoint:()=>pointerHit,
     addEventListener(type,fn){(events[type]??=[]).push(fn);} };
-  const window={scrollTo(){},scrollBy(){},matchMedia:()=>({matches:false}),confirm:()=>true,
+  const window={location:{search:options.search||''},scrollTo(){},scrollBy(){},matchMedia:()=>({matches:false}),confirm:()=>true,
     addEventListener(type,fn){(windowEvents[type]??=[]).push(fn);}};
-  const context=vm.createContext({Date:TestDate,document,window,console,validateState,
+  const context=vm.createContext({Date:TestDate,document,window,console,validateState,appIcons,URLSearchParams,
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
     getComputedStyle:()=>({getPropertyValue:()=>''}),setTimeout:()=>1,clearTimeout(){},
     setInterval:()=>1,clearInterval(){},requestAnimationFrame:fn=>fn(),innerHeight:900});
@@ -45,7 +46,9 @@ function app(saved) {
       draft:values=>Object.assign(draft,values),
       period:p=>{period=p;periodOffset=0;selectedDate=dayKey},
       setState:value=>{state=value;statsByDay.clear()},
-      home, progress:()=>progressPage(),
+      home, progress:()=>progressPage(), renderWelcome,addCustomStarter,selectedStarterActivities,insertStarterActivities,
+      get starterCategory(){return starterCategory},
+      setStarter:(category,custom=[])=>{starterCategory=category;starterSelection=new Set();customStarterActivities=custom;},
     };`,context);
   return {audit:context.audit, document, fields, storage,
     click(dataset,className=''){const target={dataset,classList:{contains:name=>name===className},closest(selector){if(selector==='.weekly-days')return ['weekly-day','weekly-cell'].includes(className)?{}:null;return this;}};
@@ -431,8 +434,8 @@ columnTap.click({dateSelect:'2026-11-18'},'weekly-cell');
 assert.equal(columnTap.audit.selected,'2026-11-18','tap within a cell selects the day');
 assert.equal((columnTap.audit.progress().match(/class="weekly-cell[^"\n]*selected/g)||[]).length,3,'entire selected column is highlighted');
 columnTap.click({});
-assert.equal(columnTap.audit.selected,'','tap outside clears selection');
-assert.doesNotMatch(columnTap.audit.progress(),/class="weekly-(?:day|cell)[^"]*selected/,'no column remains selected');
+assert.equal(columnTap.audit.selected,'2026-11-19','tap outside restores the default today selection');
+assert.match(columnTap.audit.progress(),/class="weekly-day today selected"/,'today remains selected');
 columnTap.click({dateSelect:'2026-11-20'},'weekly-cell');
 assert.equal(columnTap.audit.selected,'2026-11-20','future column can be inspected');
 assert.deepEqual(copy(columnTap.audit.state.records),columnRecords,'column selection is read-only');
@@ -449,7 +452,54 @@ assert.deepEqual(copy(newest.audit.state.records),oldRecords,'adding at top pres
 
 const fullSettings=app(fixture());fullSettings.click({page:'Settings'});
 assert.equal(fullSettings.document.documentElement.dataset.screen,'settings','Settings has a dedicated screen state');
-assert.match(fullSettings.fields.get('view').innerHTML,/<h1 class="title">Settings<\/h1>/);
+assert.match(fullSettings.fields.get('view').innerHTML,/<h1 class="title" tabindex="-1">App Setting<\/h1>/);
 assert.match(fullSettings.fields.get('view').innerHTML,/aria-label="Back to Home"/);
 fullSettings.click({page:'Home'});
 assert.equal(fullSettings.document.documentElement.dataset.screen,'list','Back restores normal navigation');
+
+// Welcome custom activity validation, duplicate prevention and additive library use.
+const library=app(fixture());library.audit.setStarter('Wellbeing');
+assert.equal(library.audit.addCustomStarter('   '),false,'custom name is required');
+assert.equal(library.audit.addCustomStarter('x'.repeat(81)),false,'custom name length is bounded');
+assert.equal(library.audit.addCustomStarter('  Practice   guitar  '),true);
+assert.equal(library.audit.selectedStarterActivities()[0].name,'Practice guitar');
+assert.equal(library.audit.addCustomStarter('practice guitar'),true);
+assert.equal(library.audit.selectedStarterActivities().length,1,'custom duplicates are reused');
+assert.equal(library.audit.addCustomStarter('Drink water'),true);
+assert.equal(library.audit.selectedStarterActivities().length,2,'catalog match selects an existing choice');
+library.audit.addCustomStarter('<b>My task</b>');library.audit.renderWelcome(true);
+assert.match(library.fields.get('welcomeContent').innerHTML,/&lt;b&gt;My task&lt;\/b&gt;/,'custom markup is escaped');
+const libraryRecords=copy(library.audit.state.records),libraryOrder=copy(library.audit.state.habits.map(h=>h.id));
+assert.equal(library.audit.insertStarterActivities([{name:'Water',icon:'💧'},{name:'New routine',icon:'✨'}]),1,'existing routine names are not duplicated');
+assert.equal(library.audit.state.habits[0].name,'New routine');
+assert.deepEqual(copy(library.audit.state.habits.slice(1).map(h=>h.id)),libraryOrder);
+assert.deepEqual(copy(library.audit.state.records),libraryRecords,'adding templates preserves history');
+assert.ok(validateState(copy(library.audit.state)),'template-added state remains restorable');
+console.log('Welcome library checks passed: custom validation, icons, escaping, duplicates and additive history preservation.');
+
+// Category swipes preserve custom choices and never toggle a checkbox by accident.
+const starterSwipe=app(fixture());starterSwipe.audit.setStarter('Wellbeing',[{name:'Custom routine',icon:'✨',selected:true}]);starterSwipe.fields.get('welcome').hidden=false;
+const starterCards={style:{}};
+starterSwipe.fields.get('welcome').querySelector=selector=>selector==='.starter-categories'?{}:selector==='.starter-catalog'?starterCards:selector==='#starterCustomEditor'?{open:false}:null;
+const starterTarget={closest:selector=>selector==='.welcome-panel'?{}:null};
+const starterGesture=(start,end,dy=0)=>{for(const [type,x,y] of [['pointerdown',start,200],['pointermove',(start+end)/2,200+dy],['pointerup',end,200+dy]])starterSwipe.fire(type,{target:starterTarget,pointerType:'touch',pointerId:30,isPrimary:true,cancelable:true,clientX:x,clientY:y});};
+starterGesture(280,60);assert.equal(starterSwipe.audit.starterCategory,'Movement');
+starterGesture(280,60);assert.equal(starterSwipe.audit.starterCategory,'Growth');
+starterGesture(280,60);assert.equal(starterSwipe.audit.starterCategory,'Growth','last category does not wrap');
+starterGesture(60,280);assert.equal(starterSwipe.audit.starterCategory,'Movement');
+assert.equal(starterSwipe.audit.selectedStarterActivities().length,1);
+starterGesture(280,270,150);assert.equal(starterSwipe.audit.starterCategory,'Movement','vertical onboarding scroll does not change category');
+console.log('Category swipe checks passed in both directions with selection preservation and edge/scroll guards.');
+
+const weekLegend=app(fixture());weekLegend.click({page:'Progress'});
+assert.match(weekLegend.audit.progress(),/legend-pending/);
+assert.doesNotMatch(weekLegend.audit.progress(),/In progress · light to dark/,'Week uses the binary Pending legend');
+weekLegend.click({period:'month'});assert.match(weekLegend.audit.progress(),/In progress · light to dark/,'Month keeps intensity legend');
+
+const iconPreference=app(fixture());iconPreference.click({page:'Settings'});
+for(const key of Object.keys(appIcons)){iconPreference.click({appearance:'appIcon',value:key});assert.equal(iconPreference.audit.state.settings.appIcon,key);assert.equal(iconPreference.document.documentElement.dataset.appIcon,key);assert.equal(JSON.parse(iconPreference.storage.get('evola_v1')).settings.appIcon,key);}
+iconPreference.click({appearance:'appIcon',value:'../../invalid'});assert.equal(iconPreference.audit.state.settings.appIcon,'spark','invalid icon keys are rejected');
+const fromInstall=app(fixture(),{search:'?appIcon=leaf'});assert.equal(fromInstall.audit.state.settings.appIcon,'leaf','new install honors the selected icon');
+const remembered=fixture();remembered.settings.appIcon='compass';assert.equal(app(remembered,{search:'?appIcon=leaf'}).audit.state.settings.appIcon,'compass','saved user choice overrides an older install URL');
+for(const [key,icon] of Object.entries(appIcons)){for(const size of [32,180,192,512]){const png=readFileSync(new URL(`../src/${icon.path}/icon-${size}.png`,import.meta.url));assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size);}const manifest=JSON.parse(readFileSync(new URL(`../src/manifests/${key}.webmanifest`,import.meta.url),'utf8'));assert.ok(manifest.start_url.includes('appIcon='+key));assert.equal(manifest.icons.length,2);}
+console.log('App icon checks passed: five packs, PNG dimensions, persisted choice, install URL and invalid-key guards.');

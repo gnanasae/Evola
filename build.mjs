@@ -19,7 +19,7 @@ let html = await readFile('src/index.html', 'utf8');
 html = html.replace('APP_ASSET', assets.find(name => name.endsWith('.js')))
   .replace('CSS_ASSET', assets.find(name => name.endsWith('.css')));
 await Promise.all([
-  ...['icons-license.txt', 'fonts', 'icons', 'evola-logo.svg', 'favicon.ico', 'manifest.webmanifest'].map(name =>
+  ...['icons-license.txt', 'fonts', 'app-icons', 'manifests', 'icons', 'evola-logo.svg', 'favicon.ico', 'manifest.webmanifest'].map(name =>
     cp('src/' + name, 'dist/' + name, { recursive: true })),
   writeFile('dist/index.html', html),
 ]);

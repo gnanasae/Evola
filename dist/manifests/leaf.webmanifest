@@ -1,0 +1,24 @@
+{
+  "id": "../",
+  "name": "Evola — Small steps. Better every day.",
+  "short_name": "Evola",
+  "start_url": "../?appIcon=leaf",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#0E6270",
+  "theme_color": "#0E6270",
+  "icons": [
+    {
+      "src": "../app-icons/leaf/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "../app-icons/leaf/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
