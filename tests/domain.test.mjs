@@ -98,3 +98,22 @@ assert.ok(rhythmMarkup.includes('aria-label="Rhythm overview"'));assert.ok(rhyth
 console.log('Rhythm card rendering passed: chart-first card, 7 bars, compact footer, no duplicate meter or default detail.');
 
 assert.ok(!rhythmMarkup.includes("Activity breakdown"),"Activity breakdown removed from Progress");
+
+const refined=await import('../.test-build/progress-chart.js');
+const sampleBucket={start:d.dateFrom('2026-11-18'),end:d.dateFrom('2026-11-18'),label:'W',done:0,total:2,rate:0,future:false};
+assert.equal(refined.bucketStatus(sampleBucket,today),'missed');
+assert.equal(refined.bucketStatus({...sampleBucket,end:today},today),'pending');
+assert.equal(refined.bucketStatus({...sampleBucket,total:0},today),'not-scheduled');
+assert.equal(refined.bucketStatus({...sampleBucket,future:true,total:0},today),'upcoming');
+assert.equal(refined.bucketStatus({...sampleBucket,done:2,rate:100},today),'completed');
+assert.equal(refined.bucketStatus({...sampleBucket,done:1,rate:50},today),'partial');
+assert.equal(d.iso(refined.calendarMonth(d.dateFrom('2026-01-31'),-1)),'2025-12-01');
+assert.equal(d.iso(refined.calendarMonth(d.dateFrom('2024-03-31'),-1)),'2024-02-01');
+assert.equal(refined.monthOffset(today,d.dateFrom('2025-12-01')),-11);
+const linked=progressBuckets(saved,d.dateFrom('2026-11-16'),d.dateFrom('2026-11-22'),today,'week');
+assert.equal(refined.bucketIndexForDate(linked,d.dateFrom('2026-11-18')),2);
+assert.equal(refined.bucketIndexForDate(linked,d.dateFrom('2026-10-18')),-1);
+assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-11-16'),d.dateFrom('2026-11-22'),'week'),'16–22 Nov 2026');
+assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03'),'week'),'28 Dec 2026 – 3 Jan 2027');
+assert.ok(rhythmMarkup.includes('rhythm-range'));assert.ok(rhythmMarkup.includes('Previous month'));assert.ok(!rhythmMarkup.includes('Previous week'));assert.ok(rhythmMarkup.includes('rhythm-period-trigger'));assert.ok(!rhythmMarkup.includes('<select'));
+console.log('Progress refinements passed: all six bucket states, linked-date matching, compact ranges, calendar month/year rollover and accessible floating period control.');

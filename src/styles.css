@@ -1407,3 +1407,49 @@ button.drag-handle:active{cursor:grabbing}
 
 :root[data-theme] .unified-progress-card.progress-dashboard .activity-calendar-card .cal{gap:3px!important}
 :root[data-theme] .unified-progress-card.progress-dashboard .activity-calendar-card .cal .date{min-height:44px!important;height:44px!important}
+/* Refined Rhythm: consistent labels, floating period choice and independent calendar. */
+.rhythm-title-lockup{display:flex;align-items:center;gap:10px;min-width:0}
+.rhythm-title-lockup>.svg-icon{display:flex;flex-shrink:0;color:var(--theme-accent)}
+.rhythm-title-lockup .activity-svg{width:22px;height:26px;stroke:currentColor;stroke-width:1.5}
+.rhythm-title-lockup>div{min-width:0}
+.rhythm-card .rhythm-title-lockup h1{font-size:21px;font-weight:400;letter-spacing:-.65px}
+.rhythm-range{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--theme-muted);overflow-wrap:anywhere}
+.rhythm-period-picker{position:relative;align-self:flex-start;flex-shrink:0}
+.rhythm-period-trigger{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 0 8px 8px;background:transparent;border:0;border-radius:8px;color:var(--theme-muted);font-size:14px}
+.rhythm-period-trigger .activity-svg{width:15px;height:15px;stroke:currentColor}
+.rhythm-period-options{position:absolute;top:44px;right:0;z-index:30;display:grid;width:132px;max-width:calc(100vw - 40px);padding:4px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);box-shadow:0 8px 24px #0003}
+.rhythm-period-options[hidden]{display:none!important}
+.rhythm-period-options button{min-height:44px;padding:8px 12px;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font-size:14px}
+.rhythm-period-options button[aria-pressed=true]{background:var(--theme-picked);color:var(--theme-accent)}
+.refined-rhythm .dashboard-bar{position:relative;padding-top:28px}
+.refined-rhythm .rhythm-card .dashboard-bar-track{width:23px;border-radius:8px}
+.refined-rhythm .dashboard-bar-track>span{border-radius:8px}
+.rhythm-bar-value{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--theme-text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.refined-rhythm .dashboard-bar[aria-pressed=true] .dashboard-bar-label{position:relative;text-decoration:none!important}
+.refined-rhythm .dashboard-bar[aria-pressed=true] .dashboard-bar-label:after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:12px;height:2px;border-radius:2px;background:var(--theme-accent)}
+.rhythm-missed-mark{position:absolute;bottom:8px;left:0;right:0;font-size:16px;font-style:normal;text-align:center;color:var(--theme-error)}
+.refined-rhythm .dashboard-bar.missed .dashboard-bar-track{background:var(--theme-soft);background:color-mix(in srgb,var(--theme-error) 13%,var(--theme-surface))}
+.refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:transparent}
+.refined-rhythm .dashboard-bar.upcoming .dashboard-bar-track{background:var(--theme-soft);background:color-mix(in srgb,var(--theme-muted) 7%,var(--theme-surface))}
+.calendar-month-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+.calendar-month-arrow,.calendar-month-label,.calendar-current{border:0;background:transparent;color:var(--theme-muted);border-radius:8px;min-height:44px}
+.calendar-month-arrow{display:grid;place-items:center;width:44px;padding:0}
+.calendar-month-arrow .activity-svg{width:18px;height:18px;stroke:currentColor}
+.calendar-month-arrow.next .activity-svg{transform:rotate(180deg)}
+.calendar-month-label{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 0;min-width:0}
+.calendar-month-label strong{font-size:14px;font-weight:500;color:var(--theme-text)}
+.calendar-month-label>span{font-size:12px}
+.calendar-current{align-self:center;font-size:12px;padding:8px 12px}
+.calendar-date-entry{display:grid;gap:6px;font-size:13px;margin:8px 0;color:var(--theme-muted)}
+.calendar-date-entry input{min-width:0;max-width:100%;font-size:16px;min-height:44px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-text);padding:8px}
+.refined-rhythm .progress-legend .legend-missed{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;width:12px;height:12px;color:var(--theme-error)}
+.refined-rhythm .dashboard-bar:focus-visible,.rhythm-period-picker button:focus-visible,.calendar-month-nav button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(hover:hover){.rhythm-period-options button:hover,.rhythm-period-trigger:hover,.calendar-month-nav button:not(:disabled):hover,.calendar-current:hover{background:var(--theme-soft);color:var(--theme-text)}}
+.rhythm-period-options.opens-above{top:auto;bottom:100%}
+.rhythm-period-options button:active,.calendar-month-nav button:not(:disabled):active{background:var(--theme-picked)}
+/* Selected text uses the theme foreground for contrast; accent stays in the marker/tint. */
+.rhythm-period-options button[aria-pressed=true]{color:var(--theme-text);font-weight:500}
+.refined-rhythm .dashboard-bar[aria-pressed=true] .dashboard-bar-label{color:var(--theme-text)}
+.calendar-date-controls{display:flex;gap:8px;align-items:center;min-width:0}
+.calendar-date-controls input{flex:1;min-width:0}
+.calendar-date-controls button{min-height:44px;padding:8px 14px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-soft);color:var(--theme-text);font-size:14px}
