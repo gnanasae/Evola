@@ -1310,3 +1310,15 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .unified-progress-card .global-view-switch button{min-width:72px!important;padding:10px 18px!important;border-radius:9px!important}
 :root[data-theme] .unified-progress-card .global-view-switch button.active{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 14%,var(--theme-page))!important;color:var(--theme-accent)!important}
 .unified-progress-card .global-view-switch button:after{display:none!important}
+
+/* Single period selector leaves Home/Progress as the sole page tabs. */
+.progress-period-picker{display:flex;align-items:center;gap:12px;margin:4px 0 0;color:var(--theme-muted)}
+.progress-period-picker label{font-size:13px}
+.progress-period-control{position:relative;max-width:calc(100% - 45px)}
+:root[data-theme] .progress-period-control select{appearance:none;-webkit-appearance:none;display:block;width:156px;max-width:100%;min-height:44px;padding:8px 32px 8px 0;border:0;border-radius:6px;background:transparent!important;box-shadow:none;color:var(--theme-text);font:inherit;font-size:16px;line-height:1.4;cursor:pointer}
+.progress-period-control>.activity-svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--theme-accent);pointer-events:none}
+.progress-period-control option{color:var(--theme-text);background:var(--theme-surface)}
+
+:root[data-theme] .progress-period-control select{appearance:none!important;-webkit-appearance:none!important;background-image:none!important}
+.progress-period-control>.svg-icon{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;pointer-events:none;color:var(--theme-accent)}
+.progress-period-control>.svg-icon .activity-svg{width:15px;height:15px;stroke:currentColor}
