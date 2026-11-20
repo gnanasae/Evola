@@ -1293,3 +1293,14 @@ button.drag-handle:active{cursor:grabbing}
 
 .unified-progress-card .global-arrow:after{display:none!important}
 .unified-progress-card .global-arrow:last-child .activity-svg{transform:rotate(180deg)}
+
+/* Approved line-free Home: spacing separates rows, highlight stays inset. */
+.home-stream .swipe-activity:after,.completed-card .swipe-activity:after{display:none!important}
+:root[data-theme] .completed-card{border-top:0!important;margin-top:36px!important}
+:root[data-theme] .home-stream .home-activity .home-checkin,
+:root[data-theme] .completed-card .swipe-activity .home-checkin{position:relative;isolation:isolate;background:transparent!important}
+.home-stream .home-checkin:before,.completed-card .swipe-activity .home-checkin:before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:10px;background:var(--theme-accent);opacity:0;transition:opacity .16s ease;pointer-events:none}
+@media(hover:hover){.home-stream .home-checkin:hover:before,.completed-card .swipe-activity .home-checkin:hover:before{opacity:.055}}
+.home-stream .home-checkin:active:before,.completed-card .swipe-activity .home-checkin:active:before{opacity:.11}
+.actions-open .home-checkin:before{opacity:.065}
+@media(prefers-reduced-motion:reduce){.home-checkin:before{transition:none}}
