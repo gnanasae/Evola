@@ -3,7 +3,7 @@ import { appIcons } from './app-icons.js';
 import { starterActivities, starterCategories, suggestedActivityIcon } from './catalog';
 import { addActivities } from './domain';
 import { useApp } from './store';
-import { useSwipe } from './hooks';
+import { useSwipe, useBackSwipe } from './hooks';
 import { Icon } from './ui';
 
 export function Welcome({replay,onClose}:{replay:boolean;onClose:(added:boolean)=>void}){
@@ -11,6 +11,7 @@ export function Welcome({replay,onClose}:{replay:boolean;onClose:(added:boolean)
   const selected=[...starterActivities.filter((_,i)=>selection.has(i)),...custom.filter(a=>a.selected)];
   useEffect(()=>{document.body.classList.add('welcome-open');const key=(e:KeyboardEvent)=>{if(e.key==='Tab'){const all=[...panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,summary,[tabindex="0"]')??[]].filter(x=>x.getBoundingClientRect().width);const first=all[0],last=all[all.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);return()=>{document.body.classList.remove('welcome-open');document.removeEventListener('keydown',key);};},[]);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[choose]);
+  useBackSwipe(choose,()=>setChoose(false),true,'.welcome-panel');
   useSwipe(choose,d=>{const i=starterCategories.indexOf(category)+d;if(i>=0&&i<starterCategories.length)setCategory(starterCategories[i]);},'.welcome-panel');
   const finish=(useSelection:boolean)=>{
     let exists=false;try{exists=localStorage.getItem('evola_v1')!==null;}catch{/* No existing routine. */}

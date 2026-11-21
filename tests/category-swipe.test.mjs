@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/category-react.mjs',`export const effects=[];export const useRef=v=>({current:v});export const useState=v=>[v,()=>{}];export const useEffect=f=>effects.push(f);`);
+await build({stdin:{contents:`export {useSwipe,useBackSwipe} from './src/hooks';export {effects} from './.test-build/category-react.mjs';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',outfile:'.test-build/category-test.js',alias:{react:resolve('.test-build/category-react.mjs')}});
+const {useSwipe,useBackSwipe,effects}=await import('../.test-build/category-test.js');
+class Surface{listeners=new Map();addEventListener(t,f){this.listeners.set(t,[...this.listeners.get(t)??[],f])}removeEventListener(t,f){this.listeners.set(t,(this.listeners.get(t)??[]).filter(x=>x!==f))}emit(t,e){for(const f of this.listeners.get(t)??[])f(e)}querySelector(){return null}closest(selector){if(selector==='.add-library'||selector==='.welcome-panel')return this;return null}matches(){return false}}
+globalThis.Element=Surface;globalThis.document=new Surface();globalThis.window=new Surface();
+const target=new Surface();let category=1,back=0;
+useSwipe(true,d=>category=Math.max(0,Math.min(2,category+d)),'.add-library');useBackSwipe(true,()=>back++,true);
+const clean=effects.splice(0).map(f=>f());
+function event(x,y=200){return {button:0,isPrimary:true,pointerId:1,pointerType:'touch',target,clientX:x,clientY:y,defaultPrevented:false,cancelable:true,preventDefault(){this.defaultPrevented=true},stopImmediatePropagation(){}}}
+function swipe(x1,x2,y2=200){document.emit('pointerdown',event(x1));document.emit('pointermove',event(x2,y2));document.emit('pointerup',event(x2,y2))}
+swipe(240,100);assert.equal(category,2,'Left swipe advances category');assert.equal(back,0);
+swipe(100,240);assert.equal(category,1,'Center right swipe returns category instead of Back');assert.equal(back,0);
+swipe(10,180);assert.equal(back,1,'Left-edge right swipe goes Back');assert.equal(category,1,'Edge swipe never switches category');
+swipe(10,180,400);assert.equal(back,1,'Vertical edge motion is scrolling, not Back');
+swipe(200,200,400);assert.equal(category,1,'Vertical content scroll keeps category');
+swipe(100,240);swipe(100,240);assert.equal(category,0,'No wrap at first category');assert.equal(back,1,'First category does not exit on center swipe');
+clean.forEach(f=>f());useBackSwipe(true,()=>back++);const cleanup=effects.pop()();swipe(100,240);assert.equal(back,2,'Other dedicated pages retain full-screen Back');cleanup();
+category=1;back=0;useSwipe(true,d=>category=Math.max(0,Math.min(2,category+d)),'.welcome-panel');useBackSwipe(true,()=>back++,true,'.welcome-panel');const welcomeClean=effects.splice(0).map(f=>f());swipe(240,100);swipe(100,240);assert.equal(category,1,'Welcome supports both category directions');assert.equal(back,0);swipe(10,180);assert.equal(back,1,'Welcome edge swipe returns to its introduction');assert.equal(category,1);welcomeClean.forEach(f=>f());
+console.log('Category/back gesture integration passed: both category directions, edge priority, vertical scrolling, boundaries and other-page Back.');

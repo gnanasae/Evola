@@ -16,14 +16,15 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
     let swipe:{id:number;x:number;y:number;time:number;locked:boolean}|null=null,blocked=0;
     const down=(e:PointerEvent)=>{if(e.isPrimary===false){swipe=null;return;}if(e.button!==0)return;const target=e.target;if(!(target instanceof Element))return;
       const blank=target===document.body||target===document.documentElement||target.matches('.app,.page-stage,#view,#root,.home-stream,.unified-progress-card,.activity-calendar-card');
-      const surface=target.closest(region),welcome=region==='.welcome-panel';
+      const surface=target.closest(region),welcome=region==='.welcome-panel',categoryScreen=welcome||region==='.add-library';
+      if(categoryScreen&&e.clientX<=32)return;
       if(!surface&&!(region==='.page-stage'&&(blank||target.closest('.app'))))return;
       const dialog=target.closest('dialog,[role=dialog],[role=alertdialog]');
       if(target.closest('.activity-row-actions')||(dialog&&(!welcome||!dialog.contains(surface))))return;
       if(region==='.page-stage'&&document.querySelector('dialog[open]'))return;
       if(target.closest('select,textarea,summary,a,.drag-handle,.page-header,.settings-header,form'))return;
-      if(target.closest('input')&&!(welcome&&target.matches('input[type=checkbox]')&&target.closest('.welcome-choice')))return;
-      if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(welcome&&target.closest('.starter-categories')))return;
+      if(target.closest('input')&&!(categoryScreen&&target.matches('input[type=checkbox]')&&target.closest('.welcome-choice,.library-choice')))return;
+      if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(categoryScreen&&target.closest('.starter-categories')))return;
       blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
     };
     const move=(e:PointerEvent)=>{if(e.defaultPrevented){swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
@@ -51,14 +52,14 @@ export function useReorder(ref:RefObject<HTMLDivElement|null>,onMove:(from:numbe
 }
 
 // Rightward screen gestures mirror Back while preserving form controls and dragging.
-export function useBackSwipe(enabled:boolean,onBack:()=>void){
+export function useBackSwipe(enabled:boolean,onBack:()=>void,edgeOnly=false,region?:string){
  const callback=useRef(onBack);callback.current=onBack;
  useEffect(()=>{if(!enabled)return;let start:{id:number;x:number;y:number;time:number}|null=null,blocked=0;
- const down=(e:PointerEvent)=>{blocked=0;if(e.button!==0||e.isPrimary===false||document.querySelector('dialog[open]'))return;const target=e.target;if(!(target instanceof Element)||target.closest('input,select,textarea,a,summary,.drag-handle,[role=switch]'))return;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};};
+ const down=(e:PointerEvent)=>{blocked=0;start=null;if(e.button!==0||e.isPrimary===false||document.querySelector('dialog[open]')||(edgeOnly&&e.clientX>32))return;const target=e.target;if(!(target instanceof Element)||(region&&!target.closest(region))||target.closest('input,select,textarea,a,summary,.drag-handle,[role=switch]'))return;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};};
  const move=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)){start=null;return;}if(dx>16&&dx>Math.abs(dy)*1.5&&e.cancelable)e.preventDefault();};
  const up=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const old=start;start=null;if(e.clientX-old.x>=72&&e.clientX-old.x>Math.abs(e.clientY-old.y)*1.5&&Date.now()-old.time<1200){blocked=Date.now()+450;callback.current();}};
  const cancel=()=>{start=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
  document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);document.addEventListener('click',click,true);window.addEventListener('blur',cancel);
  return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('click',click,true);window.removeEventListener('blur',cancel);};
- },[enabled]);
+ },[enabled,edgeOnly,region]);
 }
