@@ -154,8 +154,8 @@
 @media(prefers-reduced-motion:reduce){.settings-card .appearance-picker>summary{transition:none}}
 
 /* Settings use light outlined sections; sheets use the native modal top layer. */
-.settings-minimal .settings-group{border:1px solid var(--theme-line);border-radius:12px;padding:0 12px;margin:12px 0 16px;background:transparent}
-.settings-minimal .settings-group .section{margin:14px 0 4px;font-size:12px;font-weight:500}
+.settings-minimal .settings-group{border:1px solid var(--theme-line);border-radius:12px;padding:0;margin:0 0 16px;background:transparent;overflow:hidden}
+.settings-minimal>.section{margin:20px 0 8px;padding:0 2px;font-size:12px;font-weight:500}
 .settings-link{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:54px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--theme-line);background:transparent;color:var(--theme-text);text-align:left;font:inherit;font-size:14px;touch-action:manipulation}
 .settings-link:last-child{border-bottom:0}
 .settings-link-value{color:var(--theme-muted);font-size:13px;max-width:155px;overflow-wrap:anywhere;text-align:right}
@@ -205,5 +205,27 @@ body:has(.settings-sheet[open]){overflow:hidden}
 :root[data-icon-style=duotone] .activity-svg :is(path[d*="z" i],rect,circle,ellipse,polygon){fill:color-mix(in srgb,var(--theme-accent) 20%,var(--theme-page))}
 :root[data-icon-style=outline] .activity-svg{fill:none}
 @media(hover:hover) and (pointer:fine){.settings-link:hover{background:var(--theme-soft);border-radius:8px}.settings-sheet-options button:hover{border-color:var(--theme-control-border)}.settings-icon-choices button:hover{background:var(--theme-soft)}}
-@media(max-width:360px){.settings-minimal .settings-group{padding:0 10px}.settings-link{gap:7px}.settings-link-value{max-width:120px}.settings-sheet{padding-inline:12px}.settings-sheet-options button{padding:8px;font-size:13px}}
+@media(max-width:360px){.settings-minimal .settings-group{padding:0}.settings-link{gap:7px}.settings-link-value{max-width:120px}.settings-sheet{padding-inline:12px}.settings-sheet-options button{padding:8px;font-size:13px}}
 
+
+/* Full-width rows meet the section edges; only their content is inset. */
+.settings-group>.settings-link{box-sizing:border-box;padding-inline:14px;border-radius:0}
+.settings-group>.settings-link:active{border-radius:0}
+.settings-group>.settings-link:focus-visible{border-radius:0;outline-offset:-3px}
+.settings-group>.settings-icon-choices{padding:12px 14px;margin:0}
+@media(hover:hover) and (pointer:fine){.settings-group>.settings-link:hover{border-radius:0}}
+
+/* Responsive native sheet: keep the header reachable while options scroll. */
+.settings-sheet{padding-top:0;scroll-padding-top:70px;-webkit-overflow-scrolling:touch;touch-action:pan-y;animation:settings-sheet-enter 190ms cubic-bezier(.2,.8,.2,1) both}
+.settings-sheet .sheet-handle{position:sticky;top:6px;z-index:3;margin-top:8px}
+.settings-sheet-header{position:sticky;top:0;z-index:2;background:var(--theme-page);padding-top:8px;margin-top:0}
+.settings-sheet.is-closing{animation:settings-sheet-exit 160ms ease-in both;pointer-events:none}
+.settings-sheet::backdrop{animation:settings-backdrop-enter 190ms ease-out both}
+.settings-sheet.is-closing::backdrop{animation:settings-backdrop-exit 160ms ease-in both}
+@keyframes settings-sheet-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes settings-sheet-exit{from{transform:translateY(0)}to{transform:translateY(100%)}}
+@keyframes settings-backdrop-enter{from{opacity:0}to{opacity:1}}
+@keyframes settings-backdrop-exit{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.settings-sheet,.settings-sheet::backdrop,.settings-sheet.is-closing,.settings-sheet.is-closing::backdrop{animation:none!important}}
+
+.settings-about{margin:22px 2px 8px;color:var(--theme-muted);font-size:13px;line-height:1.6}
