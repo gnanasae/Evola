@@ -54,6 +54,20 @@
 .progress-dashboard .activity-calendar-card .simple-date-detail{margin-top:0;padding-top:0}
 .progress-dashboard .activity-calendar-card .detailhead{min-height:44px;padding-block:8px}
 
+/* Dense settings, with unchanged text sizes and minimum 44px actions. */
+:root[data-theme] .settings-card{padding:14px}
+.settings-card .page-header{margin-bottom:10px}
+.settings-card .divider{margin:12px 0}
+.settings-card .section{margin:12px 0 5px}
+.settings-card .appearance-picker{margin:7px 0}
+.settings-card .appearance-picker summary{min-height:48px;padding:9px 12px}
+.settings-card .appearance-options{gap:6px;padding:0 8px 8px}
+.settings-card .appearance-options button{min-height:44px;padding:8px 10px}
+.settings-card .appearance-options small{margin-top:3px}
+.settings-card .setting-row{min-height:52px;gap:10px}
+.settings-card .adaptive-options{padding:0 6px 8px}
+.settings-card .notification-note{margin:4px 0 8px}
+
 /* Fire 2.0: a textured silhouette, bright core and small theme-colored embers. */
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream .done .label,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
