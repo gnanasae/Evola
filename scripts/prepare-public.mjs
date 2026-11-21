@@ -6,5 +6,5 @@ for(const name of ['react','react-dom','scheduler']){
   const pkg=JSON.parse(await readFile('node_modules/'+name+'/package.json','utf8'));
   notices.push(name+' '+pkg.version+'\n'+await readFile('node_modules/'+name+'/LICENSE','utf8'));
 }
-notices.push('Bundled icons: see icons-license.txt. Outfit font: see fonts/OFL-Outfit.txt.');
+notices.push('Bundled icons: see icons-license.txt. Fonts: see fonts/OFL-Outfit.txt, fonts/OFL-Manrope.txt, fonts/OFL-DMSans.txt and fonts/OFL-Quicksand.txt.');
 await writeFile('public/third-party-notices.txt',notices.join('\n\n'));

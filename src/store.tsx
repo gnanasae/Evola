@@ -6,6 +6,7 @@ import { appIcons } from './app-icons.js';
 import { themes } from './catalog';
 import { useToday } from './hooks';
 import { validateState } from './backup.js';
+import {fontChoices,fontScales} from './typography';
 
 interface AppStore {data:AppState;update:Dispatch<SetStateAction<AppState>>;today:Date;dayKey:string;notice:string;message:string;messageSerial:number;announce:(text:string)=>void}
 const Context=createContext<AppStore|null>(null);
@@ -22,8 +23,9 @@ export function AppProvider({children}:{children:ReactNode}){
     root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.completionStyle=s.completionStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
     root.style.setProperty('--strike-width',s.strikeWidth+'px');
     root.dataset.fontStyle=s.fontStyle;root.dataset.fontSize=s.fontSize;
-    root.style.setProperty('--font-scale',String({small:.94,standard:1,large:1.12,extra:1.24}[s.fontSize]));
-    root.style.setProperty('--app-font',{system:"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif",outfit:"'Evola Outfit',sans-serif",rounded:"ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',sans-serif",serif:"Georgia,'Times New Roman',serif"}[s.fontStyle]);
+    root.style.setProperty('--font-scale',String(fontScales[s.fontSize]));
+    root.style.setProperty('--app-font',fontChoices.find(f=>f.value===s.fontStyle)!.font);
+    root.style.setProperty('--flower-width',s.flowerWidth+'px');
     const icon=appIcons[s.appIcon]??appIcons.sprout;
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png';link.type='image/png';});
     const apple=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');if(apple)apple.href=icon.path+'/icon-180.png';

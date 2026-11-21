@@ -3,6 +3,8 @@ import { appIcons } from './app-icons.js';
 import { validateState } from './backup.js';
 import { botanicalModels } from './botanical-models';
 import type { BotanicalModel } from './botanical-models';
+import {fontChoices} from './typography';
+import type {FontStyle} from './typography';
 
 export interface Schedule { days: (number|boolean)[]; paused: boolean; skips?: string[] }
 export interface ScheduleChange extends Schedule { effective: string }
@@ -13,7 +15,7 @@ export interface Habit extends Schedule {
 export interface Settings {
   reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
   completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
-  strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:'system'|'outfit'|'rounded'|'serif';fontSize:'small'|'standard'|'large'|'extra';
+  strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;
 }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
 export type Period = 'week'|'month'|'year';
@@ -24,7 +26,7 @@ export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
 export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
 export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
-export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard'};
+export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:1.25};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>name.toLocaleLowerCase()===h.name.trim().toLocaleLowerCase()));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
@@ -37,9 +39,10 @@ export function normalizeState(data:AppState):AppState {
   if(!['simple','adaptive','botanical'].includes(s.strikeStyle))s.strikeStyle='simple';
   if(!Object.hasOwn(botanicalModels,s.botanicalModel))s.botanicalModel='classicRose';
   if(!['outline','duotone'].includes(s.iconStyle))s.iconStyle='duotone';
-  if(!['system','outfit','rounded','serif'].includes(s.fontStyle))s.fontStyle='system';
+  if(!fontChoices.some(f=>f.value===s.fontStyle))s.fontStyle='system';
   if(!['small','standard','large','extra'].includes(s.fontSize))s.fontSize='standard';
   s.strikeWidth=Math.max(1,Math.min(5,Number(s.strikeWidth)||2));
+  s.flowerWidth=Math.max(.75,Math.min(3,Number(s.flowerWidth)||1.25));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
   return {...data,settings:s};
 }

@@ -333,3 +333,10 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .botanical-choices button>.ico{position:absolute;right:5px;top:5px}
 @keyframes botanical-draw{from{clip-path:inset(-8px 100% -8px 0)}to{clip-path:inset(-8px -8px -8px -8px)}}
 @media(prefers-reduced-motion:reduce){.home-stream .completion-transition .botanical-strike,.strike-sample .botanical-strike{animation:none}}
+
+@font-face{font-family:'Evola Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/manrope-variable.ttf') format('truetype')}
+@font-face{font-family:'Evola DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url('/fonts/dm-sans-variable.ttf') format('truetype')}
+@font-face{font-family:'Evola Quicksand';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/quicksand-variable.ttf') format('truetype')}
+.botanical-flower{stroke-width:var(--flower-width,1.25px)}
+.botanical-flower :is(path,ellipse,circle){vector-effect:non-scaling-stroke}
+.botanical-vine{border-top-width:var(--flower-width,1.25px)}
