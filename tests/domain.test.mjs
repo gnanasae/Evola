@@ -83,7 +83,7 @@ assert.equal(d.weekRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03'))
 assert.ok(!markup.includes('type="checkbox"'),'Home completion uses tappable rows');
 assert.ok(!markup.includes('completed-undo'),'No extra Undo chrome');
 assert.ok(markup.includes('floating-actions'),'Floating action menus');
-assert.ok(markup.includes('Hold an activity'),'Long press instructions');
+assert.ok(markup.includes('Hold briefly'),'Long press instructions');
 console.log('Refined Home rendering checks passed.');
 
 await build({entryPoints:['src/progress-chart.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/progress-chart.js'});
@@ -124,7 +124,7 @@ assert.ok(defaultSelectedBars[0].includes(d.longDate(d.todayDate())),'Selected d
 console.log('Current-date default selection regression passed.');
 
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"invalid"}}).settings.completionStyle,"strike");
-assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"strike");
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"fill");
 assert.ok(!markup.includes("completed-card"),"No separate heavy Completed card");
 const completedFixture=fixture();completedFixture.records[d.iso(d.todayDate())]={'1':true};
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(completedFixture):'yes'};
@@ -132,7 +132,7 @@ const completedMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,
 assert.ok(completedMarkup.includes('class="home-completed-list"'),'Completed dropdown exists when there are completions');
 assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Completed dropdown starts closed');
 assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
-console.log("Completion preferences: legacy defaults, invalid normalization, legacy fill migration and single-list Home passed.");
+console.log("Completion preferences: legacy defaults, invalid normalization, fill preference persistence and single-list Home passed.");
 
 assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed item has an explicit Undo button");
 

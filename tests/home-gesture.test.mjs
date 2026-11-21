@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/gesture-react.mjs',`export const effects=[];export function useRef(value){return {current:value}}export function useState(value){return [value,()=>{}]}export function useEffect(effect){effects.push(effect)}`);
+// Run the actual hook in a deterministic event/timer harness, without a browser.
+// Expose effect registration through the same bundled shim.
+await build({stdin:{contents:`export {useHomeActivityGesture} from './src/useHomeActivityGesture';export {effects} from './.test-build/gesture-react.mjs';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-gesture.js',alias:{react:resolve('.test-build/gesture-react.mjs')}});
+const {useHomeActivityGesture,effects}=await import('../.test-build/home-gesture.js');
+class Surface{
+ listeners=new Map();style={transform:''};dataset={};scrollTop=0;
+ classes=new Set();classList={add:v=>this.classes.add(v),remove:v=>this.classes.delete(v),toggle:(v,on)=>on?this.classes.add(v):this.classes.delete(v)};
+ addEventListener(type,fn){const all=this.listeners.get(type)??[];all.push(fn);this.listeners.set(type,all)}
+ removeEventListener(type,fn){this.listeners.set(type,(this.listeners.get(type)??[]).filter(f=>f!==fn))}
+ emit(type,event={}){for(const fn of [...this.listeners.get(type)??[]])fn(event)}
+ setPointerCapture(){}getBoundingClientRect(){return this.rect??{top:0,bottom:600}}
+ scrollBy({top}){this.scrollTop+=top}
+ closest(selector){if(selector==='.page-stage')return stage;if(selector==='.today-list')return list;if(selector==='.home-checkin')return this===button?button:null;return null}
+ querySelectorAll(selector){return selector.includes('home-drop-target')?rows.filter(r=>r.classes.has('home-drop-target')):rows}
+}
+const stage=new Surface(),list=new Surface(),row=new Surface(),other=new Surface(),button=new Surface(),rows=[row,other];
+row.dataset.activityId='1';other.dataset.activityId='2';row.rect={top:100,bottom:160,left:0,right:300};other.rect={top:170,bottom:230,left:0,right:300};
+const saved={setTimeout,clearTimeout,DateNow:Date.now};let clock=0,id=0;const tasks=new Map();
+globalThis.Element=Surface;globalThis.document=new Surface();globalThis.window=new Surface();globalThis.matchMedia=()=>({matches:false});
+globalThis.setTimeout=(fn,delay=0)=>{const key=++id;tasks.set(key,{fn,at:clock+delay});return key};globalThis.clearTimeout=key=>tasks.delete(key);
+globalThis.requestAnimationFrame=fn=>setTimeout(fn,16);globalThis.cancelAnimationFrame=clearTimeout;Date.now=()=>clock;
+const advance=ms=>{const end=clock+ms;while(true){const next=[...tasks].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;clock=next[1].at;tasks.delete(next[0]);next[1].fn()}clock=end};
+const menus=[],moves=[];const gesture=useHomeActivityGesture({current:row},{enabled:true,onMenu:v=>menus.push(v),onMove:id=>moves.push(id)});const cleanup=effects.pop()();
+const event=(y,type='touch')=>({pointerId:1,isPrimary:true,button:0,clientX:50,clientY:y,pointerType:type,target:button,preventDefault(){}});
+row.emit('pointerdown',event(130));advance(560);assert.equal(menus.at(-1),true,'First hold opens actions');advance(610);assert.equal(menus.at(-1),false,'Longer hold closes actions for drag');
+document.emit('pointermove',event(195));advance(20);assert.ok(other.classes.has('home-drop-target'),'Drag identifies the drop row');document.emit('pointerup',event(195));assert.deepEqual(moves,[2]);assert.equal(gesture.suppress.current,true,'Drop cannot complete the activity');assert.equal(row.style.transform,'');
+row.emit('pointerdown',event(130));advance(100);document.emit('pointermove',event(95));assert.equal(stage.scrollTop,35,'Early touch movement scrolls');advance(1200);assert.equal(menus.at(-1),false,'Scrolling does not activate a hold');document.emit('pointerup',event(95));assert.deepEqual(moves,[2]);
+row.emit('pointerdown',event(130));advance(1200);document.emit('pointercancel');document.emit('pointerup',event(195));assert.deepEqual(moves,[2],'Cancelled drag never reorders');assert.equal(row.style.transform,'');
+row.emit('pointerdown',event(130));advance(1200);document.emit('pointerup',{...event(195),clientX:500});assert.deepEqual(moves,[2],'Dropping outside the list never reorders');
+cleanup();globalThis.setTimeout=saved.setTimeout;globalThis.clearTimeout=saved.clearTimeout;Date.now=saved.DateNow;
+console.log('Home gesture integration passed: menu hold, extended hold, drop target, reorder, scroll, click suppression and cancellation.');

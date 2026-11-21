@@ -260,3 +260,38 @@ body:has(.settings-sheet[open]){overflow:hidden}
 
 .settings-sheet.sheet-entered{animation:none}
 .settings-sheet.sheet-entered.is-closing{animation:settings-sheet-exit 160ms ease-in both}
+
+/* Content-sized sheets and unobtrusive scroll surfaces. Scrolling is retained. */
+html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+.settings-sheet.is-expanded{height:min(var(--sheet-content-height,auto),92dvh);max-height:92dvh}
+.settings-sheet-content{display:flow-root}
+.sheet-save{margin-top:16px;min-height:44px}
+/* Draft strike preview is independent from the saved global strike setting. */
+:root[data-theme] .strike-sample[data-preview-style=simple] .label{text-decoration:line-through!important}
+:root[data-theme] .strike-sample[data-preview-style=simple] .label:before,:root[data-theme] .strike-sample[data-preview-style=simple] .label:after{display:none!important}
+:root[data-theme] .strike-sample[data-preview-style=adaptive] .label{position:relative;text-decoration:none!important;overflow:visible}
+:root[data-theme] .strike-sample[data-preview-style=adaptive] .label:after{display:block!important;content:'';position:absolute;left:-12px;right:-12px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent));clip-path:polygon(0 50%,3% 24%,5% 0,95% 0,97% 24%,100% 50%,97% 76%,95% 100%,5% 100%,3% 76%)}
+:root[data-theme] .strike-sample[data-preview-sparks=false] .label:before{display:none!important}
+:root[data-theme] .strike-sample[data-preview-style=adaptive][data-preview-sparks=true] .label:before{display:block!important;content:'';position:absolute;left:12%;top:40%;width:1px;height:3px;background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none}
+/* One tap fills the card, then reveals a tick before the row moves. */
+:root[data-completion-style=fill] .home-stream .completion-transition .home-checkin{position:relative;isolation:isolate;overflow:hidden}
+:root[data-completion-style=fill] .home-stream .completion-transition .home-checkin:before{content:'';position:absolute;inset:0;background:var(--theme-accent);transform-origin:left;z-index:-1;animation:activity-fill 520ms ease-out both}
+:root[data-completion-style=fill] .home-stream .completion-transition .home-checkin{color:var(--theme-on-accent)!important;transition:color 100ms linear 80ms}
+:root[data-completion-style=fill] .home-stream .completion-transition .label{color:inherit!important;text-decoration:none!important}
+:root[data-completion-style=fill] .home-stream .completion-transition .activity-icon{background:transparent!important;color:inherit!important}
+:root[data-completion-style=fill] .home-stream .completion-transition .completion-tick{display:flex!important;margin-left:auto;animation:activity-tick 700ms ease both;color:var(--theme-on-accent)}
+:root[data-completion-style=fill] .home-stream .done .completion-tick{display:flex!important;position:absolute;right:70px;color:var(--theme-accent)}
+:root[data-completion-style=fill] .home-stream .done .label{padding-right:24px}
+@keyframes activity-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes activity-tick{0%,74%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:scale(1)}}
+/* Row touch scrolling is handled before the hold threshold; dragging starts later. */
+.home-stream .home-checkin{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.home-stream .home-dragging{position:relative;z-index:40;will-change:transform;transition:none!important}
+:root[data-theme] .home-stream .home-dragging .home-checkin{background:var(--theme-page)!important;border-color:var(--theme-accent)!important;box-shadow:0 5px 16px #0002!important}
+:root[data-theme] .home-stream .home-drop-target .home-checkin{background:var(--theme-picked)!important;border-color:var(--theme-accent)!important;border-style:dashed!important}
+.home-stream .home-dragging .activity-row-actions{display:none}
+@media(prefers-reduced-motion:reduce){.home-stream .completion-transition .home-checkin:before,.home-stream .completion-transition .completion-tick{animation:none!important}}
+
+:root[data-theme] *{scrollbar-width:none}
+:root[data-completion-style=fill] .home-stream .completion-transition .home-checkin:before{opacity:1!important;border-radius:inherit}

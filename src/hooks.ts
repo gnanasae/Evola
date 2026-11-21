@@ -27,7 +27,7 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
       if(e.pointerType==='mouse'&&!blank&&!welcome&&!target.closest('.home-checkin,.library-catalog,.starter-catalog'))return;
       blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
     };
-    const move=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
+    const move=(e:PointerEvent)=>{if(e.defaultPrevented){swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
     const up=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const last=swipe;swipe=null;if(!last.locked)return;blocked=Date.now()+450;const direction=swipeDirection(e.clientX-last.x,e.clientY-last.y,Date.now()-last.time);if(direction)callback.current(direction);};
     const cancel=()=>{swipe=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
     document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);document.addEventListener('click',click,true);window.addEventListener('blur',cancel);
@@ -51,11 +51,11 @@ export function useReorder(ref:RefObject<HTMLDivElement|null>,onMove:(from:numbe
   },[ref]);
 }
 
-// A rightward edge gesture mirrors Back without stealing activity or form gestures.
+// Rightward screen gestures mirror Back while preserving form controls and dragging.
 export function useBackSwipe(enabled:boolean,onBack:()=>void){
  const callback=useRef(onBack);callback.current=onBack;
  useEffect(()=>{if(!enabled)return;let start:{id:number;x:number;y:number;time:number}|null=null,blocked=0;
- const down=(e:PointerEvent)=>{blocked=0;if(e.button!==0||e.isPrimary===false||e.clientX>40||document.querySelector('dialog[open]'))return;const target=e.target;if(!(target instanceof Element)||target.closest('input,select,textarea,button,a,summary,.drag-handle'))return;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};};
+ const down=(e:PointerEvent)=>{blocked=0;if(e.button!==0||e.isPrimary===false||document.querySelector('dialog[open]'))return;const target=e.target;if(!(target instanceof Element)||target.closest('input,select,textarea,a,summary,.drag-handle,[role=switch]'))return;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};};
  const move=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)){start=null;return;}if(dx>16&&dx>Math.abs(dy)*1.5&&e.cancelable)e.preventDefault();};
  const up=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const old=start;start=null;if(e.clientX-old.x>=72&&e.clientX-old.x>Math.abs(e.clientY-old.y)*1.5&&Date.now()-old.time<1200){blocked=Date.now()+450;callback.current();}};
  const cancel=()=>{start=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};

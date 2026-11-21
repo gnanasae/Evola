@@ -10,7 +10,7 @@ export interface Habit extends Schedule {
 }
 export interface Settings {
   reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
-  completionStyle:'strike'; strikeStyle: 'simple'|'adaptive'; iconStyle: 'outline'|'duotone'; strikeWidth:number;
+  completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;
 }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
@@ -31,7 +31,7 @@ export function normalizeState(data:AppState):AppState {
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
   if(!['12','24'].includes(s.timeFormat))s.timeFormat='12';
-  s.completionStyle='strike';
+  if(!['strike','fill'].includes(s.completionStyle))s.completionStyle='strike';
   if(!['simple','adaptive'].includes(s.strikeStyle))s.strikeStyle='simple';
   if(!['outline','duotone'].includes(s.iconStyle))s.iconStyle='duotone';
   s.strikeWidth=Math.max(1,Math.min(5,Number(s.strikeWidth)||2));
