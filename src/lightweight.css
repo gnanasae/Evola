@@ -125,15 +125,21 @@
 @media(prefers-reduced-motion:reduce){.home-stream .completion-transition .label:after,.home-stream .completion-transition .label:before{animation:none!important}}
 
 /* Status identities stay the same in every theme and at every partial rate. */
-:root[data-theme]{--status-partial:#f2c879;--status-partial-text:#3b2a10;--status-rest:#dde1e5;--status-rest-text:#343b43}
+:root[data-theme]{--status-partial:color-mix(in srgb,var(--theme-accent) 18%,var(--theme-page));--status-partial-text:var(--theme-text);--status-rest:transparent;--status-rest-text:var(--theme-muted);--status-rest-line:color-mix(in srgb,var(--theme-text) 30%,var(--theme-page))}
 :root[data-theme] .unified-progress-card .cal .date.partial,
 :root[data-theme] .unified-progress-card .year-grid .year-month.some{background:var(--status-partial)!important;color:var(--status-partial-text)!important}
 :root[data-theme] .unified-progress-card .cal .date.rest,
 :root[data-theme] .unified-progress-card .status-box.rest,
-:root[data-theme] .unified-progress-card .year-grid .year-month.no-data{background:var(--status-rest)!important;color:var(--status-rest-text)!important;box-shadow:none!important}
+:root[data-theme] .unified-progress-card .year-grid .year-month.no-data{background:var(--status-rest)!important;color:var(--status-rest-text)!important;box-shadow:inset 0 0 0 1px var(--status-rest-line)!important}
 :root[data-theme] .progress-legend .legend-partial{background:var(--status-partial)!important}
-:root[data-theme] .progress-legend .legend-rest{background:var(--status-rest)!important}
-:root[data-theme] .refined-rhythm .dashboard-bar.partial .dashboard-bar-track>span{background:var(--status-partial)}
-:root[data-theme] .refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:var(--status-rest)}
+:root[data-theme] .progress-legend .legend-rest{background:var(--status-rest)!important;box-shadow:inset 0 0 0 1px var(--status-rest-line)}
 :root[data-theme] .refined-rhythm .dashboard-bar-track>span{border-radius:0;background:var(--theme-accent)}
-:root[data-theme] .refined-rhythm .dashboard-bar.partial .dashboard-bar-track>span{background:var(--status-partial)}
+:root[data-theme] .refined-rhythm .dashboard-bar.partial .dashboard-bar-track>span{background:var(--theme-accent)}
+
+/* Theme choices float above settings; opening them never shifts the rows. */
+.settings-card .floating-picker{position:relative}
+:root[data-theme] .settings-card .floating-picker .appearance-options{position:absolute;top:100%;left:0;right:0;z-index:40;background:var(--theme-page)!important;border:1px solid var(--theme-line);border-radius:12px;padding:8px;box-shadow:0 8px 24px #0002;max-height:310px;overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-theme] .settings-card .floating-picker .appearance-options button{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;border-color:var(--theme-line);font-size:14px}
+.settings-card .theme-choice-swatch{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1px solid #8885}
+.settings-card .appearance-picker summary:hover{background:var(--theme-soft)}
+.settings-card .appearance-options button:hover{outline:1px solid var(--theme-control-border);outline-offset:-1px}
