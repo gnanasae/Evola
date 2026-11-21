@@ -295,3 +295,8 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 
 :root[data-theme] *{scrollbar-width:none}
 :root[data-completion-style=fill] .home-stream .completion-transition .home-checkin:before{opacity:1!important;border-radius:inherit}
+
+/* Completed cards restore on tap; no separate Undo control or reserved gap. */
+:root[data-theme] .home-stream .done .home-checkin{padding-right:16px!important}
+:root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{padding-right:44px!important}
+:root[data-completion-style=fill] .home-stream .done .completion-tick{right:16px}

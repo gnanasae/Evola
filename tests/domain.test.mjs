@@ -134,7 +134,7 @@ assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Complet
 assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
 console.log("Completion preferences: legacy defaults, invalid normalization, fill preference persistence and single-list Home passed.");
 
-assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed item has an explicit Undo button");
+assert.ok(!completedMarkup.includes('class="completion-undo"'),"Completed items have no separate Undo control");
 
 
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,appIcon:"leaf"}}).settings.appIcon,"sprout");
