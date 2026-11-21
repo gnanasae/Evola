@@ -124,35 +124,16 @@
 @keyframes strike-leading-embers{0%{left:0;opacity:0;transform:translateY(1px)}10%{opacity:.85}90%{opacity:.85}100%{left:100%;opacity:0;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.home-stream .completion-transition .label:after,.home-stream .completion-transition .label:before{animation:none!important}}
 
-/* Settings is a quiet preference list, distinct from activity cards. */
-:root[data-theme] .settings-minimal{padding:8px 6px 24px}
-.settings-minimal .page-header{margin:0 0 26px}
-.settings-group{margin:0 0 26px}
-.settings-group>h2{font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--theme-accent);margin:0 0 5px}
-.settings-minimal :is(.appearance-picker summary,.settings-disclosure>summary,.settings-link){display:flex;align-items:center;gap:12px;min-height:52px;width:100%;padding:10px 0;text-align:left;font-size:14px;font-weight:400;color:var(--theme-text);background:transparent;border:0;box-sizing:border-box;list-style:none}
-.settings-minimal :is(.appearance-current,.settings-value){margin-left:auto;max-width:56%;font-size:13px;color:var(--theme-muted);text-align:right;overflow-wrap:anywhere}
-.settings-minimal .appearance-current{flex:0 1 auto;justify-content:flex-end}
-.settings-minimal :is(.appearance-picker summary,.settings-disclosure>summary,.settings-link)>.svg-icon{display:flex;flex-shrink:0;color:var(--theme-muted);margin-left:auto}
-.settings-minimal :is(.appearance-current,.settings-value)+.svg-icon{margin-left:0}
-.settings-minimal :is(.appearance-picker summary,.settings-disclosure>summary,.settings-link)>.svg-icon svg{width:15px;height:15px;stroke:currentColor}
-.settings-disclosure{border-bottom:1px solid var(--theme-line)}
-.settings-disclosure>summary::-webkit-details-marker{display:none}
-.settings-disclosure[open]>summary>.svg-icon{transform:rotate(180deg)}
-.settings-minimal .settings-link{border-bottom:1px solid var(--theme-line)}
-.settings-link>.svg-icon{transform:rotate(-90deg)}
-.settings-group>:last-child{border-bottom:0!important}
-.settings-disclosure-body{padding:4px 0 14px}
-.settings-minimal .appearance-options{padding:4px 0 12px;gap:6px}
-.settings-minimal .appearance-options button{font-size:14px}
-.settings-minimal .adaptive-options{padding:0 2px}
-.settings-minimal .strike-sample{background:transparent;padding:20px 12px}
-.settings-note{font-size:13px;line-height:1.55;color:var(--theme-muted);margin:0 0 12px}
-.settings-note:last-child{margin-bottom:0}
-.settings-backup-actions{display:flex;flex-wrap:wrap;gap:8px}
-.settings-backup-actions .btn{min-height:44px;font-size:13px;flex:1 1 auto}
-.settings-minimal .settings-reset{color:var(--theme-error)}
-.settings-reset-confirmation{padding:10px 0}
-.settings-reset-confirmation p{font-size:13px;line-height:1.5;margin:0 0 10px}
-.settings-storage-note{font-size:12px;text-align:center;color:var(--theme-muted);margin:6px 0 0}
-.settings-minimal :is(summary,button):focus-visible{outline:2px solid var(--theme-accent);outline-offset:3px}
-@media(hover:hover){.settings-minimal :is(.settings-link,.settings-disclosure>summary,.appearance-picker summary):hover{color:var(--theme-accent)}}
+/* Status identities stay the same in every theme and at every partial rate. */
+:root[data-theme]{--status-partial:#f2c879;--status-partial-text:#3b2a10;--status-rest:#dde1e5;--status-rest-text:#343b43}
+:root[data-theme] .unified-progress-card .cal .date.partial,
+:root[data-theme] .unified-progress-card .year-grid .year-month.some{background:var(--status-partial)!important;color:var(--status-partial-text)!important}
+:root[data-theme] .unified-progress-card .cal .date.rest,
+:root[data-theme] .unified-progress-card .status-box.rest,
+:root[data-theme] .unified-progress-card .year-grid .year-month.no-data{background:var(--status-rest)!important;color:var(--status-rest-text)!important;box-shadow:none!important}
+:root[data-theme] .progress-legend .legend-partial{background:var(--status-partial)!important}
+:root[data-theme] .progress-legend .legend-rest{background:var(--status-rest)!important}
+:root[data-theme] .refined-rhythm .dashboard-bar.partial .dashboard-bar-track>span{background:var(--status-partial)}
+:root[data-theme] .refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:var(--status-rest)}
+:root[data-theme] .refined-rhythm .dashboard-bar-track>span{border-radius:0;background:var(--theme-accent)}
+:root[data-theme] .refined-rhythm .dashboard-bar.partial .dashboard-bar-track>span{background:var(--status-partial)}

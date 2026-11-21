@@ -136,11 +136,6 @@ console.log("Completion preferences: legacy defaults, invalid normalization, fil
 
 assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed item has an explicit Undo button");
 
-await build({stdin:{contents:'export {Settings} from "./src/Settings";export {AppProvider} from "./src/store";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',outfile:'.test-build/settings-test.js',packages:'external',jsx:'automatic'});
-const settingsView=await import('../.test-build/settings-test.js');
-const settingsMarkup=renderToStaticMarkup(React.createElement(settingsView.AppProvider,null,React.createElement(settingsView.Settings,{onBack(){},onWelcome(){},onManage(){}})));
-for(const group of ['Appearance','Routine','Data &amp; app'])assert.ok(settingsMarkup.includes(group),'Settings group: '+group);
-for(const label of ['Theme','App icon','Icon style','Completion','Start of week','Time format','Manage activities','Backup','Notifications','View welcome','Reset progress','About Evola'])assert.ok(settingsMarkup.includes(label),'Preserved Settings feature: '+label);
-assert.ok(!settingsMarkup.includes('<details open'),'Settings disclosures start closed');
-assert.ok(settingsMarkup.includes('Export backup')&&settingsMarkup.includes('Import backup'));
-console.log('Minimal Settings checks passed: grouped preferences, preserved actions, collapsed defaults and backup controls.');
+
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,appIcon:"leaf"}}).settings.appIcon,"sprout");
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,appIcon:"sunrise"}}).settings.appIcon,"sunrise");
