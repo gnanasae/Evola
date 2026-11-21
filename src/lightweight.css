@@ -1,0 +1,42 @@
+/* Shared surface roles: theme color comes from the page, never a white panel. */
+:root[data-theme] {
+  --theme-surface:color-mix(in srgb,var(--theme-accent) 2%,var(--theme-page));
+  --theme-soft:color-mix(in srgb,var(--theme-accent) 5%,var(--theme-page));
+  --theme-picked:color-mix(in srgb,var(--theme-accent) 9%,var(--theme-page));
+  --theme-line:color-mix(in srgb,var(--theme-text) 16%,var(--theme-page));
+  --theme-control-border:color-mix(in srgb,var(--theme-accent) 65%,var(--theme-page));
+}
+:root[data-theme] :is(.app,.welcome-flow,.card,.welcome-panel,.today-card,.activity-editor,.settings-card){background-image:none!important;box-shadow:none!important}
+:root[data-theme] :is(.card,.welcome-panel){border-radius:14px}
+:root[data-theme] .progress-dashboard :is(.rhythm-card,.activity-calendar-card){background:var(--theme-surface)!important;border:1px solid var(--theme-line)!important;border-radius:14px!important;box-shadow:none!important}
+:root[data-theme] :is(.appearance-picker,.appearance-options button,.library-choice,.welcome-choice,.editor-name,.field,.editor-day span,.insight){background:var(--theme-surface)!important;border-color:var(--theme-line)!important;border-radius:10px;box-shadow:none!important}
+:root[data-theme] :is(.field,.editor-name,.editor-day span){border-color:var(--theme-control-border)!important}
+:root[data-theme] :is(.appearance-options button[aria-pressed=true],.library-choice[aria-pressed=true],.welcome-choice:has(input:checked),.editor-day:has(input:checked) span){background:var(--theme-picked)!important;border-color:var(--theme-accent)!important}
+:root[data-theme] .home-overview{background:transparent;border:1px solid var(--theme-line);padding:14px;border-radius:12px}
+:root[data-theme] .home-stream .home-activity .home-checkin{background:transparent!important;border:1px solid var(--theme-line)!important;border-radius:10px!important}
+:root[data-theme] .today-card.home-stream .today-list .home-activity .home-checkin{border:1px solid var(--theme-line)!important}
+:root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))!important;border-color:var(--theme-control-border)!important}
+:root[data-theme] .bottom-navigation{background:var(--theme-page);border:1px solid var(--theme-line);border-radius:14px}
+:root[data-theme] .bottom-navigation .nav{border:1px solid transparent!important}
+:root[data-theme] .bottom-navigation .nav.active{background:transparent!important;border:1px solid var(--theme-control-border)!important}
+:root[data-theme] .activity-icon{background:transparent!important;border-radius:0!important}
+:root[data-theme] .activity-svg{stroke-width:1.6}
+.rhythm-card .dashboard-bar[aria-pressed=true]{background:var(--theme-picked)}
+.rhythm-card .dashboard-bar[aria-pressed=true] .dashboard-bar-track{background:var(--theme-soft)}
+.refined-rhythm .rhythm-card .dashboard-bar-track{width:27px;max-width:75%;border-radius:999px}
+.refined-rhythm .dashboard-bar-track>span{border-radius:999px}
+.refined-rhythm .rhythm-card .annual-bars .dashboard-bar-track{width:20px}
+.home-completed-list{margin-top:14px}
+.home-completed-list>summary{display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;cursor:pointer;font-size:14px;color:var(--theme-text)}
+.home-completed-list>summary::-webkit-details-marker{display:none}
+.home-completed-list>summary>.svg-icon{margin-left:auto;display:flex;color:var(--theme-muted)}
+.home-completed-list>summary svg{width:16px;height:16px}
+.home-completed-list[open]>summary>.svg-icon{transform:rotate(180deg)}
+.refined-rhythm .dashboard-bar-track>span{background:linear-gradient(90deg,var(--theme-accent),color-mix(in srgb,var(--theme-accent) 86%,var(--theme-surface)) 50%,var(--theme-accent))}
+:root[data-theme] :is(.activity-row-actions.floating-actions,.rhythm-period-options,.activity-delete-dialog){background:var(--theme-surface);border-color:var(--theme-control-border);box-shadow:none}
+@media(hover:hover){
+  :root[data-theme] :is(.appearance-options button,.library-choice,.calendar-month-arrow,.rhythm-period-trigger):not(:disabled):hover{background:var(--theme-soft)!important}
+}
+@media(forced-colors:active){
+  .home-overview,.home-checkin,.bottom-navigation,.rhythm-card,.activity-calendar-card{border-color:CanvasText!important}
+}

@@ -125,5 +125,11 @@ console.log('Current-date default selection regression passed.');
 
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"invalid"}}).settings.completionStyle,"strike");
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"fill");
-assert.ok(!markup.includes("completed-card"),"Completed activities stay in the single Home list");
+assert.ok(!markup.includes("completed-card"),"No separate heavy Completed card");
+const completedFixture=fixture();completedFixture.records[d.iso(d.todayDate())]={'1':true};
+globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(completedFixture):'yes'};
+const completedMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
+assert.ok(completedMarkup.includes('class="home-completed-list"'),'Completed dropdown exists when there are completions');
+assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Completed dropdown starts closed');
+assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
 console.log("Completion preferences: legacy defaults, invalid normalization, fill persistence and single-list Home passed.");
