@@ -92,6 +92,7 @@
 @media(prefers-reduced-motion:reduce){.home-stream :is(.done,.completion-transition) .label:before,.strike-sample .label:before{animation:none!important}}
 
 .home-stream .completion-transition .label{position:relative;flex:0 1 auto}
+.home-stream :is(.done,.completion-transition) .label{overflow:visible;text-overflow:clip}
 [data-completion-style=fill] .completion-transition .label{text-decoration:none!important}
 .home-stream .done .activity-row-front{position:relative}
 :root[data-theme] .home-stream .done .home-checkin{padding-right:76px!important}
@@ -111,3 +112,14 @@
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-composite:source-in;mask-composite:intersect;
 }
+
+/* Draw first; the completion timer moves the row after the stroke settles. */
+:root[data-completion-style=strike] .home-stream .completion-transition{--stroke-draw-time:220ms}
+:root[data-completion-style=strike][data-strike-style=adaptive] .home-stream .completion-transition{--stroke-draw-time:780ms}
+:root[data-completion-style=strike] .home-stream .completion-transition .label{text-decoration:none!important}
+:root[data-completion-style=strike][data-strike-style=simple] .home-stream .completion-transition .label:after{content:'';position:absolute;left:0;right:0;top:50%;height:2px;background:var(--theme-accent);pointer-events:none}
+:root[data-completion-style=strike] .home-stream .completion-transition .label:after{animation:strike-draw var(--stroke-draw-time) linear both}
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream .completion-transition .label:before{left:0;box-shadow:-6px -4px var(--theme-accent),-12px 3px var(--theme-accent),-20px -5px var(--theme-accent);animation:strike-leading-embers var(--stroke-draw-time) linear both}
+@keyframes strike-draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes strike-leading-embers{0%{left:0;opacity:0;transform:translateY(1px)}10%{opacity:.85}90%{opacity:.85}100%{left:100%;opacity:0;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.home-stream .completion-transition .label:after,.home-stream .completion-transition .label:before{animation:none!important}}
