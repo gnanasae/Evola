@@ -340,3 +340,20 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .botanical-flower{stroke-width:var(--flower-width,1.25px)}
 .botanical-flower :is(path,ellipse,circle){vector-effect:non-scaling-stroke}
 .botanical-vine{border-top-width:var(--flower-width,1.25px)}
+
+/* A dedicated editor keeps preview, model and stroke controls in one place. */
+.strike-editor{padding-top:8px}
+.strike-preview-box{position:sticky;top:8px;z-index:3;padding:12px 14px 6px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-page)}
+.strike-preview-caption{display:block;font-size:calc(12px * var(--font-scale,1));color:var(--theme-muted)}
+.strike-preview-box .strike-sample{margin:0;padding:22px 8px;background:transparent;border:0;font-size:calc(17px * var(--font-scale,1))}
+.strike-section-label{margin:22px 0 10px;font-size:calc(13px * var(--font-scale,1));font-weight:500;color:var(--theme-muted)}
+.strike-mode-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.strike-mode-options button{justify-content:center;min-height:44px;padding:9px 5px;font-size:calc(14px * var(--font-scale,1))}
+.strike-editor .botanical-choices{margin:0;gap:8px}
+.strike-editor .botanical-choices button{min-height:76px;font-size:calc(14px * var(--font-scale,1))}
+.strike-editor .botanical-choices button:last-child{grid-column:1/-1}
+.strike-controls{margin-top:16px;padding:0 2px}
+.strike-controls .setting-row{padding:10px 0;min-height:44px;border:0}
+.strike-controls output{font-variant-numeric:tabular-nums;color:var(--theme-accent)}
+.strike-controls input[type=range]{display:block;width:100%;min-height:44px;accent-color:var(--theme-accent);margin:0}
+.strike-save-bar{padding:18px 0 max(12px,env(safe-area-inset-bottom));background:var(--theme-page)}
