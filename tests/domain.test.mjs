@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { app as legacyApp } from './legacy-harness.mjs';
 import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
-await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
+await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
 for(const fontStyle of ['system','outfit','rounded','serif'])for(const fontSize of ['small','standard','large','extra']){const state=d.initialState();state.settings.fontStyle=fontStyle;state.settings.fontSize=fontSize;assert.ok(validateState(state));assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.fontStyle,fontStyle);assert.equal(d.normalizeState(state).settings.fontSize,fontSize);}
 const legacyFonts=d.initialState();delete legacyFonts.settings.fontStyle;delete legacyFonts.settings.fontSize;assert.equal(d.normalizeState(legacyFonts).settings.fontStyle,'system');assert.equal(d.normalizeState(legacyFonts).settings.fontSize,'standard');assert.equal(d.normalizeState({...legacyFonts,settings:{...legacyFonts.settings,fontStyle:'bad',fontSize:'bad'}}).settings.fontSize,'standard');
@@ -59,6 +59,11 @@ assert.equal(swipeDirection(-100,4,300),1);assert.equal(swipeDirection(100,4,300
 const geometry=[{id:1,left:0,right:300,top:0,bottom:60},{id:2,left:0,right:300,top:60,bottom:120},{id:3,left:0,right:300,top:120,bottom:180}];assert.equal(dropTarget(geometry,30,90,1),2);assert.equal(dropTarget(geometry,30,130,1),3);assert.equal(dropTarget(geometry,400,90,1),null);assert.equal(dropTarget(geometry,30,10,1),null);
 // Real React render output: user names remain text, never executable markup.
 const React=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
+const {BotanicalStrike}=await import('../.test-build/BotanicalStrike.js'),{botanicalModels}=await import('../.test-build/botanical-models.js');
+assert.equal(Object.keys(botanicalModels).length,9);
+const botanicalMarkup=new Set();for(const model of Object.keys(botanicalModels)){const state=d.initialState();state.settings.strikeStyle='botanical';state.settings.botanicalModel=model;assert.ok(validateState(state));const restored=d.normalizeState(JSON.parse(JSON.stringify(state)));assert.equal(restored.settings.botanicalModel,model);assert.equal(restored.settings.strikeStyle,'botanical');const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model}));assert.ok(html.includes('botanical-vine'));assert.ok(html.includes('aria-hidden="true"'));botanicalMarkup.add(html);}assert.equal(botanicalMarkup.size,9,'Each selected flower model has distinct artwork');
+assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,botanicalModel:'bad'}}).settings.botanicalModel,'classicRose');
+console.log('Botanical choices passed: nine distinct models, backup persistence and invalid/legacy normalization.');
 await build({stdin:{contents:'export {Home} from "./src/Activities";export {AppProvider} from "./src/store";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',outfile:'.test-build/react-test.js',packages:'external',jsx:'automatic'});
 const {Home,AppProvider}=await import('../.test-build/react-test.js');
 const hostile=fixture();hostile.habits[0].name='<img src=x onerror=alert(1)>';

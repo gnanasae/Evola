@@ -312,3 +312,24 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-font-style] input,:root[data-font-style] select,:root[data-font-style] textarea{font-size:max(16px,calc(16px * var(--font-scale,1)))}
 .settings-sheet,.settings-sheet .settings-sheet-options button{touch-action:none!important}
 .settings-link{grid-template-columns:minmax(0,1fr) minmax(0,auto) 18px}
+
+/* Botanical ornaments retain their shape at every text width. */
+.botanical-strike{position:absolute;inset:auto -4px;top:50%;height:44px;transform:translateY(-50%);color:var(--theme-accent);pointer-events:none;display:block}
+.botanical-vine{position:absolute;left:0;right:0;top:22px;border-top:1px solid currentColor;transform:rotate(-.35deg)}
+.botanical-sprig{position:absolute;top:0;width:28px;height:44px;transform:translateX(-50%)}
+.botanical-sprig.is-down{transform:translateX(-50%) rotate(180deg)}
+.botanical-flower{display:block;width:28px;height:44px;overflow:visible}
+.home-stream .label>.botanical-strike{display:none}
+:root[data-completion-style=strike][data-strike-style=botanical] .home-stream :is(.done,.completion-transition) .label{position:relative;text-decoration:none!important}
+:root[data-completion-style=strike][data-strike-style=botanical] .home-stream :is(.done,.completion-transition) .label>.botanical-strike{display:block}
+:root[data-completion-style=strike][data-strike-style=botanical] .home-stream :is(.done,.completion-transition) .label:before,:root[data-completion-style=strike][data-strike-style=botanical] .home-stream :is(.done,.completion-transition) .label:after{display:none!important}
+.home-stream .completion-transition .botanical-strike,.strike-sample .botanical-strike{animation:botanical-draw 800ms ease-out both}
+:root[data-theme] .strike-sample[data-preview-style=botanical] .label{position:relative;text-decoration:none!important;overflow:visible}
+:root[data-theme] .strike-sample[data-preview-style=botanical] .label:before,:root[data-theme] .strike-sample[data-preview-style=botanical] .label:after{display:none!important}
+.botanical-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.botanical-choices button{position:relative;min-width:0;min-height:80px;border:1px solid var(--theme-line);border-radius:9px;background:transparent;color:var(--theme-text);padding:8px;font:inherit;font-size:calc(13px * var(--font-scale,1));text-align:center;touch-action:none}
+.botanical-choices button[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-picked)}
+.botanical-choice-art{position:relative;display:block;height:42px;margin:0 5px 3px}
+.botanical-choices button>.ico{position:absolute;right:5px;top:5px}
+@keyframes botanical-draw{from{clip-path:inset(-8px 100% -8px 0)}to{clip-path:inset(-8px -8px -8px -8px)}}
+@media(prefers-reduced-motion:reduce){.home-stream .completion-transition .botanical-strike,.strike-sample .botanical-strike{animation:none}}
