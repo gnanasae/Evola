@@ -14,7 +14,7 @@ class Surface{
  addEventListener(type,fn){const all=this.listeners.get(type)??[];all.push(fn);this.listeners.set(type,all)}
  removeEventListener(type,fn){this.listeners.set(type,(this.listeners.get(type)??[]).filter(f=>f!==fn))}
  emit(type,event={}){for(const fn of [...this.listeners.get(type)??[]])fn(event)}
- setPointerCapture(){}getBoundingClientRect(){return this.rect??{top:0,bottom:600}}
+ setPointerCapture(){}getBoundingClientRect(){const r=this.rect??{top:0,bottom:600};const offset=Number(this.style.transform.match(/translateY\(([-\d.]+)px\)/)?.[1]??0);return {...r,top:r.top+offset,bottom:r.bottom+offset}}
  scrollBy({top}){this.scrollTop+=top}
  closest(selector){if(selector==='.page-stage')return stage;if(selector==='.today-list')return list;if(selector==='.home-checkin')return this===button?button:null;return null}
  querySelectorAll(selector){return selector.includes('home-drop-target')?rows.filter(r=>r.classes.has('home-drop-target')):rows}

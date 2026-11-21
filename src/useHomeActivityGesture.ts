@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 
 export const HOME_MENU_DELAY=550;
 export const HOME_DRAG_DELAY=1150;
-type Press={id:number;x:number;y:number;lastY:number;lastX:number;lastTime:number;velocity:number;scroll:number;phase:'press'|'menu'|'scroll'|'drag';target:number|null;capture:HTMLElement};
+type Press={id:number;x:number;y:number;lastY:number;lastX:number;lastTime:number;velocity:number;scroll:number;origin:{top:number;bottom:number;left:number;right:number};phase:'press'|'menu'|'scroll'|'drag';target:number|null;capture:HTMLElement};
 export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,options:{enabled:boolean;onMenu:(open:boolean)=>void;onMove:(target:number)=>void}){
  const callbacks=useRef(options);callbacks.current=options;
  const suppress=useRef(false),press=useRef<Press|null>(null),[dragging,setDragging]=useState(false);
@@ -15,7 +15,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const clearMarks=()=>{row.style.transform='';row.closest('.today-list')?.querySelectorAll('.home-drop-target').forEach(e=>e.classList.remove('home-drop-target'));};
   const clean=()=>{stopTimers();cancelAnimationFrame(frame);press.current=null;clearMarks();setDragging(false);};
   // Include the gaps between cards, without accepting drops outside this list.
-  const targetAt=(x:number,y:number)=>{const peers=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]];const boxes=peers.map(peer=>({peer,rect:peer.getBoundingClientRect()}));if(!boxes.length)return null;const top=Math.min(...boxes.map(b=>b.rect.top)),bottom=Math.max(...boxes.map(b=>b.rect.bottom));if(y<top||y>bottom)return null;let nearest:HTMLElement|null=null,distance=Infinity;for(const {peer,rect} of boxes){if(x<rect.left||x>rect.right)continue;const delta=Math.abs(y-(rect.top+rect.bottom)/2);if(delta<distance){distance=delta;nearest=peer;}}return nearest===row?null:nearest;};
+  const targetAt=(x:number,y:number)=>{const peers=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]],d=press.current,scrollDelta=(scroller()?.scrollTop??0)-(d?.scroll??0);const boxes=peers.map(peer=>({peer,rect:peer===row&&d?{...d.origin,top:d.origin.top-scrollDelta,bottom:d.origin.bottom-scrollDelta}:peer.getBoundingClientRect()}));if(!boxes.length)return null;const top=Math.min(...boxes.map(b=>b.rect.top)),bottom=Math.max(...boxes.map(b=>b.rect.bottom));if(y<top||y>bottom)return null;let nearest:HTMLElement|null=null,distance=Infinity;for(const {peer,rect} of boxes){if(x<rect.left||x>rect.right)continue;const delta=Math.abs(y-(rect.top+rect.bottom)/2);if(delta<distance){distance=delta;nearest=peer;}}return nearest===row?null:nearest;};
   const paint=()=>{const d=press.current;if(!d||d.phase!=='drag')return;const area=scroller(),r=area?.getBoundingClientRect();if(area&&r){if(d.lastY<r.top+50)area.scrollTop-=7;else if(d.lastY>r.bottom-50)area.scrollTop+=7;}
    row.style.transform=`translateY(${d.lastY-d.y+(area?.scrollTop??0)-d.scroll}px)`;
    const peers=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]].filter(e=>e!==row);
@@ -25,7 +25,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const beginDrag=(d:Press)=>{stopTimers();d.phase='drag';suppress.current=true;callbacks.current.onMenu(false);setDragging(true);frame=requestAnimationFrame(paint);};
   const down=(e:PointerEvent)=>{if(e.isPrimary===false){suppress.current=true;clean();return;}if(e.button!==0||!callbacks.current.enabled||!(e.target instanceof Element)||e.target.closest('.activity-row-actions,.completion-undo'))return;
    clean();suppress.current=false;const capture=e.target.closest<HTMLElement>('.home-checkin');if(!capture)return;
-   const d:Press={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastX:e.clientX,lastTime:Date.now(),velocity:0,scroll:scroller()?.scrollTop??0,phase:'press',target:null,capture};press.current=d;
+   const rect=row.getBoundingClientRect();const d:Press={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastX:e.clientX,lastTime:Date.now(),velocity:0,scroll:scroller()?.scrollTop??0,origin:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right},phase:'press',target:null,capture};press.current=d;
    try{capture.setPointerCapture(e.pointerId);}catch{/* Native cancellation still cleans the row. */}
    menuTimer=setTimeout(()=>{if(press.current!==d)return;d.phase='menu';suppress.current=true;callbacks.current.onMenu(true);},HOME_MENU_DELAY);
    dragTimer=setTimeout(()=>{if(press.current!==d||d.phase!=='menu')return;beginDrag(d);},HOME_DRAG_DELAY);
