@@ -85,7 +85,7 @@
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
-:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-texture-v2.png') center/100% 400% no-repeat;mask:url('./fire-texture-v2.png') center/100% 400% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
+:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream :is(.done,.completion-transition) .label:before,
 :root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:1px;height:3px;border-radius:0;transform:rotate(22deg);background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
 @keyframes fire-embers{0%{transform:translateY(2px);opacity:.2}40%{opacity:.9}100%{transform:translateY(-3px);opacity:.5}}
@@ -103,10 +103,10 @@
 /* Soft tapered ends keep the flame from looking like a clipped rectangle. */
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{
-  clip-path:polygon(0 50%,5% 24%,10% 0,90% 0,95% 24%,100% 50%,95% 76%,90% 100%,10% 100%,5% 76%);
-  -webkit-mask-image:url('./fire-texture-v2.png'),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
-  mask-image:url('./fire-texture-v2.png'),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
-  -webkit-mask-size:100% 400%,100% 100%;mask-size:100% 400%,100% 100%;
+  left:-12px;right:-12px;clip-path:polygon(0 50%,3% 24%,5% 0,95% 0,97% 24%,100% 50%,97% 76%,95% 100%,5% 100%,3% 76%);
+  -webkit-mask-image:url('./fire-strike.svg'),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  mask-image:url('./fire-strike.svg'),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%;
   -webkit-mask-position:center;mask-position:center;
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-composite:source-in;mask-composite:intersect;
