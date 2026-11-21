@@ -18,8 +18,9 @@
 :root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))!important;border-color:var(--theme-control-border)!important}
 :root[data-theme] .bottom-navigation{background:var(--theme-page);border:1px solid var(--theme-line);border-radius:14px}
 :root[data-theme] .bottom-navigation .nav{border:1px solid transparent!important}
-:root[data-theme] .bottom-navigation .nav.active{background:transparent!important;border:1px solid var(--theme-control-border)!important}
-:root[data-theme] .activity-icon{background:transparent!important;border-radius:0!important}
+:root[data-theme] .bottom-navigation .nav.active{background:var(--theme-picked)!important;border:1px solid var(--theme-control-border)!important}
+:root[data-theme][data-icon-style=outline] .activity-icon{background:transparent!important;border-radius:0!important}
+:root[data-theme][data-icon-style=duotone] .activity-icon{background:var(--theme-picked)!important;border-radius:8px!important}
 :root[data-theme] .activity-svg{stroke-width:1.6}
 .rhythm-card .dashboard-bar[aria-pressed=true]{background:var(--theme-picked)}
 .rhythm-card .dashboard-bar[aria-pressed=true] .dashboard-bar-track{background:var(--theme-soft)}
@@ -40,3 +41,25 @@
 @media(forced-colors:active){
   .home-overview,.home-checkin,.bottom-navigation,.rhythm-card,.activity-calendar-card{border-color:CanvasText!important}
 }
+
+/* A reserved footer row keeps scrolling content out of the navigation area. */
+:root[data-screen=list] .app{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+:root[data-screen=list] .app-chrome{position:relative;top:auto;flex:none}
+:root[data-screen=list] .page-stage{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior-y:contain;padding-bottom:16px;scroll-padding-block:12px}
+:root[data-screen=list] .bottom-navigation{position:relative;inset:auto;transform:none;flex:none;width:auto;max-width:none;margin:8px 7px 0;z-index:25}
+:root[data-theme] .progress-dashboard .activity-calendar-card{padding:12px!important}
+:root[data-theme] .progress-dashboard .activity-calendar-card .cal{row-gap:2px!important;margin-top:2px}
+.progress-dashboard .activity-calendar-card .dow{padding:4px 0;font-size:12px}
+.progress-dashboard .activity-calendar-card .progress-legend{margin:10px 0 0;padding:10px 0;gap:8px}
+.progress-dashboard .activity-calendar-card .simple-date-detail{margin-top:0;padding-top:0}
+.progress-dashboard .activity-calendar-card .detailhead{min-height:44px;padding-block:8px}
+
+/* Fire 2.0: a textured silhouette, bright core and small theme-colored embers. */
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream .done .label,
+:root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream .done .label:after,
+:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream .done .label:before,
+:root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:2px;height:2px;border-radius:50%;background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
+@keyframes fire-embers{0%{transform:translateY(2px);opacity:.2}40%{opacity:.9}100%{transform:translateY(-3px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.home-stream .done .label:before,.strike-sample .label:before{animation:none!important}}

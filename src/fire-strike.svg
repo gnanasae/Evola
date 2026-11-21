@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 48" preserveAspectRatio="none">
+ <defs><filter id="flame" x="-10%" y="-100%" width="120%" height="300%"><feTurbulence type="fractalNoise" baseFrequency=".09 .2" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></defs>
+ <path fill="white" filter="url(#flame)" d="M0 22 20 21 34 25 50 20 65 23 80 18 95 24 114 21 130 25 145 19 160 23 178 18 190 24 208 21 223 25 240 18 255 22 271 20 285 24 300 19 318 23 333 18 350 24 367 21 380 25 399 19 413 22 432 18 446 24 465 20 481 24 498 21 512 23 512 28 492 26 476 29 456 26 438 30 420 26 403 29 383 26 367 30 348 26 330 29 313 26 296 30 276 26 259 29 241 26 222 30 206 27 186 29 170 26 152 30 134 26 117 29 99 26 80 30 62 26 44 29 27 26 10 29 0 27Z"/>
+ <path stroke="white" stroke-width="2" fill="none" d="M4 25Q48 21 90 25T176 25T262 25T348 25T434 25T510 25"/>
+</svg>
