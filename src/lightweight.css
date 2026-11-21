@@ -289,7 +289,6 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .home-stream .home-checkin{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .home-stream .home-dragging{position:relative;z-index:40;will-change:transform;transition:none!important}
 :root[data-theme] .home-stream .home-dragging .home-checkin{background:var(--theme-page)!important;border-color:var(--theme-accent)!important;box-shadow:0 5px 16px #0002!important}
-:root[data-theme] .home-stream .home-drop-target .home-checkin{background:var(--theme-picked)!important;border-color:var(--theme-accent)!important;border-style:dashed!important}
 .home-stream .home-dragging .activity-row-actions{display:none}
 @media(prefers-reduced-motion:reduce){.home-stream .completion-transition .home-checkin:before,.home-stream .completion-transition .completion-tick{animation:none!important}}
 
@@ -300,3 +299,11 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-theme] .home-stream .done .home-checkin{padding-right:16px!important}
 :root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{padding-right:44px!important}
 :root[data-completion-style=fill] .home-stream .done .completion-tick{right:16px}
+
+/* Override the older, more specific pan-y rule before a touch starts. */
+:root[data-theme] .home-stream .home-activity .home-checkin{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.home-stream .today-list{position:relative;isolation:isolate;overflow:visible}
+.home-stream .home-dragging{opacity:.68;pointer-events:none}
+.home-stream .home-reordering>.home-activity:not(.home-dragging){transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+@media(prefers-reduced-motion:reduce){.home-stream .home-reordering>.home-activity:not(.home-dragging){transition:none}}
+.home-stream .today-list.home-is-dropping:after{content:'';position:absolute;left:8px;right:8px;top:var(--home-drop-y);height:3px;border-radius:3px;background:var(--theme-accent);box-shadow:0 0 0 2px var(--theme-page);z-index:60;pointer-events:none}
