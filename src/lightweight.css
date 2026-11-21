@@ -16,9 +16,9 @@
 :root[data-theme] .home-stream .home-activity .home-checkin{background:transparent!important;border:1px solid var(--theme-line)!important;border-radius:10px!important}
 :root[data-theme] .today-card.home-stream .today-list .home-activity .home-checkin{border:1px solid var(--theme-line)!important}
 :root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))!important;border-color:var(--theme-control-border)!important}
-:root[data-theme] .bottom-navigation{background:var(--theme-page);border:1px solid var(--theme-line);border-radius:14px}
-:root[data-theme] .bottom-navigation .nav{border:1px solid transparent!important}
-:root[data-theme] .bottom-navigation .nav.active{background:var(--theme-picked)!important;border:1px solid var(--theme-control-border)!important}
+:root[data-theme] .bottom-navigation{background:var(--theme-page);border:0;border-top:1px solid var(--theme-line);border-radius:0;padding:6px 0 2px}
+:root[data-theme] .bottom-navigation .nav{border:0!important}
+:root[data-theme] .bottom-navigation .nav.active{background:var(--theme-picked)!important;border:0!important}
 :root[data-theme][data-icon-style=outline] .activity-icon{background:transparent!important;border-radius:0!important}
 :root[data-theme][data-icon-style=duotone] .activity-icon{background:var(--theme-picked)!important;border-radius:8px!important}
 :root[data-theme] .activity-svg{stroke-width:1.6}
@@ -46,11 +46,14 @@
 :root[data-screen=list] .app{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 :root[data-screen=list] .app-chrome{position:relative;top:auto;flex:none}
 :root[data-screen=list] .page-stage{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior-y:contain;padding-bottom:16px;scroll-padding-block:12px}
-:root[data-screen=list] .bottom-navigation{position:relative;inset:auto;transform:none;flex:none;width:auto;max-width:none;margin:8px 7px 0;z-index:25}
+:root[data-screen=list] .bottom-navigation{position:relative;inset:auto;transform:none;flex:none;width:auto;max-width:none;margin:0;z-index:25}
 :root[data-theme] .progress-dashboard .activity-calendar-card{padding:12px!important}
 :root[data-theme] .progress-dashboard .activity-calendar-card .cal{row-gap:2px!important;margin-top:2px}
 .progress-dashboard .activity-calendar-card .dow{padding:4px 0;font-size:12px}
 .progress-dashboard .activity-calendar-card .progress-legend{margin:10px 0 0;padding:10px 0;gap:8px}
+:root[data-theme] .progress-dashboard .activity-calendar-card .progress-legend{display:flex;flex-wrap:nowrap;gap:10px;white-space:nowrap;overflow-x:auto;max-width:100%;font-size:11px;scrollbar-width:thin}
+.progress-dashboard .progress-legend>span{flex:0 0 auto;gap:4px;white-space:nowrap}
+.progress-dashboard .progress-legend :is(.legend-completed,.legend-partial,.legend-missed,.legend-rest){width:10px!important;min-width:10px!important;height:10px!important;flex-shrink:0}
 .progress-dashboard .activity-calendar-card .simple-date-detail{margin-top:0;padding-top:0}
 .progress-dashboard .activity-calendar-card .detailhead{min-height:44px;padding-block:8px}
 
@@ -82,11 +85,29 @@
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
-:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
+:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-texture-v2.png') center/100% 400% no-repeat;mask:url('./fire-texture-v2.png') center/100% 400% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream :is(.done,.completion-transition) .label:before,
-:root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:2px;height:2px;border-radius:50%;background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
+:root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:1px;height:3px;border-radius:0;transform:rotate(22deg);background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
 @keyframes fire-embers{0%{transform:translateY(2px);opacity:.2}40%{opacity:.9}100%{transform:translateY(-3px);opacity:.5}}
 @media(prefers-reduced-motion:reduce){.home-stream :is(.done,.completion-transition) .label:before,.strike-sample .label:before{animation:none!important}}
 
 .home-stream .completion-transition .label{position:relative;flex:0 1 auto}
 [data-completion-style=fill] .completion-transition .label{text-decoration:none!important}
+.home-stream .done .activity-row-front{position:relative}
+:root[data-theme] .home-stream .done .home-checkin{padding-right:76px!important}
+.completion-undo{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;min-width:56px;min-height:44px;padding:8px;border:0;border-radius:6px;background:transparent;color:var(--theme-accent);font-size:13px}
+.completion-undo:hover{background:var(--theme-picked)}
+.completion-undo:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+.home-stream .done .completion-tick{display:none}
+
+/* Soft tapered ends keep the flame from looking like a clipped rectangle. */
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
+:root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{
+  clip-path:polygon(0 50%,5% 24%,10% 0,90% 0,95% 24%,100% 50%,95% 76%,90% 100%,10% 100%,5% 76%);
+  -webkit-mask-image:url('./fire-texture-v2.png'),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  mask-image:url('./fire-texture-v2.png'),linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  -webkit-mask-size:100% 400%,100% 100%;mask-size:100% 400%,100% 100%;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}

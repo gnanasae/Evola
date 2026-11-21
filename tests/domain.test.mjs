@@ -133,3 +133,5 @@ assert.ok(completedMarkup.includes('class="home-completed-list"'),'Completed dro
 assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Completed dropdown starts closed');
 assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
 console.log("Completion preferences: legacy defaults, invalid normalization, fill persistence and single-list Home passed.");
+
+assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed item has an explicit Undo button");
