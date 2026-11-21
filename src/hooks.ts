@@ -50,3 +50,16 @@ export function useReorder(ref:RefObject<HTMLDivElement|null>,onMove:(from:numbe
     return()=>{clean();list.removeEventListener('pointerdown',down);list.removeEventListener('contextmenu',context);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',clean);document.removeEventListener('visibilitychange',hide);window.removeEventListener('blur',clean);};
   },[ref]);
 }
+
+// A rightward edge gesture mirrors Back without stealing activity or form gestures.
+export function useBackSwipe(enabled:boolean,onBack:()=>void){
+ const callback=useRef(onBack);callback.current=onBack;
+ useEffect(()=>{if(!enabled)return;let start:{id:number;x:number;y:number;time:number}|null=null,blocked=0;
+ const down=(e:PointerEvent)=>{blocked=0;if(e.button!==0||e.isPrimary===false||e.clientX>40||document.querySelector('dialog[open]'))return;const target=e.target;if(!(target instanceof Element)||target.closest('input,select,textarea,button,a,summary,.drag-handle'))return;start={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now()};};
+ const move=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dy)>14&&Math.abs(dy)>=Math.abs(dx)){start=null;return;}if(dx>16&&dx>Math.abs(dy)*1.5&&e.cancelable)e.preventDefault();};
+ const up=(e:PointerEvent)=>{if(!start||e.pointerId!==start.id)return;const old=start;start=null;if(e.clientX-old.x>=72&&e.clientX-old.x>Math.abs(e.clientY-old.y)*1.5&&Date.now()-old.time<1200){blocked=Date.now()+450;callback.current();}};
+ const cancel=()=>{start=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
+ document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);document.addEventListener('click',click,true);window.addEventListener('blur',cancel);
+ return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('click',click,true);window.removeEventListener('blur',cancel);};
+ },[enabled]);
+}

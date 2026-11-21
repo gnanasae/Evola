@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { app as legacyApp } from './legacy-harness.mjs';
 import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
-await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
+await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
 const {dropTarget,swipeDirection}=await import('../.test-build/hooks.js');
 const copy=value=>JSON.parse(JSON.stringify(value));
@@ -124,7 +124,7 @@ assert.ok(defaultSelectedBars[0].includes(d.longDate(d.todayDate())),'Selected d
 console.log('Current-date default selection regression passed.');
 
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"invalid"}}).settings.completionStyle,"strike");
-assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"fill");
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"strike");
 assert.ok(!markup.includes("completed-card"),"No separate heavy Completed card");
 const completedFixture=fixture();completedFixture.records[d.iso(d.todayDate())]={'1':true};
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(completedFixture):'yes'};
@@ -132,7 +132,7 @@ const completedMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,
 assert.ok(completedMarkup.includes('class="home-completed-list"'),'Completed dropdown exists when there are completions');
 assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Completed dropdown starts closed');
 assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
-console.log("Completion preferences: legacy defaults, invalid normalization, fill persistence and single-list Home passed.");
+console.log("Completion preferences: legacy defaults, invalid normalization, legacy fill migration and single-list Home passed.");
 
 assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed item has an explicit Undo button");
 
@@ -152,3 +152,12 @@ assert.equal(customState.habits[0].origin,'custom');
 assert.equal(d.saveHabit(customState,{...customState.habits[0],name:'My revised plan'},false,'2026-11-19').habits[0].name,'My revised plan');
 assert.ok(validateState(editedPreset));
 console.log('Preset name protection and custom name editing passed.');
+
+const {sheetGestureResult}=await import('../.test-build/sheet-gesture.js');
+assert.equal(sheetGestureResult(-80,250,false),'expand');
+assert.equal(sheetGestureResult(100,250,false),'dismiss');
+assert.equal(sheetGestureResult(100,250,true),'collapse');
+assert.equal(sheetGestureResult(30,40,false),'dismiss');
+assert.equal(sheetGestureResult(10,250,false),'stay');
+assert.equal(sheetGestureResult(-15,250,false),'stay');
+console.log('Sheet swipe thresholds passed: expand, collapse, dismiss, flick and short gesture cancellation.');
