@@ -6,8 +6,25 @@ await mkdir('.test-build',{recursive:true});
 await writeFile('.test-build/gesture-react.mjs',`export const effects=[];export function useRef(value){return {current:value}}export function useState(value){return [value,()=>{}]}export function useEffect(effect){effects.push(effect)}`);
 // Run the actual hook in a deterministic event/timer harness, without a browser.
 // Expose effect registration through the same bundled shim.
-await build({stdin:{contents:`export {useHomeActivityGesture} from './src/useHomeActivityGesture';export {effects} from './.test-build/gesture-react.mjs';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-gesture.js',alias:{react:resolve('.test-build/gesture-react.mjs')}});
-const {useHomeActivityGesture,effects}=await import('../.test-build/home-gesture.js');
+await build({stdin:{contents:`export {useHomeActivityGesture} from './src/useHomeActivityGesture';export {homeDropLayout} from './src/homeDropLayout';export {effects} from './.test-build/gesture-react.mjs';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-gesture.js',alias:{react:resolve('.test-build/gesture-react.mjs')}});
+const {useHomeActivityGesture,homeDropLayout,effects}=await import('../.test-build/home-gesture.js');
+let cases=0;
+for(const heights of [[50,50,50,50,50],[50,90,62,110,54]]){
+ let top=100;const boxes=heights.map((height,i)=>{const box={id:i+1,top,bottom:top+height,left:0,right:300};top+=height+10;return box});
+ for(let from=0;from<boxes.length;from++)for(let to=0;to<boxes.length;to++)for(const scroll of [0,60])for(const grab of [5,heights[from]/2,heights[from]-5]){
+  const center=(boxes[to].top+boxes[to].bottom)/2,pointer=center-heights[from]/2+grab-scroll;
+  if(pointer+scroll<boxes[0].top||pointer+scroll>boxes.at(-1).bottom)continue;
+  const result=homeDropLayout(boxes,boxes[from].id,100,pointer,grab,scroll);
+  if(from===to){assert.equal(result,null);continue;}
+  assert.equal(result.targetId,boxes[to].id,'Card center gives same destination for every grab position');
+  const final=[...boxes],active=final.splice(from,1)[0];final.splice(to,0,active);let y=100;
+  for(const box of final){if(box===active)assert.equal(result.markerY,y-5-scroll,'Gap always marks the start of the final slot');else assert.equal(result.shifts.find(s=>s.id===box.id).offset,y-box.top,'Live movement matches final order for mixed heights');y+=heights[box.id-1]+10;}
+  cases++;
+ }
+ assert.equal(homeDropLayout(boxes,1,-1,150,25),null,'Outside horizontal bounds cancels');
+ assert.equal(homeDropLayout(boxes,1,100,boxes.at(-1).bottom+1,25),null,'Outside list cancels');
+}
+console.log(`Drop layout matrix passed: ${cases} destinations across equal/mixed heights, grip offsets, scrolling, first/middle/last cards.`);
 class Surface{
  listeners=new Map();style={transform:'',setProperty(name,value){this[name]=value},removeProperty(name){delete this[name]}};dataset={};scrollTop=0;
  classes=new Set();classList={add:(...vs)=>vs.forEach(v=>this.classes.add(v)),remove:(...vs)=>vs.forEach(v=>this.classes.delete(v)),toggle:(v,on)=>on?this.classes.add(v):this.classes.delete(v)};
@@ -37,6 +54,6 @@ row.emit('pointerdown',event(130));advance(560);const scrollBefore=stage.scrollT
 row.emit('pointerdown',event(130));advance(1200);document.emit('pointermove',event(168));advance(20);assert.ok(other.classes.has('home-drop-target'),'Gap targets the nearest row');document.emit('pointerup',event(168));assert.deepEqual(moves,[2,2,2],'Drop in gap commits the highlighted target');
 row.emit('pointerdown',event(130));advance(1200);document.emit('pointerup',event(300));assert.deepEqual(moves,[2,2,2],'Below-list drop cancels');
 row.emit('pointerdown',event(130));let prevented=false;row.emit('touchmove',{touches:[{}],cancelable:true,preventDefault(){prevented=true}});assert.ok(prevented,'Owned touch prevents WebKit native panning');advance(1200);row.emit('touchmove',{touches:[{},{}],cancelable:true,preventDefault(){}});document.emit('pointerup',event(195));assert.deepEqual(moves,[2,2,2],'Second finger safely cancels the drag');assert.ok(!list.classes.has('home-is-dropping'));
-rows.reverse();row.rect={top:170,bottom:230,left:0,right:300};other.rect={top:100,bottom:160,left:0,right:300};row.emit('pointerdown',event(200));advance(1200);document.emit('pointermove',event(130));advance(40);assert.equal(other.style.transform,'translateY(70px)','Moving up pushes the preceding card down');assert.equal(list.style['--home-drop-y'],'165px');advance(100);assert.ok(other.classes.has('home-drop-target'),'Upward target stays stable');document.emit('pointerup',event(130));assert.deepEqual(moves,[2,2,2,2]);assert.equal(other.style.transform,'');
+rows.reverse();row.rect={top:170,bottom:230,left:0,right:300};other.rect={top:100,bottom:160,left:0,right:300};row.emit('pointerdown',event(200));advance(1200);document.emit('pointermove',event(130));advance(40);assert.equal(other.style.transform,'translateY(70px)','Moving up pushes the preceding card down');assert.equal(list.style['--home-drop-y'],'95px','Upward drop also uses the leading gap');advance(100);assert.ok(other.classes.has('home-drop-target'),'Upward target stays stable');document.emit('pointerup',event(130));assert.deepEqual(moves,[2,2,2,2]);assert.equal(other.style.transform,'');
 cleanup();globalThis.setTimeout=saved.setTimeout;globalThis.clearTimeout=saved.clearTimeout;Date.now=saved.DateNow;
 console.log('Home gesture integration passed: menu hold, extended hold, drop target, reorder, scroll, click suppression and cancellation.');

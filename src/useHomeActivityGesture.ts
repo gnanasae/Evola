@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { homeDropLayout } from './homeDropLayout';
 
 export const HOME_MENU_DELAY=550;
 export const HOME_DRAG_DELAY=1150;
@@ -15,17 +16,12 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const stopTimers=()=>{clearTimeout(menuTimer);clearTimeout(dragTimer);};
   const clearMarks=()=>{row.style.transform='';const list=row.closest<HTMLElement>('.today-list');list?.classList.remove('home-is-dropping','home-reordering');list?.style.removeProperty('--home-drop-y');list?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]').forEach(e=>{e.style.transform='';e.classList.remove('home-drop-target');});};
   const clean=()=>{stopTimers();cancelAnimationFrame(frame);press.current=null;clearMarks();setDragging(false);};
-  // Include the gaps between cards, without accepting drops outside this list.
-  const targetAt=(x:number,y:number)=>{const d=press.current;if(!d)return null;const scrollDelta=(scroller()?.scrollTop??0)-d.scroll;const boxes=d.slots.map(({peer,rect})=>({peer,rect:{...rect,top:rect.top-scrollDelta,bottom:rect.bottom-scrollDelta}}));if(!boxes.length)return null;const top=Math.min(...boxes.map(b=>b.rect.top)),bottom=Math.max(...boxes.map(b=>b.rect.bottom));if(y<top||y>bottom)return null;let nearest:HTMLElement|null=null,distance=Infinity;for(const {peer,rect} of boxes){if(x<rect.left||x>rect.right)continue;const delta=Math.abs(y-(rect.top+rect.bottom)/2);if(delta<distance){distance=delta;nearest=peer;}}return nearest===row?null:nearest;};
+  const layoutAt=(x:number,y:number)=>{const d=press.current;if(!d)return null;return homeDropLayout(d.slots.map(({peer,rect})=>({id:Number(peer.dataset.activityId),...rect})),Number(row.dataset.activityId),x,y,d.y-d.origin.top,(scroller()?.scrollTop??0)-d.scroll);};
   const paint=()=>{const d=press.current;if(!d||d.phase!=='drag')return;const area=scroller(),r=area?.getBoundingClientRect();if(area&&r){if(d.lastY<r.top+50)area.scrollTop-=7;else if(d.lastY>r.bottom-50)area.scrollTop+=7;}
    row.style.transform=`translateY(${d.lastY-d.y+(area?.scrollTop??0)-d.scroll}px)`;
-   const peers=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]].filter(e=>e!==row);
-   const target=targetAt(d.lastX,d.lastY);d.target=target?Number(target.dataset.activityId):null;for(const peer of peers)peer.classList.toggle('home-drop-target',peer===target);
-   const list=row.closest<HTMLElement>('.today-list'),from=d.slots.findIndex(s=>s.peer===row),to=d.slots.findIndex(s=>s.peer===target),next=d.slots[from+1],prior=d.slots[from-1];
-   const gap=Math.max(0,next?next.rect.top-d.origin.bottom:prior?d.origin.top-prior.rect.bottom:6),stride=d.origin.bottom-d.origin.top+gap;
-   // Hit testing uses the original slots, so animated cards cannot move the target.
-   d.slots.forEach(({peer},i)=>{if(peer===row)return;const shift=to>from&&i>from&&i<=to?-stride:to>=0&&to<from&&i>=to&&i<from?stride:0;peer.style.transform=shift?`translateY(${shift}px)`:'';});
-   list?.classList.toggle('home-is-dropping',!!target);if(list&&target){const rect=d.slots[to].rect,scrollDelta=(area?.scrollTop??0)-d.scroll,edge=to>from?rect.bottom-stride+gap/2:rect.top+stride-gap/2;list.style.setProperty('--home-drop-y',`${edge-scrollDelta-list.getBoundingClientRect().top}px`);}
+   const layout=layoutAt(d.lastX,d.lastY);d.target=layout?.targetId??null;
+   d.slots.forEach(({peer})=>{if(peer===row)return;const shift=layout?.shifts.find(s=>s.id===Number(peer.dataset.activityId))?.offset??0;peer.style.transform=shift?`translateY(${shift}px)`:'';peer.classList.toggle('home-drop-target',Number(peer.dataset.activityId)===d.target);});
+   const list=row.closest<HTMLElement>('.today-list');list?.classList.toggle('home-is-dropping',!!layout);if(list&&layout)list.style.setProperty('--home-drop-y',`${layout.markerY-list.getBoundingClientRect().top}px`);
    frame=requestAnimationFrame(paint);
   };
   const beginDrag=(d:Press)=>{stopTimers();d.phase='drag';suppress.current=true;callbacks.current.onMenu(false);row.closest('.today-list')?.classList.add('home-reordering');setDragging(true);frame=requestAnimationFrame(paint);};
@@ -42,7 +38,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const up=(e:PointerEvent)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const peer=phase==='drag'?targetAt(e.clientX,e.clientY):null;const target=peer?Number(peer.dataset.activityId):null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null)callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
+  const up=(e:PointerEvent)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const layout=phase==='drag'?layoutAt(e.clientX,e.clientY):null;const target=layout?.targetId??null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null)callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
   const cancel=()=>{suppress.current=true;clean();callbacks.current.onMenu(false);};
   // WebKit must not convert an owned single-finger gesture into native panning.
   // Scrolling before the hold is handled by move(); other page areas stay native.
