@@ -9,7 +9,7 @@ export interface Habit extends Schedule {
 }
 export interface Settings {
   reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
-  strikeStyle: 'simple'|'adaptive'; iconStyle: 'outline'|'duotone'; strikeWidth:number;
+  completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;
 }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
@@ -21,7 +21,7 @@ export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
 export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
 export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
-export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',strikeStyle:'simple',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint'};
+export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
 export function normalizeState(data:AppState):AppState {
@@ -29,6 +29,7 @@ export function normalizeState(data:AppState):AppState {
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
   if(!['12','24'].includes(s.timeFormat))s.timeFormat='12';
+  if(!['strike','fill'].includes(s.completionStyle))s.completionStyle='strike';
   if(!['simple','adaptive'].includes(s.strikeStyle))s.strikeStyle='simple';
   if(!['outline','duotone'].includes(s.iconStyle))s.iconStyle='duotone';
   s.strikeWidth=Math.max(1,Math.min(5,Number(s.strikeWidth)||2));

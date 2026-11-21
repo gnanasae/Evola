@@ -122,3 +122,8 @@ const defaultSelectedBars=[...rhythmMarkup.matchAll(/<button\b[^>]*class="dashbo
 assert.equal(defaultSelectedBars.length,1,'Exactly one Rhythm column selected initially');
 assert.ok(defaultSelectedBars[0].includes(d.longDate(d.todayDate())),'Selected default column is the local current date');
 console.log('Current-date default selection regression passed.');
+
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"invalid"}}).settings.completionStyle,"strike");
+assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,completionStyle:"fill"}}).settings.completionStyle,"fill");
+assert.ok(!markup.includes("completed-card"),"Completed activities stay in the single Home list");
+console.log("Completion preferences: legacy defaults, invalid normalization, fill persistence and single-list Home passed.");

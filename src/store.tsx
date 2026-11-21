@@ -18,7 +18,7 @@ export function AppProvider({children}:{children:ReactNode}){
   useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key!=='evola_v1'||!e.newValue)return;try{const parsed:unknown=JSON.parse(e.newValue);if(validateState(parsed))update(normalizeState(parsed));}catch{/* Leave the current routine intact. */}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
   useLayoutEffect(()=>{
     const root=document.documentElement,s=data.settings;
-    root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
+    root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.completionStyle=s.completionStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
     root.style.setProperty('--strike-width',s.strikeWidth+'px');
     const icon=appIcons[s.appIcon]??appIcons.sprout;
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png';link.type='image/png';});
