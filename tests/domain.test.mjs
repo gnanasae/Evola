@@ -94,8 +94,8 @@ console.log('Dashboard checks passed: bucket totals match summaries, contiguous 
 
 await build({stdin:{contents:'export {Progress} from "./src/Progress";export {AppProvider} from "./src/store";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',outfile:'.test-build/rhythm-test.js',packages:'external',jsx:'automatic'});
 const rhythm=await import('../.test-build/rhythm-test.js');const rhythmMarkup=renderToStaticMarkup(React.createElement(rhythm.AppProvider,null,React.createElement(rhythm.Progress,{active:true})));
-assert.ok(rhythmMarkup.includes('aria-label="Rhythm overview"'));assert.ok(rhythmMarkup.includes('rhythm-summary'));assert.ok(!rhythmMarkup.includes('dashboard-chart-detail'),'No day detail until a chart bar is selected');assert.ok(!rhythmMarkup.includes('period-track'),'No redundant overall meter');assert.ok(!rhythmMarkup.includes('Your progress'));assert.ok(!rhythmMarkup.includes('Completed / scheduled'));assert.equal((rhythmMarkup.match(/class="dashboard-bar /g)||[]).length,7);assert.ok(rhythmMarkup.includes('&lt;img'),'User names remain escaped inside calendar details');
-console.log('Rhythm card rendering passed: chart-first card, 7 bars, compact footer, no duplicate meter or default detail.');
+assert.ok(rhythmMarkup.includes('aria-label="Rhythm overview"'));assert.ok(rhythmMarkup.includes('rhythm-summary'));assert.ok(rhythmMarkup.includes('dashboard-chart-detail'),'Today detail is selected by default');assert.ok(!rhythmMarkup.includes('period-track'),'No redundant overall meter');assert.ok(!rhythmMarkup.includes('Your progress'));assert.ok(!rhythmMarkup.includes('Completed / scheduled'));assert.equal((rhythmMarkup.match(/class="dashboard-bar /g)||[]).length,7);assert.ok(rhythmMarkup.includes('&lt;img'),'User names remain escaped inside calendar details');
+console.log('Rhythm card rendering passed: chart-first card, 7 bars, compact footer, no duplicate meter and today selected by default.');
 
 assert.ok(!rhythmMarkup.includes("Activity breakdown"),"Activity breakdown removed from Progress");
 
@@ -117,3 +117,8 @@ assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-11-16'),d.dateFrom('2026-
 assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03'),'week'),'28 Dec 2026 – 3 Jan 2027');
 assert.ok(rhythmMarkup.includes('rhythm-range'));assert.ok(rhythmMarkup.includes('Previous month'));assert.ok(!rhythmMarkup.includes('Previous week'));assert.ok(rhythmMarkup.includes('rhythm-period-trigger'));assert.ok(!rhythmMarkup.includes('<select'));
 console.log('Progress refinements passed: all six bucket states, linked-date matching, compact ranges, calendar month/year rollover and accessible floating period control.');
+
+const defaultSelectedBars=[...rhythmMarkup.matchAll(/<button\b[^>]*class="dashboard-bar [^"]*"[^>]*>/g)].map(m=>m[0]).filter(tag=>tag.includes('aria-pressed="true"'));
+assert.equal(defaultSelectedBars.length,1,'Exactly one Rhythm column selected initially');
+assert.ok(defaultSelectedBars[0].includes(d.longDate(d.todayDate())),'Selected default column is the local current date');
+console.log('Current-date default selection regression passed.');

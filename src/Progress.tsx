@@ -11,10 +11,10 @@ const compactDay=(date:Date)=>date.toLocaleDateString('en-GB',{weekday:'short',d
 
 export function Progress({active}:{active:boolean}){
   const {data,today,dayKey}=useApp();
-  const [period,setPeriod]=useState<Period>('week'),[selected,setSelected]=useState(dayKey),[chartActive,setChartActive]=useState(false),[calendarOffset,setCalendarOffset]=useState(0),[expanded,setExpanded]=useState(false),[picker,setPicker]=useState(false);
+  const [period,setPeriod]=useState<Period>('week'),[selected,setSelected]=useState(dayKey),[chartActive,setChartActive]=useState(true),[calendarOffset,setCalendarOffset]=useState(0),[expanded,setExpanded]=useState(false),[picker,setPicker]=useState(false);
   const previousDay=useRef(dayKey),dateEntry=useRef<HTMLInputElement>(null);
   useEffect(()=>{if(previousDay.current!==dayKey){const before=previousDay.current;setSelected(old=>old===before?dayKey:old);previousDay.current=dayKey;}},[dayKey]);
-  useEffect(()=>{if(active){setExpanded(false);setPicker(false);}},[active]);
+  useEffect(()=>{if(active){setSelected(dayKey);setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);}},[active]);
   const r=range(today,period,0,data.settings.weekStart);
   const current=useMemo(()=>totalStats(data,r.start,r.end,today),[data,r.start.getTime(),r.end.getTime(),today]);
   const buckets=useMemo(()=>progressBuckets(data,r.start,r.end,today,period),[data,r.start.getTime(),r.end.getTime(),today,period]);
@@ -22,7 +22,7 @@ export function Progress({active}:{active:boolean}){
   const calendarStart=calendarMonth(today,calendarOffset),calendarEnd=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+1,0,12);
   const monthBlank=(calendarStart.getDay()+(data.settings.weekStart==='sunday'?0:6))%7;
   const weekLabels=data.settings.weekStart==='sunday'?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S'];
-  const switchPeriod=(next:Period)=>{setPeriod(next);setSelected(dayKey);setChartActive(false);setCalendarOffset(0);setExpanded(false);setPicker(false);};
+  const switchPeriod=(next:Period)=>{setPeriod(next);setSelected(dayKey);setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);};
   const chooseDate=(key:string)=>{const date=dateFrom(key);if(!Number.isFinite(date.getTime())||iso(date)!==key)return;setSelected(key);setChartActive(true);setExpanded(false);setPicker(false);setCalendarOffset(monthOffset(today,date));};
   const moveCalendar=(delta:number)=>{setCalendarOffset(old=>delta>0?Math.min(0,old+delta):old+delta);setExpanded(false);setPicker(false);};
   const dateLabel=(date:Date)=>{const st=stats(data,date);return longDate(date)+', '+(iso(date)>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled');};
