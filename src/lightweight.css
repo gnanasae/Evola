@@ -28,7 +28,7 @@
 .refined-rhythm .dashboard-bar-track>span{border-radius:999px}
 .refined-rhythm .rhythm-card .annual-bars .dashboard-bar-track{width:20px}
 .home-completed-list{margin-top:14px}
-.home-completed-list>summary{display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;cursor:pointer;font-size:14px;color:var(--theme-text)}
+.home-completed-list>summary{display:flex;align-items:center;gap:8px;min-height:48px;list-style:none;cursor:pointer;font-size:calc(14px * var(--font-scale,1));color:var(--theme-text)}
 .home-completed-list>summary::-webkit-details-marker{display:none}
 .home-completed-list>summary>.svg-icon{margin-left:auto;display:flex;color:var(--theme-muted)}
 .home-completed-list>summary svg{width:16px;height:16px}
@@ -49,9 +49,9 @@
 :root[data-screen=list] .bottom-navigation{position:relative;inset:auto;transform:none;flex:none;width:auto;max-width:none;margin:0 calc(-1 * max(15px,env(safe-area-inset-right))) 0 calc(-1 * max(15px,env(safe-area-inset-left)));padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right));z-index:25}
 :root[data-theme] .progress-dashboard .activity-calendar-card{padding:12px!important}
 :root[data-theme] .progress-dashboard .activity-calendar-card .cal{row-gap:2px!important;margin-top:2px}
-.progress-dashboard .activity-calendar-card .dow{padding:4px 0;font-size:12px}
+.progress-dashboard .activity-calendar-card .dow{padding:4px 0;font-size:calc(12px * var(--font-scale,1))}
 .progress-dashboard .activity-calendar-card .progress-legend{margin:10px 0 0;padding:10px 0;gap:8px}
-:root[data-theme] .progress-dashboard .activity-calendar-card .progress-legend{display:flex;flex-wrap:nowrap;gap:10px;white-space:nowrap;overflow-x:auto;max-width:100%;font-size:11px;scrollbar-width:thin}
+:root[data-theme] .progress-dashboard .activity-calendar-card .progress-legend{display:flex;flex-wrap:nowrap;gap:10px;white-space:nowrap;overflow-x:auto;max-width:100%;font-size:calc(11px * var(--font-scale,1));scrollbar-width:thin}
 .progress-dashboard .progress-legend>span{flex:0 0 auto;gap:4px;white-space:nowrap}
 .progress-dashboard .progress-legend :is(.legend-completed,.legend-partial,.legend-missed,.legend-rest){width:10px!important;min-width:10px!important;height:10px!important;flex-shrink:0}
 .progress-dashboard .activity-calendar-card .simple-date-detail{margin-top:0;padding-top:0}
@@ -73,12 +73,12 @@
 :root[data-theme] .settings-card{background:transparent!important;border:0!important;border-radius:0;box-shadow:none}
 :root[data-theme] .settings-card .appearance-picker{margin:0;border:0;border-bottom:1px solid var(--theme-line);border-radius:0;background:transparent!important}
 .settings-card .appearance-picker summary{padding:9px 0;min-height:50px}
-.settings-card .appearance-current{font-size:13px}
+.settings-card .appearance-current{font-size:calc(13px * var(--font-scale,1))}
 .settings-card .appearance-options{padding:4px 0 10px;gap:4px}
 :root[data-theme] .settings-card .appearance-options button{border:1px solid transparent;border-radius:6px;background:transparent!important}
 :root[data-theme] .settings-card .appearance-options button[aria-pressed=true]{border-color:var(--theme-control-border);background:var(--theme-picked)!important}
 .settings-card .setting-row{border-bottom:1px solid var(--theme-line)}
-.settings-card .section{font-weight:500;letter-spacing:.08em;font-size:12px}
+.settings-card .section{font-weight:500;letter-spacing:.08em;font-size:calc(12px * var(--font-scale,1))}
 .settings-card .divider{background:transparent;margin:16px 0 0;height:0}
 
 /* Fire 2.0: a textured silhouette, bright core and small theme-colored embers. */
@@ -96,7 +96,7 @@
 [data-completion-style=fill] .completion-transition .label{text-decoration:none!important}
 .home-stream .done .activity-row-front{position:relative}
 :root[data-theme] .home-stream .done .home-checkin{padding-right:76px!important}
-.completion-undo{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;min-width:56px;min-height:44px;padding:8px;border:0;border-radius:6px;background:transparent;color:var(--theme-accent);font-size:13px}
+.completion-undo{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;min-width:56px;min-height:44px;padding:8px;border:0;border-radius:6px;background:transparent;color:var(--theme-accent);font-size:calc(13px * var(--font-scale,1))}
 .completion-undo:hover{background:var(--theme-picked)}
 .completion-undo:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
 .home-stream .done .completion-tick{display:none}
@@ -139,7 +139,7 @@
 /* Theme choices float above settings; opening them never shifts the rows. */
 .settings-card .floating-picker{position:relative}
 :root[data-theme] .settings-card .floating-picker .appearance-options{position:absolute;top:100%;left:0;right:0;z-index:40;background:var(--theme-page)!important;border:1px solid var(--theme-line);border-radius:12px;padding:8px;box-shadow:0 8px 24px #0002;max-height:310px;overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr))}
-:root[data-theme] .settings-card .floating-picker .appearance-options button{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;border-color:var(--theme-line);font-size:14px}
+:root[data-theme] .settings-card .floating-picker .appearance-options button{display:flex;align-items:center;gap:9px;text-align:left;min-width:0;border-color:var(--theme-line);font-size:calc(14px * var(--font-scale,1))}
 .settings-card .theme-choice-swatch{width:14px;height:14px;border-radius:50%;flex:0 0 14px;border:1px solid #8885}
 /* Touch browsers must not retain simulated desktop hover after a tap. */
 :root[data-theme] .settings-card .appearance-picker>summary{position:relative;border-radius:8px;background:transparent!important;transition:background-color 120ms ease}
@@ -155,16 +155,16 @@
 
 /* Settings use light outlined sections; sheets use the native modal top layer. */
 .settings-minimal .settings-group{border:1px solid var(--theme-line);border-radius:12px;padding:0;margin:0 0 16px;background:transparent;overflow:hidden}
-.settings-minimal>.section{margin:20px 0 8px;padding:0 2px;font-size:12px;font-weight:500}
-.settings-link{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:54px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--theme-line);background:transparent;color:var(--theme-text);text-align:left;font:inherit;font-size:14px;touch-action:manipulation}
+.settings-minimal>.section{margin:20px 0 8px;padding:0 2px;font-size:calc(12px * var(--font-scale,1));font-weight:500}
+.settings-link{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:54px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--theme-line);background:transparent;color:var(--theme-text);text-align:left;font:inherit;font-size:calc(14px * var(--font-scale,1));touch-action:manipulation}
 .settings-link:last-child{border-bottom:0}
-.settings-link-value{color:var(--theme-muted);font-size:13px;max-width:155px;overflow-wrap:anywhere;text-align:right}
+.settings-link-value{color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));max-width:155px;overflow-wrap:anywhere;text-align:right}
 .settings-link>.svg-icon{color:var(--theme-muted);display:flex}
 .settings-link svg{width:16px;height:16px}
 .settings-link:active{background:var(--theme-soft);border-radius:8px}
 .settings-link:focus-visible,.settings-icon-choices button:focus-visible,.settings-sheet button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px;border-radius:8px}
 .settings-icon-choices{display:flex;gap:16px;padding:12px 0 16px}
-.settings-icon-choices button{position:relative;min-width:78px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--theme-text);font:inherit;font-size:13px;touch-action:manipulation}
+.settings-icon-choices button{position:relative;min-width:78px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--theme-text);font:inherit;font-size:calc(13px * var(--font-scale,1));touch-action:manipulation}
 .settings-icon-choices button[aria-pressed=true]{border-color:var(--theme-accent)}
 .settings-icon-choices img{border-radius:14px}
 .icon-selected{position:absolute;top:2px;right:2px;background:var(--theme-page);border-radius:50%;color:var(--theme-accent);display:flex}
@@ -173,27 +173,27 @@
 .settings-sheet::backdrop{background:#0006}
 .settings-sheet .sheet-handle{height:4px;width:30px;background:var(--theme-muted);opacity:.45;border-radius:8px;margin:0 auto 4px}
 .settings-sheet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.settings-sheet-header h2{margin:0;font-size:19px;font-weight:500}
+.settings-sheet-header h2{margin:0;font-size:calc(19px * var(--font-scale,1));font-weight:500}
 .sheet-close{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:var(--theme-muted)}
 .sheet-close svg{width:20px;height:20px}
 .settings-sheet-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.settings-sheet-options button{min-width:0;min-height:50px;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--theme-line);border-radius:10px;background:transparent;color:var(--theme-text);font:inherit;font-size:14px;text-align:left;overflow-wrap:anywhere;touch-action:manipulation}
+.settings-sheet-options button{min-width:0;min-height:50px;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--theme-line);border-radius:10px;background:transparent;color:var(--theme-text);font:inherit;font-size:calc(14px * var(--font-scale,1));text-align:left;overflow-wrap:anywhere;touch-action:manipulation}
 .settings-sheet-options button[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-picked)}
 .sheet-selected{display:flex;margin-left:auto;color:var(--theme-accent);flex-shrink:0;width:16px}
 .sheet-selected svg{width:16px;height:16px}
 .settings-sheet .theme-choice-swatch{width:12px;height:12px;border-radius:50%;border:1px solid #8885;flex:0 0 12px}
 body:has(.settings-sheet[open]){overflow:hidden}
-.app-toast{position:fixed;bottom:max(82px,calc(env(safe-area-inset-bottom) + 72px));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border:1px solid var(--theme-control-border);border-radius:12px;background:var(--theme-page);color:var(--theme-text);font-size:13px;pointer-events:none;box-shadow:0 3px 12px #0002}
+.app-toast{position:fixed;bottom:max(82px,calc(env(safe-area-inset-bottom) + 72px));left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border:1px solid var(--theme-control-border);border-radius:12px;background:var(--theme-page);color:var(--theme-text);font-size:calc(13px * var(--font-scale,1));pointer-events:none;box-shadow:0 3px 12px #0002}
 .app-toast .svg-icon{display:flex;color:var(--theme-accent)}
 .app-toast svg{width:16px;height:16px}
 :root:not([data-screen=list]) .app-toast{bottom:max(20px,env(safe-area-inset-bottom))}
 /* Match Welcome's compact selection tiles, including native checkboxes. */
-.add-library .library-intro{margin:0 0 10px;font-size:14px}
+.add-library .library-intro{margin:0 0 10px;font-size:calc(14px * var(--font-scale,1))}
 .add-library .library-own{min-height:44px;margin-bottom:12px}
 .add-library .starter-categories{margin:12px 0}
 .add-library .starter-section-head{margin:14px 0 10px}
 .add-library .library-catalog{gap:8px}
-.add-library .library-choice{grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:24px auto;align-items:start;gap:8px;min-height:86px;padding:11px;box-sizing:border-box;font-size:14px}
+.add-library .library-choice{grid-template-columns:minmax(0,1fr) 18px;grid-template-rows:24px auto;align-items:start;gap:8px;min-height:86px;padding:11px;box-sizing:border-box;font-size:calc(14px * var(--font-scale,1))}
 .add-library .library-icon{grid-column:1;grid-row:1}
 .add-library .library-icon svg{width:23px;height:23px}
 .add-library .library-choice input{grid-column:2;grid-row:1;width:18px;height:18px;margin:3px 0 0;accent-color:var(--theme-accent)}
@@ -205,7 +205,7 @@ body:has(.settings-sheet[open]){overflow:hidden}
 :root[data-icon-style=duotone] .activity-svg :is(path[d*="z" i],rect,circle,ellipse,polygon){fill:color-mix(in srgb,var(--theme-accent) 20%,var(--theme-page))}
 :root[data-icon-style=outline] .activity-svg{fill:none}
 @media(hover:hover) and (pointer:fine){.settings-link:hover{background:var(--theme-soft);border-radius:8px}.settings-sheet-options button:hover{border-color:var(--theme-control-border)}.settings-icon-choices button:hover{background:var(--theme-soft)}}
-@media(max-width:360px){.settings-minimal .settings-group{padding:0}.settings-link{gap:7px}.settings-link-value{max-width:120px}.settings-sheet{padding-inline:12px}.settings-sheet-options button{padding:8px;font-size:13px}}
+@media(max-width:360px){.settings-minimal .settings-group{padding:0}.settings-link{gap:7px}.settings-link-value{max-width:120px}.settings-sheet{padding-inline:12px}.settings-sheet-options button{padding:8px;font-size:calc(13px * var(--font-scale,1))}}
 
 
 /* Full-width rows meet the section edges; only their content is inset. */
@@ -228,14 +228,14 @@ body:has(.settings-sheet[open]){overflow:hidden}
 @keyframes settings-backdrop-exit{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.settings-sheet,.settings-sheet::backdrop,.settings-sheet.is-closing,.settings-sheet.is-closing::backdrop{animation:none!important}}
 
-.settings-about{margin:22px 2px 8px;color:var(--theme-muted);font-size:13px;line-height:1.6}
+.settings-about{margin:22px 2px 8px;color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));line-height:1.6}
 
 .settings-sheet .strike-sheet-body{padding-top:4px}
 .settings-sheet .adaptive-options{padding:2px 0 0}
 .settings-sheet .setting-row{min-height:50px;border-bottom:1px solid var(--theme-line)}
 .settings-sheet input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--theme-accent)}
 .settings-sheet .strike-sample{margin:14px 0 0;padding:18px 12px;background:var(--theme-soft);border-radius:10px;text-align:center;overflow:visible}
-.strike-sheet-feedback{min-height:18px;margin:10px 0 0;color:var(--theme-muted);font-size:13px;line-height:1.4}
+.strike-sheet-feedback{min-height:18px;margin:10px 0 0;color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));line-height:1.4}
 
 /* Header gestures do not compete with scrolling the sheet's content. */
 .settings-sheet.is-expanded{height:92dvh;max-height:92dvh}
@@ -307,3 +307,8 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .home-stream .home-reordering>.home-activity:not(.home-dragging){transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform}
 @media(prefers-reduced-motion:reduce){.home-stream .home-reordering>.home-activity:not(.home-dragging){transition:none}}
 .home-stream .today-list.home-is-dropping:after{content:'';position:absolute;left:8px;right:8px;top:var(--home-drop-y);height:3px;border-radius:3px;background:var(--theme-accent);box-shadow:0 0 0 2px var(--theme-page);z-index:60;pointer-events:none}
+
+:root[data-font-style] body,:root[data-font-style] :is(button,input,select,textarea,h1,h2,h3,.label,.brand strong){font-family:var(--app-font)!important}
+:root[data-font-style] input,:root[data-font-style] select,:root[data-font-style] textarea{font-size:max(16px,calc(16px * var(--font-scale,1)))}
+.settings-sheet,.settings-sheet .settings-sheet-options button{touch-action:none!important}
+.settings-link{grid-template-columns:minmax(0,1fr) minmax(0,auto) 18px}

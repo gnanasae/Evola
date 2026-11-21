@@ -17,14 +17,13 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
     const down=(e:PointerEvent)=>{if(e.isPrimary===false){swipe=null;return;}if(e.button!==0)return;const target=e.target;if(!(target instanceof Element))return;
       const blank=target===document.body||target===document.documentElement||target.matches('.app,.page-stage,#view,#root,.home-stream,.unified-progress-card,.activity-calendar-card');
       const surface=target.closest(region),welcome=region==='.welcome-panel';
-      if(!surface&&!(region==='.page-stage'&&blank))return;
+      if(!surface&&!(region==='.page-stage'&&(blank||target.closest('.app'))))return;
       const dialog=target.closest('dialog,[role=dialog],[role=alertdialog]');
       if(target.closest('.activity-row-actions')||(dialog&&(!welcome||!dialog.contains(surface))))return;
-      if(region==='.page-stage'&&!blank&&!target.closest('.home-stream,.completed-card,.unified-progress-card,.activity-calendar-card'))return;
-      if(target.closest('select,textarea,summary,a,.drag-handle,.app-chrome,.page-header,.settings-header,form'))return;
+      if(region==='.page-stage'&&document.querySelector('dialog[open]'))return;
+      if(target.closest('select,textarea,summary,a,.drag-handle,.page-header,.settings-header,form'))return;
       if(target.closest('input')&&!(welcome&&target.matches('input[type=checkbox]')&&target.closest('.welcome-choice')))return;
       if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(welcome&&target.closest('.starter-categories')))return;
-      if(e.pointerType==='mouse'&&!blank&&!welcome&&!target.closest('.home-checkin,.library-catalog,.starter-catalog'))return;
       blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
     };
     const move=(e:PointerEvent)=>{if(e.defaultPrevented){swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
