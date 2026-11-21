@@ -67,13 +67,26 @@
 .settings-card .setting-row{min-height:52px;gap:10px}
 .settings-card .adaptive-options{padding:0 6px 8px}
 .settings-card .notification-note{margin:4px 0 8px}
+:root[data-theme] .settings-card{background:transparent!important;border:0!important;border-radius:0;box-shadow:none}
+:root[data-theme] .settings-card .appearance-picker{margin:0;border:0;border-bottom:1px solid var(--theme-line);border-radius:0;background:transparent!important}
+.settings-card .appearance-picker summary{padding:9px 0;min-height:50px}
+.settings-card .appearance-current{font-size:13px}
+.settings-card .appearance-options{padding:4px 0 10px;gap:4px}
+:root[data-theme] .settings-card .appearance-options button{border:1px solid transparent;border-radius:6px;background:transparent!important}
+:root[data-theme] .settings-card .appearance-options button[aria-pressed=true]{border-color:var(--theme-control-border);background:var(--theme-picked)!important}
+.settings-card .setting-row{border-bottom:1px solid var(--theme-line)}
+.settings-card .section{font-weight:500;letter-spacing:.08em;font-size:12px}
+.settings-card .divider{background:transparent;margin:16px 0 0;height:0}
 
 /* Fire 2.0: a textured silhouette, bright core and small theme-colored embers. */
-:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream .done .label,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
-:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream .done .label:after,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
-:root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream .done .label:before,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream :is(.done,.completion-transition) .label:before,
 :root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:2px;height:2px;border-radius:50%;background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
 @keyframes fire-embers{0%{transform:translateY(2px);opacity:.2}40%{opacity:.9}100%{transform:translateY(-3px);opacity:.5}}
-@media(prefers-reduced-motion:reduce){.home-stream .done .label:before,.strike-sample .label:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.home-stream :is(.done,.completion-transition) .label:before,.strike-sample .label:before{animation:none!important}}
+
+.home-stream .completion-transition .label{position:relative;flex:0 1 auto}
+[data-completion-style=fill] .completion-transition .label{text-decoration:none!important}

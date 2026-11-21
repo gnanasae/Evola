@@ -1,0 +1,5 @@
+# Fire transition and minimal Settings — v73
+
+Fire 2.0 now appears during the completion transition on the pending row for 950ms before moving to Completed; Simple remains 260ms, reduced-motion and undo remain immediate. Fill & tick does not show a strike. Completion timer is separate from long-press timer and cleared on unmount/blur, preventing an extra tap from cancelling the pending completion. Flame selectors apply to both pending transition and completed card. Settings changed from rounded individual panels to transparent list rows with bottom separators and values/chevrons on the right. Expanded choices retain selection borders and subtle tint.
+
+Browser verified immediately after tap: no ordinary text decoration, flame mask present and fire-embers active. After delay, card moved to closed Completed disclosure with correct count. Expand/undo worked. Settings measured transparent background, zero radius, bottom border only; mobile screenshot captured at390x844. Native device testing not performed.
