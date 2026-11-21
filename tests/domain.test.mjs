@@ -139,3 +139,16 @@ assert.ok(completedMarkup.includes('aria-label="Undo Water"'),"Each completed it
 
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,appIcon:"leaf"}}).settings.appIcon,"sprout");
 assert.equal(d.normalizeState({...fixture(),settings:{...d.defaultSettings,appIcon:"sunrise"}}).settings.appIcon,"sunrise");
+
+// Preset names are immutable, while custom names and every schedule remain editable.
+const presetState=d.addActivities({...fixture(),habits:[]},[{name:'Drink water',icon:'💧'}],'2026-11-19');
+const presetHabit=presetState.habits[0];
+assert.equal(presetHabit.origin,'preset');
+const editedPreset=d.saveHabit(presetState,{...presetHabit,name:'Renamed',days:[1,0,1,0,1,0,0]},false,'2026-11-19');
+assert.equal(editedPreset.habits[0].name,'Drink water');assert.deepEqual(editedPreset.habits[0].days,[1,0,1,0,1,0,0]);
+assert.equal(d.isPresetHabit({...presetHabit,origin:undefined}),true,'Legacy library names are locked');
+const customState=d.saveHabit({...fixture(),habits:[]},{...presetHabit,name:'My evening plan'},true,'2026-11-19');
+assert.equal(customState.habits[0].origin,'custom');
+assert.equal(d.saveHabit(customState,{...customState.habits[0],name:'My revised plan'},false,'2026-11-19').habits[0].name,'My revised plan');
+assert.ok(validateState(editedPreset));
+console.log('Preset name protection and custom name editing passed.');

@@ -21,6 +21,7 @@ export function validateState(data) {
       schedule(habit) && Number.isSafeInteger(habit.id) && habit.id > 0 &&
       typeof habit.name === "string" && habit.name.trim().length > 0 &&
       typeof habit.icon === "string" &&
+      (habit.origin === undefined || habit.origin === 'preset' || habit.origin === 'custom') &&
       (habit.created === undefined || dateKey(habit.created)) &&
       (habit.time === undefined || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(habit.time)) &&
       (habit.reminder === undefined || typeof habit.reminder === "boolean") &&

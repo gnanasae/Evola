@@ -1,10 +1,11 @@
+import { starterActivities } from './catalog';
 import { appIcons } from './app-icons.js';
 import { validateState } from './backup.js';
 
 export interface Schedule { days: (number|boolean)[]; paused: boolean; skips?: string[] }
 export interface ScheduleChange extends Schedule { effective: string }
 export interface Habit extends Schedule {
-  id: number; name: string; icon: string; created?: string; reminder?: boolean;
+  id: number; name: string; icon: string; origin?:'preset'|'custom'; created?: string; reminder?: boolean;
   time?: string; iconManual?: boolean; iconAuto?: boolean; scheduleHistory?: ScheduleChange[];
 }
 export interface Settings {
@@ -23,7 +24,8 @@ export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.g
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
 export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
-export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
+export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>name.toLocaleLowerCase()===h.name.trim().toLocaleLowerCase()));}
+export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
 export function normalizeState(data:AppState):AppState {
   const s={...defaultSettings,...data.settings};
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
@@ -61,8 +63,9 @@ export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppSt
   const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
   if(!h.name||h.name.length>80||!h.days.some(Boolean))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
-  if(isNew){h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
+  if(isNew){h.origin='custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
   const old=s.habits.find(x=>x.id===h.id);if(!old)return s;
+  h.origin=isPresetHabit(old)?'preset':'custom';if(isPresetHabit(old))h.name=old.name;
   if(JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([h.days,h.skips,h.paused])){
     const history=old.scheduleHistory??[{effective:old.created??'0001-01-01',days:old.days,skips:old.skips??[],paused:old.paused}];
     h.scheduleHistory=[...history.filter(x=>x.effective!==key),{effective:key,days:[...h.days],skips:[...h.skips],paused:h.paused}];
@@ -70,9 +73,9 @@ export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppSt
   return {...s,habits:s.habits.map(x=>x.id===h.id?h:x)};
 }
 export function nextId(habits:Habit[]){const used=new Set(habits.map(h=>h.id));let id=1;while(used.has(id))id++;return id;}
-export function addActivities(s:AppState,items:{name:string;icon:string}[],key:string):AppState {
+export function addActivities(s:AppState,items:{name:string;icon:string;origin?:'preset'|'custom'}[],key:string):AppState {
   const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>h.name.trim().toLocaleLowerCase()));
-  for(const item of items){const name=item.name.trim().replace(/\s+/g,' '),token=name.toLocaleLowerCase();if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
+  for(const item of items){const name=item.name.trim().replace(/\s+/g,' '),token=name.toLocaleLowerCase();if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,origin:item.origin??(starterActivities.some(a=>a.name.toLocaleLowerCase()===token)?'preset':'custom'),id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
   return added.length?{...s,habits:[...added,...habits]}:s;
 }
 export function reorder(s:AppState,from:number,to:number){const i=s.habits.findIndex(h=>h.id===from),j=s.habits.findIndex(h=>h.id===to);if(i<0||j<0||i===j)return s;const habits=[...s.habits];const [h]=habits.splice(i,1);habits.splice(j,0,h);return {...s,habits};}
