@@ -68,10 +68,17 @@ assert.equal(Object.keys(botanicalModels).length,9);
 const botanicalMarkup=new Set();for(const model of Object.keys(botanicalModels)){const state=d.initialState();state.settings.strikeStyle='botanical';state.settings.botanicalModel=model;assert.ok(validateState(state));const restored=d.normalizeState(JSON.parse(JSON.stringify(state)));assert.equal(restored.settings.botanicalModel,model);assert.equal(restored.settings.strikeStyle,'botanical');const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model}));assert.ok(html.includes('botanical-vine'));assert.ok(html.includes('aria-hidden="true"'));botanicalMarkup.add(html);}assert.equal(botanicalMarkup.size,9,'Each selected flower model has distinct artwork');
 const {botanicalLayout}=await import('../.test-build/BotanicalStrike.js');
 for(const model of Object.keys(botanicalModels))for(const width of [60,100,180,320])for(const size of [.25,.65,1.5]){
- const layout=botanicalLayout(model,width,size);assert.ok(layout.scale>0);assert.ok(layout.scale<=size);
+ const layout=botanicalLayout(model,width,size);assert.ok(layout.scale>0);assert.equal(layout.scale,size,'Botanical size must not depend on label width');
  for(let i=1;i<layout.positions.length;i++)assert.ok(layout.positions[i]-layout.positions[i-1]>48*layout.scale,'Adjacent flowers retain space');
  for(const botanicalStyle of ['bloom','vine']){const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model,size,botanicalStyle}));assert.equal(html.includes('class="botanical-leaf"'),botanicalStyle==='vine');}
 }
+for(const model of Object.keys(botanicalModels))for(const size of [.25,.65,1,1.5]){
+ const layouts=[40,68,92,160,280].map(width=>botanicalLayout(model,width,size));
+ assert.ok(layouts.every(layout=>layout.scale===size),'Short and long activities have identical flower and leaf scale');
+ assert.ok(layouts[0].count<=layouts.at(-1).count,'Only density adapts to short labels');
+}
+assert.equal(botanicalLayout('lilyTrail',68,1).count,1);
+assert.equal(botanicalLayout('lilyTrail',280,1).count,3);
 for(const botanicalStyle of ['bloom','vine']){const data=d.initialState();data.settings.botanicalStyle=botanicalStyle;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(data))).settings.botanicalStyle,botanicalStyle);}
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,botanicalStyle:'invalid'}}).settings.botanicalStyle,'vine');
 assert.equal(d.defaultSettings.flowerSize,.65);assert.equal(d.defaultSettings.flowerWidth,.75);

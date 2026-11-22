@@ -2,9 +2,13 @@ import {useLayoutEffect,useRef,useState} from 'react';
 import type {BotanicalModel} from './botanical-models';
 type Kind='rose'|'wild'|'lily'|'daisy'|'wheat';
 export function botanicalLayout(model:BotanicalModel,width:number,size:number){
- const length=Math.max(24,width-8),count=model==='twinLilies'?2:['roseVine','lilyTrail','meadow'].includes(model)?3:1;
- const scale=Math.min(Math.max(.25,Math.min(1.5,size)),length*(count===1?.45:.28)/58,1.15);
- return {length,count,scale,positions:Array.from({length:count},(_,i)=>length*(count===1?.6:count===2?.3+i*.4:.27+i*.28)),leaves:count===1?[.25,.83]:count===2?[.12,.77]:[.12,.43,.72]};
+ const length=Math.max(24,width-8),scale=Math.max(.25,Math.min(1.5,size));
+ const desired=model==='twinLilies'?2:['roseVine','lilyTrail','meadow'].includes(model)?3:1;
+ // Use a fixed physical motif size. Fit fewer motifs instead of shrinking them.
+ const margin=24*scale,gap=48*scale+12,available=Math.max(0,length-2*margin);
+ const count=Math.min(desired,Math.max(1,Math.floor(available/gap)+1));
+ const positions=Array.from({length:count},(_,i)=>count===1?length*.5:margin+i*available/(count-1));
+ return {length,count,scale,positions,leaves:count===1?[.15,.85]:count===2?[.1,.5,.9]:[.08,.36,.68,.94]};
 }
 function Leaf(){return <path d="M0 0Q5.1 -9 17 -4Q11.05 4 0 0"/>}
 function Bloom({kind}:{kind:Kind}){
