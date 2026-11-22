@@ -231,5 +231,5 @@ const finishKey=d.iso(d.todayDate()),finished=d.markAllComplete(d.initialState(f
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(finished):'yes'};
 const finishMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
 assert.ok(finishMarkup.includes('You’re done for today'));
-assert.ok(rhythmMarkup.includes('Through today'),'Current period summary clarifies denominator');
+assert.ok(!rhythmMarkup.includes('Through today'),'Progress summary omits scope text');
 console.log('Home refinements passed: skip today, unchanged history and tomorrow, excluded denominator, no-op guards and completed-day message.');

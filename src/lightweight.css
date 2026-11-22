@@ -359,7 +359,7 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .strike-save-bar{padding:18px 0 max(12px,env(safe-area-inset-bottom));background:var(--theme-page)}
 
 /* Shared type roles; the user's size preference scales each role once. */
-:root{--text-body:calc(16px * var(--font-scale,1));--text-label:calc(14px * var(--font-scale,1));--text-caption:calc(13px * var(--font-scale,1));--text-section:calc(18px * var(--font-scale,1));--text-title:calc(24px * var(--font-scale,1));--text-metric:calc(32px * var(--font-scale,1))}
+:root{--text-body:calc(16px * var(--font-scale,1));--text-label:calc(14px * var(--font-scale,1));--text-caption:calc(13px * var(--font-scale,1));--text-section:calc(16px * var(--font-scale,1));--text-title:calc(20px * var(--font-scale,1));--text-metric:calc(32px * var(--font-scale,1))}
 body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] :is(.settings-link,.setting-row,.settings-sheet-options button,.home-stream .home-checkin .label,.library-name,.starter-name){font-size:var(--text-body)!important;line-height:1.45}
 :root[data-theme] :is(.settings-link-value,.home-section-line .muted,.today-count,.botanical-choices button){font-size:var(--text-label)!important}
@@ -500,3 +500,12 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen] .app-navigation.bottom-navigation .navinner{height:58px;box-sizing:border-box;align-items:stretch;padding:3px!important;border:1px solid color-mix(in srgb,var(--theme-muted) 20%,var(--theme-page))!important;background:var(--theme-page)!important}
 :root[data-theme] .app-navigation.bottom-navigation .nav{height:100%;min-height:0!important;box-sizing:border-box}
 :root[data-theme] .app-navigation.bottom-navigation .nav.active{background:color-mix(in srgb,var(--theme-muted) 7%,var(--theme-page))!important}
+
+/* Header-free canvas and a clean scroll stop above the reserved footer. */
+:root[data-screen=list] .app{padding-top:max(12px,env(safe-area-inset-top))}
+:root[data-screen] .page-stage{margin-bottom:10px}
+:root[data-theme] .page-header h1{font-size:var(--text-title)!important}
+.settings-sheet-header h2{font-size:var(--text-section);font-weight:500}
+.welcome-panel h1{font-size:var(--text-title);line-height:1.3}
+
+.refined-rhythm .progress-legend .legend-upcoming{box-sizing:border-box;width:13px;min-width:13px;height:13px;border:2px dotted var(--status-rest-line);border-radius:3px}
