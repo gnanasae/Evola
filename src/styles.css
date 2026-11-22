@@ -1077,7 +1077,7 @@ body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
 .welcome-panel .welcome-primary{font-size:calc(15px * var(--font-scale,1))}
 @media(hover:hover){:root[data-theme] .welcome-panel .welcome-choice:hover{border-color:var(--theme-control-border)!important}}
 /* Settings is a dedicated page with its own header and back action. */
-:root[data-screen="settings"] :is(.header,.app-navigation,#navSentinel){display:none!important}
+:root[data-screen="settings"] :is(.header,#navSentinel){display:none!important}
 :root[data-screen="settings"] .app{padding-top:max(16px,env(safe-area-inset-top))}
 :root[data-screen="settings"] .settings-card{margin:0;min-height:calc(100dvh - 44px);border:0;border-radius:0;padding:12px 9px 24px;background:transparent}
 .settings-card>.head{gap:16px;align-items:center}

@@ -58,8 +58,8 @@ export function Settings({onBack,onWelcome}:{onBack:()=>void;onWelcome:()=>void}
  const file=useRef<HTMLInputElement>(null),container=useRef<HTMLElement>(null),restore=useRef('');
  useEffect(()=>{document.title=({main:'App Setting',data:'Data & backup',notifications:'Notifications',strike:'Strike effects'}[page])+' · Evola';},[page]);
  const change=<K extends keyof Preferences>(key:K,value:Preferences[K],message:string)=>{if(s[key]===value)return;update(d=>({...d,settings:{...d.settings,[key]:value}}));announce(message);};
- const open=(next:typeof page,label:string)=>{restore.current=label;setPage(next);window.scrollTo(0,0);};
- const back=()=>{if(page==='main'){onBack();return;}setPage('main');window.scrollTo(0,0);requestAnimationFrame(()=>container.current?.querySelector<HTMLButtonElement>(`[data-setting-link="${restore.current}"]`)?.focus({preventScroll:true}));};
+ const open=(next:typeof page,label:string)=>{restore.current=label;setPage(next);container.current?.closest('.page-stage')?.scrollTo({top:0});};
+ const back=()=>{if(page==='main'){onBack();return;}setPage('main');container.current?.closest('.page-stage')?.scrollTo({top:0});requestAnimationFrame(()=>container.current?.querySelector<HTMLButtonElement>(`[data-setting-link="${restore.current}"]`)?.focus({preventScroll:true}));};
  useBackSwipe(!sheet,back);
  const row=(label:string,value:string,action:()=>void,id?:string)=><button type="button" className="settings-link" data-setting-link={label} id={id} onClick={action}><span>{label}</span><span className="settings-link-value">{value}</span><Icon name="chevron-right"/></button>;
  const choose=(label:string,value:string,options:Choice[],select:(v:string)=>void)=>setSheet({label,value,options,select});
