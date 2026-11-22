@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import type { Period } from './domain';
 import { calendarStatus, dateFrom, dayStatus, iso, longDate, range, scheduled, stats, totalStats } from './domain';
 import { useApp } from './store';
-import { bucketIndexForDate, bucketStatus, calendarMonth, monthOffset, progressBuckets, rhythmRangeLabel } from './progress-chart';
+import { bucketIndexForDate, bucketStatus, calendarMonth, monthOffset, progressBuckets, rhythmRangeLabel, shiftProgressDate } from './progress-chart';
 import { PeriodPicker } from './PeriodPicker';
 import { Icon, StatusBox } from './ui';
 
@@ -25,13 +25,21 @@ export function Progress({active}:{active:boolean}){
   const weekLabels=data.settings.weekStart==='sunday'?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S'];
   const switchPeriod=(next:Period)=>{setPeriod(next);setSelectionMode('day');setChartActive(true);setExpanded(false);setPicker(false);};
   const chooseDate=(key:string,mode:'day'|'range'='day')=>{const date=dateFrom(key);if(!Number.isFinite(date.getTime())||iso(date)!==key)return;setSelected(key);setSelectionMode(mode);setChartActive(true);setExpanded(false);setPicker(false);setCalendarOffset(monthOffset(today,date));};
+  const showToday=selectionMode==='range'||selected!==dayKey||calendarOffset!==0;
+  const moveRhythm=(delta:number)=>chooseDate(iso(shiftProgressDate(selectedDay,period,delta)));
   const moveCalendar=(delta:number)=>{setCalendarOffset(old=>delta>0?Math.min(0,old+delta):old+delta);setExpanded(false);setPicker(false);};
   const dateLabel=(date:Date)=>{const st=stats(data,date);return longDate(date)+', '+(iso(date)>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled');};
   const chartDetail=chartBucket?(period==='week'?compactDay(chartBucket.start):period==='year'?chartBucket.start.toLocaleDateString('en-GB',{month:'long'}):rhythmRangeLabel(chartBucket.start,chartBucket.end,'week'))+' · '+(chartBucket.future?'Upcoming':chartBucket.total?`${chartBucket.done} of ${chartBucket.total}`:'Not scheduled'):'';
 
   return <section className="card unified-progress-card progress-dashboard refined-rhythm" data-progress-view={period}>
     <section className="rhythm-card" aria-label="Rhythm overview">
-      <div className="dashboard-title-row"><div className="rhythm-title-lockup"><Icon name="rhythm-chart"/><div><h1>Rhythm</h1><p className="rhythm-range">{rhythmRangeLabel(r.start,r.end,period)}</p></div></div><PeriodPicker value={period} onChange={switchPeriod}/></div>
+      <div className="dashboard-title-row"><div className="rhythm-title-lockup"><Icon name="rhythm-chart"/><div><h1>Rhythm</h1></div></div><PeriodPicker value={period} onChange={switchPeriod}/></div>
+      <div className="calendar-month-nav rhythm-period-nav">
+        <button className="calendar-month-arrow" type="button" aria-label={'Previous '+period} onClick={()=>moveRhythm(-1)}><Icon name="chevron-left"/></button>
+        <span className="rhythm-period-label">{rhythmRangeLabel(r.start,r.end,period)}</span>
+        <button className="calendar-month-arrow next" type="button" aria-label={'Next '+period} disabled={r.end>=today} onClick={()=>moveRhythm(1)}><Icon name="chevron-left"/></button>
+      </div>
+      {showToday&&<button className="calendar-current" type="button" aria-label="Return Rhythm to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
       <section className="dashboard-rhythm" aria-label="Completion rhythm">
         <div className={'dashboard-bars '+(period==='year'?'annual-bars':'')} style={{'--bucket-count':buckets.length} as CSSProperties}>
           {buckets.map((bucket,index)=>{const status=bucketStatus(bucket,today),pressed=index===chartIndex;
@@ -52,7 +60,7 @@ export function Progress({active}:{active:boolean}){
         <button className="calendar-month-label" type="button" aria-label="Choose calendar date" aria-expanded={picker} aria-controls="calendarDatePicker" onClick={()=>setPicker(v=>!v)}><strong>{calendarStart.toLocaleDateString('en-GB',{month:'long'})}</strong><span>{calendarStart.getFullYear()}</span></button>
         <button className="calendar-month-arrow next" type="button" aria-label="Next month" disabled={calendarOffset>=0} onClick={()=>moveCalendar(1)}><Icon name="chevron-left"/></button>
       </div>
-      {(selectionMode==='range'||selected!==dayKey||calendarOffset!==0)&&<button className="calendar-current" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
+      {showToday&&<button className="calendar-current" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
       {picker&&<form className="calendar-date-entry" onSubmit={e=>{e.preventDefault();if(dateEntry.current?.value)chooseDate(dateEntry.current.value);}}><label htmlFor="calendarDatePicker">Choose date</label><div className="calendar-date-controls"><input ref={dateEntry} type="date" id="calendarDatePicker" aria-label="Calendar date" defaultValue={selected} required/><button type="submit">Go</button></div></form>}
       <div className="cal">{weekLabels.map((label,index)=><div className="dow" key={index}>{label}</div>)}{Array.from({length:monthBlank},(_,index)=><span key={'blank'+index}/>)}{Array.from({length:calendarEnd.getDate()},(_,index)=>{const date=new Date(calendarStart.getFullYear(),calendarStart.getMonth(),index+1,12),key=iso(date),status=calendarStatus(data,date,today),inRange=selectionMode==='range'&&!!chartBucket&&date>=chartBucket.start&&date<=chartBucket.end,daySelected=selectionMode==='day'&&selected===key;return <button type="button" key={key} className={`date ${status} ${daySelected?'selected':''} ${inRange?'range-selected':''}`} aria-label={dateLabel(date)} aria-pressed={inRange||daySelected} aria-current={key===dayKey?'date':undefined} onClick={()=>chooseDate(key)}><span>{date.getDate()}</span>{status==='missed'&&<small className="missed-mark" aria-hidden="true">×</small>}</button>;})}</div>
       <div className="progress-legend" aria-label="Progress colors"><span><i className="legend-completed"/>Completed</span><span><i className="legend-partial"/>Partial</span><span><i className="legend-missed" aria-hidden="true">×</i>Missed</span><span><i className="legend-rest"/>Not scheduled</span></div>

@@ -26,3 +26,11 @@ export function rhythmRangeLabel(start:Date,end:Date,period:Period){
   if(start.getFullYear()!==end.getFullYear())return start.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' – '+end.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   return (start.getMonth()===end.getMonth()?start.getDate()+'–'+short(end):short(start)+' – '+short(end))+' '+end.getFullYear();
 }
+
+// Preserve the selected day where possible, clamping short months and leap years.
+export function shiftProgressDate(date:Date,period:Period,delta:number){
+  if(period==='week')return addDays(date,delta*7);
+  const target=new Date(date.getFullYear()+(period==='year'?delta:0),date.getMonth()+(period==='month'?delta:0),1,12);
+  target.setDate(Math.min(date.getDate(),new Date(target.getFullYear(),target.getMonth()+1,0,12).getDate()));
+  return target;
+}

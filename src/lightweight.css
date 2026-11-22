@@ -428,3 +428,16 @@ body{font-size:var(--text-body);line-height:1.45}
 .app,.welcome-flow{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 :is(.app,.welcome-flow) :is(input,textarea,[contenteditable=true]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .add-library,.welcome-panel{touch-action:pan-y pinch-zoom}
+
+/* Matching compact period navigation and conditional reset in both progress cards. */
+.refined-rhythm .rhythm-period-nav{margin:8px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.refined-rhythm .rhythm-period-label{text-align:center;color:var(--theme-muted);font-size:calc(14px * var(--font-scale,1));line-height:1.4}
+.refined-rhythm :is(.rhythm-card,.activity-calendar-card)>.calendar-current{display:block;min-height:44px;margin:0 auto 4px;padding:8px 16px;border:0;background:transparent;color:var(--theme-accent);font-size:calc(14px * var(--font-scale,1));border-radius:8px}
+.refined-rhythm .calendar-current:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+@media(hover:hover) and (pointer:fine){.refined-rhythm .calendar-current:hover{background:var(--theme-soft)}}
+:root[data-theme] .refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:transparent!important;box-shadow:inset 0 0 0 1px var(--status-rest-line)!important;opacity:1}
+
+/* Upcoming is visually distinct from a solid not-scheduled outline. */
+:root[data-theme] .refined-rhythm .dashboard-bar.upcoming .dashboard-bar-track{background:transparent!important;box-shadow:none!important;border:1px dotted var(--status-rest-line);opacity:.55}
+:root[data-theme] .refined-rhythm .cal .date.future{background:transparent!important;box-shadow:none!important;border:1px dotted var(--status-rest-line)!important}
+:root[data-theme] .refined-rhythm .cal .date.future.selected{outline:1px solid var(--theme-accent);outline-offset:1px}
