@@ -95,7 +95,7 @@ const {Home,AppProvider}=await import('../.test-build/react-test.js');
 const hostile=fixture();hostile.habits[0].name='<img src=x onerror=alert(1)>';
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(hostile):'yes'};globalThis.location={search:''};
 const markup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
-assert.ok(!markup.includes('<img src=x'));assert.ok(markup.includes('&lt;img'));assert.ok(markup.includes('Today'));assert.ok(!markup.includes('>Manage<'));assert.ok(markup.includes('Add activity'));
+assert.ok(!markup.includes('<img src=x'));assert.ok(markup.includes('&lt;img'));assert.ok(markup.includes('Today'));assert.ok(!markup.includes('>Manage<'));assert.ok(!markup.includes('home-add-icon'),'Home add action lives in the bottom navigation');
 console.log(`React migration checks passed: ${parityDays} daily parity cases, weekly/monthly/yearly parity, immutable CRUD/history, storage migration, validation, duplicates, drag geometry, swipe guards and escaped React rendering.`);
 
 await build({entryPoints:['src/row-gestures.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/row-gestures.js'});
