@@ -26,6 +26,7 @@ export function AppProvider({children}:{children:ReactNode}){
     root.style.setProperty('--font-scale',String(fontScales[s.fontSize]));
     root.style.setProperty('--app-font',fontChoices.find(f=>f.value===s.fontStyle)!.font);
     root.style.setProperty('--flower-width',s.flowerWidth+'px');
+    root.style.setProperty('--flower-size',String(s.flowerSize));
     const icon=appIcons[s.appIcon]??appIcons.sprout;
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png';link.type='image/png';});
     const apple=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');if(apple)apple.href=icon.path+'/icon-180.png';

@@ -6,6 +6,8 @@ import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
+for(const size of [.75,1,1.25,1.5]){const state=d.initialState();state.settings.flowerSize=size;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerSize,size);assert.ok(validateState(state));}
+for(const [value,expected] of [[-2,.75],[9,1.5],['bad',1],[undefined,1]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerSize:value}}).settings.flowerSize,expected);
 for(const width of [.75,1.25,2,3]){const state=d.initialState();state.settings.flowerWidth=width;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerWidth,width);assert.ok(validateState(state));}
 for(const [value,expected] of [[-5,.75],[100,3],['bad',1.25],[undefined,1.25]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerWidth:value}}).settings.flowerWidth,expected);
 for(const fontStyle of ['system','outfit','rounded','serif','manrope','dmSans'])for(const fontSize of ['small','standard','large','extra']){const state=d.initialState();state.settings.fontStyle=fontStyle;state.settings.fontSize=fontSize;assert.ok(validateState(state));assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.fontStyle,fontStyle);assert.equal(d.normalizeState(state).settings.fontSize,fontSize);}

@@ -376,3 +376,7 @@ body{font-size:var(--text-body);line-height:1.45}
  :root[data-theme] .home-stream .home-activity:not(.done):not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
  :root[data-theme][data-completion-style=strike] .home-stream .home-activity:not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
 }
+
+/* Independent bloom scale; SVG outlines remain non-scaling. */
+.botanical-sprig{transform:translateX(-50%) scale(var(--flower-size,1))}
+.botanical-sprig.is-down{transform:translateX(-50%) rotate(180deg) scale(var(--flower-size,1))}
