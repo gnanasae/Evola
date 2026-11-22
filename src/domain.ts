@@ -15,7 +15,7 @@ export interface Habit extends Schedule {
 export interface Settings {
   reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
   completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
-  strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;
+  strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
 export type Period = 'week'|'month'|'year';
@@ -26,7 +26,7 @@ export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
 export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
 export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
-export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:1.25,flowerSize:1};
+export const defaultSettings:Settings={reminders:true,summary:false,weekStart:'monday',timeFormat:'12',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>name.toLocaleLowerCase()===h.name.trim().toLocaleLowerCase()));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
@@ -42,8 +42,9 @@ export function normalizeState(data:AppState):AppState {
   if(!fontChoices.some(f=>f.value===s.fontStyle))s.fontStyle='system';
   if(!['small','standard','large','extra'].includes(s.fontSize))s.fontSize='standard';
   s.strikeWidth=Math.max(1,Math.min(5,Number(s.strikeWidth)||2));
-  s.flowerSize=Math.max(.75,Math.min(1.5,Number(s.flowerSize)||1));
-  s.flowerWidth=Math.max(.75,Math.min(3,Number(s.flowerWidth)||1.25));
+  s.flowerSize=Math.max(.25,Math.min(1.5,Number(s.flowerSize)||.65));
+  if(!['bloom','vine'].includes(s.botanicalStyle))s.botanicalStyle='vine';
+  s.flowerWidth=Math.max(.5,Math.min(3,Number(s.flowerWidth)||.75));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
   return {...data,settings:s};
 }

@@ -380,3 +380,9 @@ body{font-size:var(--text-body);line-height:1.45}
 /* Independent bloom scale; SVG outlines remain non-scaling. */
 .botanical-sprig{transform:translateX(-50%) scale(var(--flower-size,1))}
 .botanical-sprig.is-down{transform:translateX(-50%) rotate(180deg) scale(var(--flower-size,1))}
+/* Shared responsive vector artwork for Home and strike previews. */
+.botanical-natural{height:64px}
+.botanical-natural .botanical-art{display:block;width:100%;height:64px;overflow:visible;stroke-width:var(--flower-width,.75px)}
+.botanical-natural .botanical-art :is(path,circle){vector-effect:non-scaling-stroke}
+.botanical-choice-art{height:54px}
+.botanical-choice-art .botanical-natural{top:50%}

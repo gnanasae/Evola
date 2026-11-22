@@ -7,9 +7,9 @@ await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
 for(const size of [.75,1,1.25,1.5]){const state=d.initialState();state.settings.flowerSize=size;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerSize,size);assert.ok(validateState(state));}
-for(const [value,expected] of [[-2,.75],[9,1.5],['bad',1],[undefined,1]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerSize:value}}).settings.flowerSize,expected);
+for(const [value,expected] of [[-2,.25],[9,1.5],['bad',.65],[undefined,.65]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerSize:value}}).settings.flowerSize,expected);
 for(const width of [.75,1.25,2,3]){const state=d.initialState();state.settings.flowerWidth=width;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerWidth,width);assert.ok(validateState(state));}
-for(const [value,expected] of [[-5,.75],[100,3],['bad',1.25],[undefined,1.25]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerWidth:value}}).settings.flowerWidth,expected);
+for(const [value,expected] of [[-5,.5],[100,3],['bad',.75],[undefined,.75]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerWidth:value}}).settings.flowerWidth,expected);
 for(const fontStyle of ['system','outfit','rounded','serif','manrope','dmSans'])for(const fontSize of ['small','standard','large','extra']){const state=d.initialState();state.settings.fontStyle=fontStyle;state.settings.fontSize=fontSize;assert.ok(validateState(state));assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.fontStyle,fontStyle);assert.equal(d.normalizeState(state).settings.fontSize,fontSize);}
 const legacyFonts=d.initialState();delete legacyFonts.settings.fontStyle;delete legacyFonts.settings.fontSize;assert.equal(d.normalizeState(legacyFonts).settings.fontStyle,'system');assert.equal(d.normalizeState(legacyFonts).settings.fontSize,'standard');assert.equal(d.normalizeState({...legacyFonts,settings:{...legacyFonts.settings,fontStyle:'bad',fontSize:'bad'}}).settings.fontSize,'standard');
 const {dropTarget,swipeDirection}=await import('../.test-build/hooks.js');
@@ -66,6 +66,15 @@ const React=await import('react'),{renderToStaticMarkup}=await import('react-dom
 const {BotanicalStrike}=await import('../.test-build/BotanicalStrike.js'),{botanicalModels}=await import('../.test-build/botanical-models.js');
 assert.equal(Object.keys(botanicalModels).length,9);
 const botanicalMarkup=new Set();for(const model of Object.keys(botanicalModels)){const state=d.initialState();state.settings.strikeStyle='botanical';state.settings.botanicalModel=model;assert.ok(validateState(state));const restored=d.normalizeState(JSON.parse(JSON.stringify(state)));assert.equal(restored.settings.botanicalModel,model);assert.equal(restored.settings.strikeStyle,'botanical');const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model}));assert.ok(html.includes('botanical-vine'));assert.ok(html.includes('aria-hidden="true"'));botanicalMarkup.add(html);}assert.equal(botanicalMarkup.size,9,'Each selected flower model has distinct artwork');
+const {botanicalLayout}=await import('../.test-build/BotanicalStrike.js');
+for(const model of Object.keys(botanicalModels))for(const width of [60,100,180,320])for(const size of [.25,.65,1.5]){
+ const layout=botanicalLayout(model,width,size);assert.ok(layout.scale>0);assert.ok(layout.scale<=size);
+ for(let i=1;i<layout.positions.length;i++)assert.ok(layout.positions[i]-layout.positions[i-1]>48*layout.scale,'Adjacent flowers retain space');
+ for(const botanicalStyle of ['bloom','vine']){const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model,size,botanicalStyle}));assert.equal(html.includes('class="botanical-leaf"'),botanicalStyle==='vine');}
+}
+for(const botanicalStyle of ['bloom','vine']){const data=d.initialState();data.settings.botanicalStyle=botanicalStyle;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(data))).settings.botanicalStyle,botanicalStyle);}
+assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,botanicalStyle:'invalid'}}).settings.botanicalStyle,'vine');
+assert.equal(d.defaultSettings.flowerSize,.65);assert.equal(d.defaultSettings.flowerWidth,.75);
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,botanicalModel:'bad'}}).settings.botanicalModel,'classicRose');
 console.log('Botanical choices passed: nine distinct models, backup persistence and invalid/legacy normalization.');
 await build({stdin:{contents:'export {Home} from "./src/Activities";export {AppProvider} from "./src/store";',resolveDir:process.cwd(),loader:'tsx'},bundle:true,platform:'node',format:'esm',outfile:'.test-build/react-test.js',packages:'external',jsx:'automatic'});
