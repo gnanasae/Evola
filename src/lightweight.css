@@ -415,3 +415,8 @@ body{font-size:var(--text-body);line-height:1.45}
 .home-bulk-menu svg{width:18px;height:18px}
 .home-bulk-menu:not([open]){display:none}
 @media(hover:hover) and (pointer:fine){.home-more-action:not(:disabled):hover,.home-bulk-menu>button:hover{background:var(--theme-picked)}}
+
+/* Reserve horizontal drags for page navigation while retaining native vertical scrolling. */
+:root[data-screen=list] .page-stage{touch-action:pan-y pinch-zoom}
+:root[data-screen=list] :is(.dashboard-bar,.activity-calendar-card .date){touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.page-stage.is-page-swiping :is(.dashboard-bar,.date){transition:none!important}

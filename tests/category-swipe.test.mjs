@@ -23,3 +23,20 @@ clean.forEach(f=>f());useBackSwipe(true,()=>back++);const cleanup=effects.pop()(
 category=1;back=0;useSwipe(true,d=>category=Math.max(0,Math.min(2,category+d)),'.welcome-panel');useBackSwipe(true,()=>back++,true,'.welcome-panel');const welcomeClean=effects.splice(0).map(f=>f());swipe(240,100);swipe(100,240);assert.equal(category,1,'Welcome supports both category directions');assert.equal(back,0);swipe(10,180);assert.equal(back,1,'Welcome edge swipe returns to its introduction');assert.equal(category,1);welcomeClean.forEach(f=>f());
 console.log('Category/back gesture integration passed: both category directions, edge priority, vertical scrolling, boundaries and other-page Back.');
 const phases=[];let transitions=0;useSwipe(true,()=>transitions++,'.add-library',(dx,phase)=>phases.push({dx,phase}));const motionClean=effects.pop()();swipe(240,100);assert.ok(phases.some(p=>p.phase==='move'&&p.dx===-140),'Horizontal swipe reports movement before release');assert.equal(phases.at(-1).phase,'end');assert.equal(transitions,1);swipe(200,200,400);assert.equal(phases.at(-1).phase,'cancel','Vertical scrolling resets swipe feedback');assert.equal(transitions,1);document.emit('pointerdown',event(200));document.emit('pointermove',event(160));document.emit('pointercancel',event(160));assert.equal(phases.at(-1).phase,'cancel');motionClean();
+
+// Progress dates and bars accept page swipes; controls and vertical scrolling retain their roles.
+target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date'?target:null;
+let pageChanges=0;const pagePhases=[];
+useSwipe(true,()=>pageChanges++,'.page-stage',(dx,phase)=>pagePhases.push({dx,phase}));const pointerPageClean=effects.pop()();
+swipe(100,240);assert.equal(pageChanges,1,'Swipe starting on a chart/date button navigates');assert.equal(pagePhases.at(-1).phase,'commit','Accepted page gesture does not bounce back first');
+swipe(100,102,350);assert.equal(pageChanges,1);pointerPageClean();
+globalThis.TouchEvent=class {};
+useSwipe(true,()=>pageChanges++,'.page-stage',(dx,phase)=>pagePhases.push({dx,phase}));const touchPageClean=effects.pop()();
+function touch(type,x,y=200){const point={identifier:7,clientX:x,clientY:y};const e={target,touches:type==='touchend'?[]:[point],changedTouches:[point],cancelable:true,defaultPrevented:false,preventDefault(){this.defaultPrevented=true}};document.emit(type,e);return e;}
+touch('touchstart',100);document.emit('pointercancel',event(100));touch('touchmove',245);const touchRelease=touch('touchend',245);assert.equal(pageChanges,2,'Native touch survives browser pointer cancellation');assert.ok(touchRelease.defaultPrevented,'Swiping a calendar date cannot also select it');
+touch('touchstart',100);const vertical=touch('touchmove',104,360);touch('touchend',104,360);assert.ok(!vertical.defaultPrevented,'Native vertical scrolling remains unblocked');assert.equal(pageChanges,2);
+touch('touchstart',220);touch('touchmove',70);touch('touchend',70);assert.equal(pageChanges,3,'Both main-page directions work with native touch');
+target.closest=selector=>selector==='.page-stage'||selector==='button'?target:null;
+touch('touchstart',100);touch('touchmove',245);touch('touchend',245);assert.equal(pageChanges,3,'Other button controls are not swipe surfaces');
+touchPageClean();delete globalThis.TouchEvent;
+console.log('Main page swipes passed: chart/date starts, commit feedback, native touch, cancellation, tap suppression and vertical scrolling.');
