@@ -468,3 +468,14 @@ body{font-size:var(--text-body);line-height:1.45}
 /* Do not multiply the shared stroke opacity by the old future-column fade. */
 :root[data-theme] .refined-rhythm .dashboard-bar.upcoming{opacity:1}
 :root[data-theme] .refined-rhythm .dashboard-bar.upcoming .dashboard-bar-label{color:var(--theme-muted)}
+
+/* Final shared dash paint: no fading or inherited SVG sizing differences. */
+:root[data-theme] .refined-rhythm .upcoming-outline{opacity:1;stroke:var(--status-rest-line);stroke-width:1.5px;stroke-dasharray:6px 4px;stroke-linecap:butt;overflow:visible}
+:root[data-theme] .refined-rhythm .upcoming-outline rect{stroke:inherit;stroke-width:inherit;stroke-dasharray:inherit;stroke-linecap:inherit;vector-effect:non-scaling-stroke}
+:root[data-theme] .unified-progress-card.refined-rhythm .activity-calendar-card .progress-legend{justify-content:flex-start;gap:12px;overflow-x:auto;max-width:100%;margin-inline:0}
+:root[data-theme] .refined-rhythm .progress-legend>span{flex-direction:row;gap:4px;align-items:center}
+.refined-rhythm .progress-legend .legend-upcoming{width:16px;min-width:16px;height:10px}
+
+/* An opaque full-width dock masks scrolling controls, including rounded corners. */
+.strike-preview-dock{position:sticky;top:0;z-index:5;isolation:isolate;background:var(--theme-page);padding:8px 0 12px}
+.strike-preview-dock .strike-preview-box{position:relative;top:auto;z-index:auto;background:var(--theme-page)}
