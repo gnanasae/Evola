@@ -9,8 +9,8 @@ export function useToday(){
 }
 export function useFocus(ref:RefObject<HTMLElement|null>,key:unknown){useEffect(()=>{ref.current?.focus({preventScroll:true});},[ref,key]);}
 export function swipeDirection(dx:number,dy:number,elapsed:number){return Math.abs(dx)>=64&&Math.abs(dx)>=Math.abs(dy)*1.5&&elapsed<=1200?(dx<0?1:-1):0;}
-export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region='.page-stage'){
-  const callback=useRef(onSwipe);callback.current=onSwipe;
+export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region='.page-stage',onProgress?:(dx:number,phase:'move'|'end'|'cancel')=>void){
+  const callback=useRef(onSwipe);callback.current=onSwipe;const progress=useRef(onProgress);progress.current=onProgress;
   useEffect(()=>{
     if(!enabled)return;
     let swipe:{id:number;x:number;y:number;time:number;locked:boolean}|null=null,blocked=0;
@@ -25,13 +25,13 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
       if(target.closest('select,textarea,summary,a,.drag-handle,.page-header,.settings-header,form'))return;
       if(target.closest('input')&&!(categoryScreen&&target.matches('input[type=checkbox]')&&target.closest('.welcome-choice,.library-choice')))return;
       if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(categoryScreen&&target.closest('.starter-categories')))return;
-      blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
+      progress.current?.(0,'cancel');blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
     };
-    const move=(e:PointerEvent)=>{if(e.defaultPrevented||document.querySelector('.home-dragging,.actions-open')){swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked&&e.cancelable)e.preventDefault();};
-    const up=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const last=swipe;swipe=null;if(!last.locked)return;blocked=Date.now()+450;const direction=swipeDirection(e.clientX-last.x,e.clientY-last.y,Date.now()-last.time);if(direction)callback.current(direction);};
-    const cancel=()=>{swipe=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
+    const move=(e:PointerEvent)=>{if(e.defaultPrevented||document.querySelector('.home-dragging,.actions-open')){if(swipe)progress.current?.(0,'cancel');swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){progress.current?.(0,'cancel');swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked){progress.current?.(dx,'move');if(e.cancelable)e.preventDefault();}};
+    const up=(e:PointerEvent)=>{if(!swipe||e.pointerId!==swipe.id)return;const last=swipe;swipe=null;progress.current?.(e.clientX-last.x,'end');if(!last.locked)return;blocked=Date.now()+450;const direction=swipeDirection(e.clientX-last.x,e.clientY-last.y,Date.now()-last.time);if(direction)callback.current(direction);};
+    const cancel=()=>{progress.current?.(0,'cancel');swipe=null;};const click=(e:MouseEvent)=>{if(Date.now()<blocked){e.preventDefault();e.stopImmediatePropagation();}};
     document.addEventListener('pointerdown',down);document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);document.addEventListener('click',click,true);window.addEventListener('blur',cancel);
-    return()=>{document.removeEventListener('pointerdown',down);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('click',click,true);window.removeEventListener('blur',cancel);};
+    return()=>{progress.current?.(0,'cancel');document.removeEventListener('pointerdown',down);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);document.removeEventListener('click',click,true);window.removeEventListener('blur',cancel);};
   },[enabled,region]);
 }
 export interface RowGeometry {id:number;top:number;bottom:number;left:number;right:number}

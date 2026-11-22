@@ -357,3 +357,22 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .strike-controls output{font-variant-numeric:tabular-nums;color:var(--theme-accent)}
 .strike-controls input[type=range]{display:block;width:100%;min-height:44px;accent-color:var(--theme-accent);margin:0}
 .strike-save-bar{padding:18px 0 max(12px,env(safe-area-inset-bottom));background:var(--theme-page)}
+
+/* Shared type roles; the user's size preference scales each role once. */
+:root{--text-body:calc(16px * var(--font-scale,1));--text-label:calc(14px * var(--font-scale,1));--text-caption:calc(13px * var(--font-scale,1));--text-section:calc(18px * var(--font-scale,1));--text-title:calc(24px * var(--font-scale,1));--text-metric:calc(32px * var(--font-scale,1))}
+body{font-size:var(--text-body);line-height:1.45}
+:root[data-theme] :is(.settings-link,.setting-row,.settings-sheet-options button,.home-stream .home-checkin .label,.library-name,.starter-name){font-size:var(--text-body)!important;line-height:1.45}
+:root[data-theme] :is(.settings-link-value,.home-section-line .muted,.today-count,.botanical-choices button){font-size:var(--text-label)!important}
+:root[data-theme] :is(.home-section-line h2,.starter-section-head h2){font-size:var(--text-section)!important;font-weight:500;line-height:1.3}
+:root[data-theme] :is(.page-header h1,.settings-header h1,.rhythm-card h1){font-size:var(--text-title)!important;line-height:1.25}
+:root[data-theme] .home-rate{font-size:var(--text-metric)!important}
+.page-stage.is-page-swiping{will-change:transform}
+.home-stream .home-checkin{-webkit-tap-highlight-color:transparent}
+.home-stream .home-touch-contact:not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin:before,.page-stage.is-page-swiping .home-activity:not(.completion-transition) .home-checkin:before{opacity:0!important;transition:none!important}
+:root[data-theme] .home-stream .home-touch-contact:not(.done):not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
+:root[data-theme][data-completion-style=strike] .home-stream .home-touch-contact:not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
+@media(hover:none),(pointer:coarse){
+ .home-stream .home-activity:not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin:before{opacity:0!important;transition:none!important}
+ :root[data-theme] .home-stream .home-activity:not(.done):not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
+ :root[data-theme][data-completion-style=strike] .home-stream .home-activity:not(.completion-transition):not(.home-dragging):not(.actions-open) .home-checkin{background:transparent!important}
+}
