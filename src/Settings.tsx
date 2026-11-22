@@ -52,7 +52,7 @@ function NotificationPreferences(){
  const {data}=useApp();
  return <><p className="notification-coming-soon" role="note">Coming soon</p><p className="muted notification-note">Notifications are not available yet. Your saved preferences are kept for a future update.</p><Switch label="Daily reminders" checked={data.settings.reminders} disabled onChange={()=>{}}/><Switch label="Daily summary" checked={data.settings.summary} disabled onChange={()=>{}}/></>;
 }
-export function Settings({onBack,onWelcome}:{onBack:()=>void;onWelcome:()=>void}){
+export function Settings({onBack,onWelcome,onMainChange}:{onBack:()=>void;onWelcome:()=>void;onMainChange?:(ready:boolean)=>void}){
  const {data,update,announce}=useApp(),s=data.settings;
  const [page,setPage]=useState<'main'|'data'|'notifications'|'strike'>('main'),[sheet,setSheet]=useState<Sheet|null>(null),[reset,setReset]=useState(false),[backupMessage,setBackupMessage]=useState('');
  const file=useRef<HTMLInputElement>(null),container=useRef<HTMLElement>(null),restore=useRef('');
@@ -60,7 +60,8 @@ export function Settings({onBack,onWelcome}:{onBack:()=>void;onWelcome:()=>void}
  const change=<K extends keyof Preferences>(key:K,value:Preferences[K],message:string)=>{if(s[key]===value)return;update(d=>({...d,settings:{...d.settings,[key]:value}}));announce(message);};
  const open=(next:typeof page,label:string)=>{restore.current=label;setPage(next);container.current?.closest('.page-stage')?.scrollTo({top:0});};
  const back=()=>{if(page==='main'){onBack();return;}setPage('main');container.current?.closest('.page-stage')?.scrollTo({top:0});requestAnimationFrame(()=>container.current?.querySelector<HTMLButtonElement>(`[data-setting-link="${restore.current}"]`)?.focus({preventScroll:true}));};
- useBackSwipe(!sheet,back);
+ useEffect(()=>{onMainChange?.(page==='main'&&!sheet);},[page,sheet,onMainChange]);
+ useBackSwipe(!sheet&&page!=='main',back);
  const row=(label:string,value:string,action:()=>void,id?:string)=><button type="button" className="settings-link" data-setting-link={label} id={id} onClick={action}><span>{label}</span><span className="settings-link-value">{value}</span><Icon name="chevron-right"/></button>;
  const choose=(label:string,value:string,options:Choice[],select:(v:string)=>void)=>setSheet({label,value,options,select});
  const select=<K extends keyof Preferences>(label:string,key:K,options:Choice[])=>row(label,options.find(o=>o.value===s[key])?.name??'',()=>choose(label,String(s[key]),options,v=>change(key,v as Preferences[K],label+' changed to '+options.find(o=>o.value===v)?.name+'.')));
