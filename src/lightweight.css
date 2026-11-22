@@ -453,7 +453,7 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .refined-rhythm .progress-legend{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;font-size:calc(11px * var(--font-scale,1));white-space:nowrap;overflow-x:auto}
 .refined-rhythm .progress-legend>span{flex:0 0 auto;gap:4px}
 .refined-rhythm .progress-legend .legend-upcoming{position:relative;display:inline-block;width:10px;min-width:10px;height:10px;flex-shrink:0;background:transparent}
-.refined-rhythm .progress-legend .legend-upcoming .upcoming-outline rect{rx:2px;ry:2px;stroke-dasharray:3px 2px}
+.refined-rhythm .progress-legend .legend-upcoming .upcoming-outline rect{rx:2px;ry:2px}
 
 /* A single row of five labeled keys fits phones without clipping labels. */
 .refined-rhythm .progress-legend>span{flex-direction:column;align-items:center;gap:5px}
@@ -464,3 +464,7 @@ body{font-size:var(--text-body);line-height:1.45}
 
 :root[data-theme] .unified-progress-card.refined-rhythm .activity-calendar-card .progress-legend{gap:6px;font-size:calc(11px * var(--font-scale,1));max-width:none}
 @media(max-width:360px){:root[data-theme] .unified-progress-card.refined-rhythm .activity-calendar-card .progress-legend{gap:2px}}
+
+/* Do not multiply the shared stroke opacity by the old future-column fade. */
+:root[data-theme] .refined-rhythm .dashboard-bar.upcoming{opacity:1}
+:root[data-theme] .refined-rhythm .dashboard-bar.upcoming .dashboard-bar-label{color:var(--theme-muted)}
