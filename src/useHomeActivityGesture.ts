@@ -5,12 +5,13 @@ import { homeDropLayout } from './homeDropLayout';
 export const HOME_MENU_DELAY=550;
 export const HOME_DRAG_DELAY=1150;
 type Slot={peer:HTMLElement;rect:{top:number;bottom:number;left:number;right:number}};
-type Press={id:number;x:number;y:number;lastY:number;lastX:number;lastTime:number;velocity:number;scroll:number;slots:Slot[];origin:{top:number;bottom:number;left:number;right:number};phase:'press'|'menu'|'scroll'|'drag';target:number|null;capture:HTMLElement};
+type Press={source:'pointer'|'touch';id:number;x:number;y:number;lastY:number;lastX:number;lastTime:number;velocity:number;scroll:number;slots:Slot[];origin:{top:number;bottom:number;left:number;right:number};phase:'press'|'menu'|'scroll'|'drag';target:number|null;capture:HTMLElement};
 export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,options:{enabled:boolean;onMenu:(open:boolean)=>void;onMove:(target:number)=>void}){
  const callbacks=useRef(options);callbacks.current=options;
  const suppress=useRef(false),press=useRef<Press|null>(null),[dragging,setDragging]=useState(false);
  useEffect(()=>{
   const row=root.current;if(!row)return;
+  const nativeTouch=typeof TouchEvent!=='undefined';
   let menuTimer:ReturnType<typeof setTimeout>|undefined,dragTimer:ReturnType<typeof setTimeout>|undefined,frame=0,settling:Animation|undefined;
   const scroller=()=>row.closest<HTMLElement>('.page-stage');
   const stopTimers=()=>{clearTimeout(menuTimer);clearTimeout(dragTimer);};
@@ -25,27 +26,31 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    frame=requestAnimationFrame(paint);
   };
   const beginDrag=(d:Press)=>{stopTimers();d.phase='drag';suppress.current=true;callbacks.current.onMenu(false);row.closest('.today-list')?.classList.add('home-reordering');setDragging(true);frame=requestAnimationFrame(paint);};
-  const down=(e:PointerEvent)=>{if(e.isPrimary===false){suppress.current=true;clean();return;}if(e.button!==0||!callbacks.current.enabled||!(e.target instanceof Element)||e.target.closest('.activity-row-actions,.completion-undo'))return;
+  const start=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'|'target'>,source:'pointer'|'touch')=>{if(!callbacks.current.enabled||!(e.target instanceof Element)||e.target.closest('.activity-row-actions,.completion-undo'))return;
    settling?.cancel();clean();suppress.current=false;const capture=e.target.closest<HTMLElement>('.home-checkin');if(!capture)return;
-   const rect=row.getBoundingClientRect(),slots=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]].map(peer=>{const r=peer.getBoundingClientRect();return {peer,rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};});const d:Press={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastX:e.clientX,lastTime:Date.now(),velocity:0,scroll:scroller()?.scrollTop??0,slots,origin:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right},phase:'press',target:null,capture};press.current=d;
-   try{capture.setPointerCapture(e.pointerId);}catch{/* Native cancellation still cleans the row. */}
+   const rect=row.getBoundingClientRect(),slots=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]].map(peer=>{const r=peer.getBoundingClientRect();return {peer,rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};});const d:Press={source,id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastX:e.clientX,lastTime:Date.now(),velocity:0,scroll:scroller()?.scrollTop??0,slots,origin:{top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right},phase:'press',target:null,capture};press.current=d;
+   if(source==='pointer')try{capture.setPointerCapture(e.pointerId);}catch{/* Native cancellation still cleans the row. */}
    menuTimer=setTimeout(()=>{if(press.current!==d)return;d.phase='menu';suppress.current=true;callbacks.current.onMenu(true);},HOME_MENU_DELAY);
    dragTimer=setTimeout(()=>{if(press.current!==d||d.phase!=='menu')return;beginDrag(d);},HOME_DRAG_DELAY);
   };
-  const move=(e:PointerEvent)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const now=Date.now(),dy=e.clientY-d.y,dx=e.clientX-d.x;d.velocity=(e.clientY-d.lastY)/Math.max(1,now-d.lastTime);d.lastY=e.clientY;d.lastX=e.clientX;d.lastTime=now;
+  const down=(e:PointerEvent)=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.isPrimary===false){suppress.current=true;clean();return;}if(e.button===0)start(e,'pointer');};
+  const move=(e:PointerEvent)=>{const d=press.current;if(!d||d.source!=='pointer'||d.id!==e.pointerId)return;const now=Date.now(),dy=e.clientY-d.y,dx=e.clientX-d.x;d.velocity=(e.clientY-d.lastY)/Math.max(1,now-d.lastTime);d.lastY=e.clientY;d.lastX=e.clientX;d.lastTime=now;
    if(d.phase==='drag'){e.preventDefault();return;}
    if(d.phase==='menu'&&Math.hypot(dx,dy)>8){beginDrag(d);e.preventDefault();return;}
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const up=(e:PointerEvent)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const layout=phase==='drag'?layoutAt(e.clientX,e.clientY):null;const target=layout?.targetId??null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null)callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
+  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const layout=phase==='drag'?layoutAt(e.clientX,e.clientY):null;const target=layout?.targetId??null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null)callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
   const cancel=()=>{suppress.current=true;clean();callbacks.current.onMenu(false);};
-  // WebKit must not convert an owned single-finger gesture into native panning.
-  // Scrolling before the hold is handled by move(); other page areas stay native.
-  const touchMove=(e:TouchEvent)=>{if(!press.current)return;if(e.touches.length!==1){cancel();return;}if(e.cancelable)e.preventDefault();};
+  const up=(e:PointerEvent)=>{if(press.current?.source==='pointer')finish(e);};
+  const pointerCancel=()=>{if(press.current?.source==='pointer')cancel();};
+  // Native touch scrolling keeps its momentum. Only an already-held touch is owned.
+  const touchStart=(e:TouchEvent)=>{if(e.touches.length!==1){cancel();return;}const t=e.touches[0];start({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,target:e.target},'touch');};
+  const touchMove=(e:TouchEvent)=>{const d=press.current;if(!d)return;if(e.touches.length!==1){cancel();return;}if(d.source!=='touch'){if(e.cancelable)e.preventDefault();return;}const t=[...e.touches].find(t=>t.identifier===d.id);if(!t)return;d.lastX=t.clientX;d.lastY=t.clientY;const distance=Math.hypot(t.clientX-d.x,t.clientY-d.y);if(d.phase==='press'){if(distance>10)cancel();return;}if(d.phase==='menu'&&distance>8)beginDrag(d);if(e.cancelable)e.preventDefault();};
+  const touchEnd=(e:TouchEvent)=>{const d=press.current;if(d?.source!=='touch')return;const t=[...e.changedTouches].find(t=>t.identifier===d.id);if(!t)return;if(d.phase!=='press'&&e.cancelable)e.preventDefault();finish({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY});};
   const context=(e:Event)=>{if(e.target instanceof Element&&e.target.closest('.activity-row-actions,.completion-undo'))return;e.preventDefault();suppress.current=true;if(!press.current)callbacks.current.onMenu(true);};
-  row.addEventListener('pointerdown',down);row.addEventListener('contextmenu',context);row.addEventListener('touchmove',touchMove,{passive:false});document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);
-  return()=>{stopTimers();cancelAnimationFrame(frame);settling?.cancel();clearMarks();press.current=null;row.removeEventListener('pointerdown',down);row.removeEventListener('contextmenu',context);row.removeEventListener('touchmove',touchMove);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',cancel);window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',cancel);};
+  row.addEventListener('pointerdown',down);row.addEventListener('contextmenu',context);if(nativeTouch){row.addEventListener('touchstart',touchStart,{passive:true});document.addEventListener('touchend',touchEnd,{passive:false});document.addEventListener('touchcancel',cancel);}row.addEventListener('touchmove',touchMove,{passive:false});document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pointerCancel);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);
+  return()=>{stopTimers();cancelAnimationFrame(frame);settling?.cancel();clearMarks();press.current=null;row.removeEventListener('pointerdown',down);row.removeEventListener('contextmenu',context);row.removeEventListener('touchstart',touchStart);document.removeEventListener('touchend',touchEnd);document.removeEventListener('touchcancel',cancel);row.removeEventListener('touchmove',touchMove);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pointerCancel);window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',cancel);};
  },[root]);
  return {dragging,suppress};
 }

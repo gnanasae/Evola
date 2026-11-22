@@ -300,8 +300,8 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-theme][data-completion-style=fill] .home-stream .done .home-checkin{padding-right:44px!important}
 :root[data-completion-style=fill] .home-stream .done .completion-tick{right:16px}
 
-/* Override the older, more specific pan-y rule before a touch starts. */
-:root[data-theme] .home-stream .home-activity .home-checkin{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Native vertical scrolling; held drags are owned by the delayed touch sensor. */
+:root[data-theme] .home-stream .home-activity .home-checkin{touch-action:pan-y pinch-zoom!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .home-stream .today-list{position:relative;isolation:isolate;overflow:visible}
 .home-stream .home-dragging{opacity:.68;pointer-events:none}
 .home-stream .home-reordering>.home-activity:not(.home-dragging){transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform}
@@ -327,7 +327,7 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-theme] .strike-sample[data-preview-style=botanical] .label{position:relative;text-decoration:none!important;overflow:visible}
 :root[data-theme] .strike-sample[data-preview-style=botanical] .label:before,:root[data-theme] .strike-sample[data-preview-style=botanical] .label:after{display:none!important}
 .botanical-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.botanical-choices button{position:relative;min-width:0;min-height:80px;border:1px solid var(--theme-line);border-radius:9px;background:transparent;color:var(--theme-text);padding:8px;font:inherit;font-size:calc(13px * var(--font-scale,1));text-align:center;touch-action:none}
+.botanical-choices button{position:relative;min-width:0;min-height:80px;border:1px solid var(--theme-line);border-radius:9px;background:transparent;color:var(--theme-text);padding:8px;font:inherit;font-size:calc(13px * var(--font-scale,1));text-align:center;touch-action:pan-y pinch-zoom}
 .botanical-choices button[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-picked)}
 .botanical-choice-art{position:relative;display:block;height:42px;margin:0 5px 3px}
 .botanical-choices button>.ico{position:absolute;right:5px;top:5px}
