@@ -65,6 +65,9 @@ const geometry=[{id:1,left:0,right:300,top:0,bottom:60},{id:2,left:0,right:300,t
 const React=await import('react'),{renderToStaticMarkup}=await import('react-dom/server');
 const {BotanicalStrike}=await import('../.test-build/BotanicalStrike.js'),{botanicalModels}=await import('../.test-build/botanical-models.js');
 assert.equal(Object.keys(botanicalModels).length,9);
+const {flowerForActivity,automaticFlowers}=await import('../.test-build/botanical-models.js');
+assert.deepEqual([...new Set(Array.from({length:100},(_,id)=>flowerForActivity(id)))].sort(),['daisy','lily','twinLilies','wildRose']);
+for(const id of [1,2,3,4,100,Date.now()]){assert.equal(flowerForActivity(id),flowerForActivity(id));assert.ok(automaticFlowers.includes(flowerForActivity(id)));}
 const botanicalMarkup=new Set();for(const model of Object.keys(botanicalModels)){const state=d.initialState();state.settings.strikeStyle='botanical';state.settings.botanicalModel=model;assert.ok(validateState(state));const restored=d.normalizeState(JSON.parse(JSON.stringify(state)));assert.equal(restored.settings.botanicalModel,model);assert.equal(restored.settings.strikeStyle,'botanical');const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model}));assert.ok(html.includes('botanical-vine'));assert.ok(html.includes('aria-hidden="true"'));botanicalMarkup.add(html);}assert.equal(botanicalMarkup.size,9,'Each selected flower model has distinct artwork');
 const {botanicalLayout}=await import('../.test-build/BotanicalStrike.js');
 for(const model of Object.keys(botanicalModels))for(const width of [60,100,180,320])for(const size of [.25,.65,1.5]){
