@@ -495,3 +495,8 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .app-navigation.bottom-navigation,
 :root[data-theme] .app-navigation.bottom-navigation .navinner,
 :root[data-theme] .app-navigation.bottom-navigation .nav{box-shadow:none!important;filter:none;text-shadow:none}
+
+/* Approved reference proportions: one fine outline, even inset, broad neutral pill. */
+:root[data-screen] .app-navigation.bottom-navigation .navinner{height:58px;box-sizing:border-box;align-items:stretch;padding:3px!important;border:1px solid color-mix(in srgb,var(--theme-muted) 20%,var(--theme-page))!important;background:var(--theme-page)!important}
+:root[data-theme] .app-navigation.bottom-navigation .nav{height:100%;min-height:0!important;box-sizing:border-box}
+:root[data-theme] .app-navigation.bottom-navigation .nav.active{background:color-mix(in srgb,var(--theme-muted) 7%,var(--theme-page))!important}
