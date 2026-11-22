@@ -15,14 +15,15 @@ export function Progress({active}:{active:boolean}){
   const previousDay=useRef(dayKey),dateEntry=useRef<HTMLInputElement>(null);
   useEffect(()=>{if(previousDay.current!==dayKey){const before=previousDay.current;setSelected(old=>old===before?dayKey:old);previousDay.current=dayKey;}},[dayKey]);
   useEffect(()=>{if(active){setSelected(dayKey);setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);}},[active]);
-  const r=range(today,period,0,data.settings.weekStart);
+  const selectedDay=dateFrom(selected);
+  const r=range(selectedDay,period,0,data.settings.weekStart);
   const current=useMemo(()=>totalStats(data,r.start,r.end,today),[data,r.start.getTime(),r.end.getTime(),today]);
   const buckets=useMemo(()=>progressBuckets(data,r.start,r.end,today,period),[data,r.start.getTime(),r.end.getTime(),today,period]);
-  const selectedDay=dateFrom(selected),selectedStats=stats(data,selectedDay),chartIndex=chartActive?bucketIndexForDate(buckets,selectedDay):-1,chartBucket=buckets[chartIndex];
+  const selectedStats=stats(data,selectedDay),chartIndex=chartActive?bucketIndexForDate(buckets,selectedDay):-1,chartBucket=buckets[chartIndex];
   const calendarStart=calendarMonth(today,calendarOffset),calendarEnd=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+1,0,12);
   const monthBlank=(calendarStart.getDay()+(data.settings.weekStart==='sunday'?0:6))%7;
   const weekLabels=data.settings.weekStart==='sunday'?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S'];
-  const switchPeriod=(next:Period)=>{setPeriod(next);setSelected(dayKey);setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);};
+  const switchPeriod=(next:Period)=>{setPeriod(next);setChartActive(true);setExpanded(false);setPicker(false);};
   const chooseDate=(key:string)=>{const date=dateFrom(key);if(!Number.isFinite(date.getTime())||iso(date)!==key)return;setSelected(key);setChartActive(true);setExpanded(false);setPicker(false);setCalendarOffset(monthOffset(today,date));};
   const moveCalendar=(delta:number)=>{setCalendarOffset(old=>delta>0?Math.min(0,old+delta):old+delta);setExpanded(false);setPicker(false);};
   const dateLabel=(date:Date)=>{const st=stats(data,date);return longDate(date)+', '+(iso(date)>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled');};
@@ -51,7 +52,7 @@ export function Progress({active}:{active:boolean}){
         <button className="calendar-month-label" type="button" aria-label="Choose calendar date" aria-expanded={picker} aria-controls="calendarDatePicker" onClick={()=>setPicker(v=>!v)}><strong>{calendarStart.toLocaleDateString('en-GB',{month:'long'})}</strong><span>{calendarStart.getFullYear()}</span></button>
         <button className="calendar-month-arrow next" type="button" aria-label="Next month" disabled={calendarOffset>=0} onClick={()=>moveCalendar(1)}><Icon name="chevron-left"/></button>
       </div>
-      {calendarOffset!==0&&<button className="calendar-current" type="button" onClick={()=>{setCalendarOffset(0);setExpanded(false);setPicker(false);}}>Current month</button>}
+      {(selected!==dayKey||calendarOffset!==0)&&<button className="calendar-current" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
       {picker&&<form className="calendar-date-entry" onSubmit={e=>{e.preventDefault();if(dateEntry.current?.value)chooseDate(dateEntry.current.value);}}><label htmlFor="calendarDatePicker">Choose date</label><div className="calendar-date-controls"><input ref={dateEntry} type="date" id="calendarDatePicker" aria-label="Calendar date" defaultValue={selected} required/><button type="submit">Go</button></div></form>}
       <div className="cal">{weekLabels.map((label,index)=><div className="dow" key={index}>{label}</div>)}{Array.from({length:monthBlank},(_,index)=><span key={'blank'+index}/>)}{Array.from({length:calendarEnd.getDate()},(_,index)=>{const date=new Date(calendarStart.getFullYear(),calendarStart.getMonth(),index+1,12),key=iso(date),status=calendarStatus(data,date,today);return <button type="button" key={key} className={`date ${status} ${selected===key?'selected':''}`} aria-label={dateLabel(date)} aria-pressed={selected===key} aria-current={key===dayKey?'date':undefined} onClick={()=>chooseDate(key)}><span>{date.getDate()}</span>{status==='missed'&&<small className="missed-mark" aria-hidden="true">×</small>}</button>;})}</div>
       <div className="progress-legend" aria-label="Progress colors"><span><i className="legend-completed"/>Completed</span><span><i className="legend-partial"/>Partial</span><span><i className="legend-missed" aria-hidden="true">×</i>Missed</span><span><i className="legend-rest"/>Not scheduled</span></div>
