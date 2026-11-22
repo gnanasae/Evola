@@ -455,3 +455,22 @@ body{font-size:var(--text-body);line-height:1.45}
 /* An opaque full-width dock masks scrolling controls, including rounded corners. */
 .strike-preview-dock{position:sticky;top:0;z-index:5;isolation:isolate;background:var(--theme-page);padding:8px 0 12px}
 .strike-preview-dock .strike-preview-box{position:relative;top:auto;z-index:auto;background:var(--theme-page)}
+
+/* Small usability refinements keep the existing outlined visual language. */
+.refined-rhythm .rhythm-summary{flex-wrap:wrap;row-gap:5px}
+.refined-rhythm .rhythm-summary-scope{flex-basis:100%;font-size:calc(12px * var(--font-scale,1));color:var(--theme-muted);font-weight:400}
+.refined-rhythm .annual-bars .dashboard-bar-label{font-size:calc(12px * var(--font-scale,1))}
+.refined-rhythm .annual-bars .dashboard-bar[aria-pressed=true] .dashboard-bar-label{font-weight:650;color:var(--theme-accent)}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .refined-rhythm .dashboard-bar:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page))}}
+@media(hover:none){:root[data-theme] .refined-rhythm .dashboard-bar:not([aria-pressed=true]):hover{background:transparent}}
+:root[data-theme] .refined-rhythm .dashboard-bar[aria-pressed=true]{background:var(--theme-picked)}
+.setting-choice-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
+.font-choice-sample{color:var(--theme-muted);font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.settings-sheet .font-preview-options{grid-template-columns:minmax(0,1fr)}
+.settings-storage-note,.welcome-panel p.welcome-storage-note{font-size:calc(12px * var(--font-scale,1));color:var(--theme-muted);margin:8px 0 12px;line-height:1.5}
+.notification-coming-soon{display:inline-block;color:var(--theme-accent);font-size:var(--text-label);margin:8px 0}
+.setting-row:has(input:disabled){opacity:.65;cursor:default}
+.welcome-action-dock{position:sticky;bottom:-1px;background:var(--theme-page);padding:12px 0 max(8px,env(safe-area-inset-bottom));z-index:3;border-top:1px solid var(--theme-line)}
+:root[data-theme] .welcome-panel .welcome-choice.is-added{border-color:var(--theme-line)!important;background:var(--theme-soft)!important;color:var(--theme-muted)}
+.welcome-choice.is-added{cursor:default}
+.welcome-choice .starter-added{display:block;margin-top:3px;color:var(--theme-muted);font-size:calc(11px * var(--font-scale,1));font-weight:400}

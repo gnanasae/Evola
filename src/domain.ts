@@ -89,6 +89,11 @@ export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppSt
   }
   return {...s,habits:s.habits.map(x=>x.id===h.id?h:x)};
 }
+export function skipActivityToday(s:AppState,id:number,key:string):AppState {
+  const h=s.habits.find(item=>item.id===id),date=dateFrom(key);
+  if(!h||!Number.isFinite(date.getTime())||iso(date)!==key||!scheduled(h,date)||completed(s,h,key))return s;
+  return saveHabit(s,{...h,skips:[...new Set([...(h.skips??[]),key])]},false,key);
+}
 export function nextId(habits:Habit[]){const used=new Set(habits.map(h=>h.id));let id=1;while(used.has(id))id++;return id;}
 export function addActivities(s:AppState,items:{name:string;icon:string;origin?:'preset'|'custom'}[],key:string):AppState {
   const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>h.name.trim().toLocaleLowerCase()));

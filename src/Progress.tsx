@@ -54,7 +54,7 @@ export function Progress({active}:{active:boolean}){
         </div>
         {chartBucket&&<p className="dashboard-chart-detail" aria-live="polite">{chartDetail}</p>}
       </section>
-      <div className="rhythm-summary" aria-live="polite"><span>{current.total?`${current.done} of ${current.total} complete`:'No check-ins scheduled'}</span><span aria-hidden="true">·</span><strong>{current.rate===null?'—':current.rate+'%'}</strong></div>
+      <div className="rhythm-summary" aria-live="polite"><span>{current.total?`${current.done} of ${current.total} complete`:'No check-ins scheduled'}</span><span aria-hidden="true">·</span><strong>{current.rate===null?'—':current.rate+'%'}</strong>{r.start<=today&&r.end>=today&&<small className="rhythm-summary-scope">Through today</small>}</div>
     </section>
     <section className="activity-calendar-card" aria-label="Activity calendar">
       <div className="calendar-month-nav">

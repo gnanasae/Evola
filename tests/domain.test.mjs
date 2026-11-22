@@ -213,3 +213,23 @@ for(const [key,period,delta,expected] of [
  ['2026-01-02','week',-1,'2025-12-26']
 ])assert.equal(d.iso(refined.shiftProgressDate(d.dateFrom(key),period,delta)),expected);
 console.log('Rhythm period navigation passed: short months, leap years, year rollover and weeks.');
+
+const skipKey='2026-11-22',skipState=d.initialState('2026-11-01');
+skipState.records={'2026-11-21':{'1':true}};
+const skipBefore=JSON.stringify(skipState),skipped=d.skipActivityToday(skipState,1,skipKey);
+assert.equal(JSON.stringify(skipState),skipBefore,'Skip must be immutable');
+assert.equal(d.scheduled(skipped.habits[0],d.dateFrom(skipKey)),false);
+assert.equal(d.scheduled(skipped.habits[0],d.dateFrom('2026-11-21')),true,'Skip preserves past schedule');
+assert.equal(d.scheduled(skipped.habits[0],d.dateFrom('2026-11-23')),true,'Skip preserves tomorrow');
+assert.deepEqual(skipped.records,skipState.records,'Skip preserves completion history');
+assert.equal(d.stats(skipped,d.dateFrom(skipKey)).total,7,'Skip removes only one check-in from target');
+assert.equal(d.skipActivityToday(skipped,1,skipKey),skipped,'Repeat skip is a no-op');
+assert.equal(d.skipActivityToday(skipState,999,skipKey),skipState);
+assert.equal(d.skipActivityToday(skipState,1,'invalid'),skipState);
+const completeForSkip={...skipState,records:{[skipKey]:{'1':true}}};assert.equal(d.skipActivityToday(completeForSkip,1,skipKey),completeForSkip,'Completed items cannot be skipped');
+const finishKey=d.iso(d.todayDate()),finished=d.markAllComplete(d.initialState(finishKey),finishKey,true,finishKey);
+globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(finished):'yes'};
+const finishMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
+assert.ok(finishMarkup.includes('You’re done for today'));
+assert.ok(rhythmMarkup.includes('Through today'),'Current period summary clarifies denominator');
+console.log('Home refinements passed: skip today, unchanged history and tomorrow, excluded denominator, no-op guards and completed-day message.');
