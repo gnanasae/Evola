@@ -69,6 +69,13 @@ export function markComplete(s:AppState,id:number,key:string,value:boolean,today
   const h=s.habits.find(x=>x.id===id);if(key>today||!h||!scheduled(h,dateFrom(key)))return s;
   return {...s,records:{...s.records,[key]:{...s.records[key],[id]:value}}};
 }
+export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(todayDate())):AppState{
+  if(key!==today)return s;
+  const eligible=s.habits.filter(h=>scheduled(h,dateFrom(key))&&completed(s,h,key)!==value);
+  if(!eligible.length)return s;
+  const day={...s.records[key]};for(const h of eligible)day[h.id]=value;
+  return {...s,records:{...s.records,[key]:day}};
+}
 export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppState {
   const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
   if(!h.name||h.name.length>80||!h.days.some(Boolean))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');

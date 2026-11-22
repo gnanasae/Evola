@@ -111,6 +111,14 @@ assert.ok(!markup.includes('type="checkbox"'),'Home completion uses tappable row
 assert.ok(!markup.includes('completed-undo'),'No extra Undo chrome');
 assert.ok(markup.includes('floating-actions'),'Floating action menus');
 assert.ok(markup.includes('Hold briefly'),'Long press instructions');
+assert.ok(markup.includes('Complete all'),'Bulk complete is available on Home');
+const bulkDay='2026-11-19',bulk=d.initialState('2026-11-01');bulk.habits[1].paused=true;bulk.habits[2].skips=[bulkDay];bulk.records={'2026-11-18':{'1':true},[bulkDay]:{'2':true,'3':true}};
+const beforeBulk=JSON.stringify(bulk),allDone=d.markAllComplete(bulk,bulkDay,true,bulkDay);
+assert.equal(JSON.stringify(bulk),beforeBulk,'Bulk action is immutable');assert.deepEqual(allDone.records['2026-11-18'],bulk.records['2026-11-18']);
+assert.equal(d.stats(allDone,d.dateFrom(bulkDay)).done,6);assert.equal(allDone.records[bulkDay]['2'],true);assert.equal(allDone.records[bulkDay]['3'],true);
+assert.equal(d.markAllComplete(allDone,bulkDay,true,bulkDay),allDone,'Repeated complete is a no-op');
+const allUndone=d.markAllComplete(allDone,bulkDay,false,bulkDay);assert.equal(d.stats(allUndone,d.dateFrom(bulkDay)).done,0);assert.equal(allUndone.records[bulkDay]['2'],true);assert.equal(allUndone.records[bulkDay]['3'],true);
+assert.equal(d.markAllComplete(bulk,'2026-11-18',true,bulkDay),bulk);assert.equal(d.markAllComplete(bulk,'2026-11-20',true,bulkDay),bulk);
 console.log('Refined Home rendering checks passed.');
 
 await build({entryPoints:['src/progress-chart.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/progress-chart.js'});

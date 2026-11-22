@@ -386,3 +386,13 @@ body{font-size:var(--text-body);line-height:1.45}
 .botanical-natural .botanical-art :is(path,circle){vector-effect:non-scaling-stroke}
 .botanical-choice-art{height:54px}
 .botanical-choice-art .botanical-natural{top:50%}
+
+/* Bulk actions stay secondary and separate from the Completed disclosure. */
+.home-bulk-action{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--theme-accent);font:inherit;font-size:calc(14px * var(--font-scale,1));white-space:nowrap;touch-action:manipulation;cursor:pointer}
+.home-bulk-action:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+.home-completed-group{position:relative;margin-top:14px}
+.home-completed-group>.home-completed-list{margin-top:0}
+.home-completed-group>.home-completed-list>summary{width:calc(100% - 96px)}
+.home-undo-all{position:absolute;top:2px;right:0}
+@media(hover:hover) and (pointer:fine){.home-bulk-action:hover{background:var(--theme-picked)}}
+@media(max-width:360px){.home-activity-actions{gap:4px}.home-bulk-action{padding-inline:4px;font-size:calc(13px * var(--font-scale,1))}}
