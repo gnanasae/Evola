@@ -10,6 +10,13 @@ export function botanicalLayout(model:BotanicalModel,width:number,size:number){
  const positions=Array.from({length:count},(_,i)=>count===1?length*.5:margin+i*available/(count-1));
  return {length,count,scale,positions,leaves:count===1?[.15,.85]:count===2?[.1,.5,.9]:[.08,.36,.68,.94]};
 }
+// Match each branch and leaf to the actual curved stem, rather than a flat baseline.
+export function botanicalStemY(length:number,x:number){
+ const split=length*.4,second=x>split,a=second?[split,-2]:[0,2],b=second?[length*.63,3]:[length*.15,5],c=second?[length*.77,-4]:[length*.22,-5],d=second?[length,-1]:[split,-2];
+ const point=(axis:number,t:number)=>{const u=1-t;return u*u*u*a[axis]+3*u*u*t*b[axis]+3*u*t*t*c[axis]+t*t*t*d[axis]};
+ let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(point(0,mid)<x)lo=mid;else hi=mid;}return point(1,(lo+hi)/2);
+}
+export function botanicalJoin(kind:string,scale:number){const bottom=kind==='wild'||kind==='daisy'||kind==='rose'?4:kind==='wheat'?2:0;return {x:Math.sin(5.7*Math.PI/180)*bottom*scale,y:Math.cos(5.7*Math.PI/180)*bottom*scale};}
 function Leaf(){return <path d="M0 0Q5.1 -9 17 -4Q11.05 4 0 0"/>}
 function Bloom({kind}:{kind:Kind}){
  if(kind==='lily')return <path d="M0 0C7 -4 12 -15 9 -22C3 -18 -1 -9 0 0C-5 -7 -10 -14 -18 -15C-17 -6 -8 0 0 0C7 3 18 -1 22 -8C12 -10 4 -5 0 0M0 0C-7 4 -12 4 -16 1M0 0C5 7 11 8 15 6M0 0L6 -12M0 0L-9 -7"/>;
@@ -24,7 +31,7 @@ export function BotanicalStrike({model,size=.65,botanicalStyle='vine'}:{model:Bo
  const {length,count,scale,positions,leaves}=botanicalLayout(model,width,size);
  return <span ref={ref} className="botanical-strike botanical-natural" aria-hidden="true"><svg className="botanical-art" viewBox={`0 0 ${width} 64`} fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" focusable="false"><g transform="translate(4 32)">
   <path className="botanical-vine" d={`M0 2C${length*.15} 5 ${length*.22} -5 ${length*.4} -2C${length*.63} 3 ${length*.77} -4 ${length} -1`}/>
-  {botanicalStyle==='vine'&&leaves.map(f=><g className="botanical-leaf" key={f} transform={`translate(${length*f} 0) scale(${scale}) rotate(74)`}><Leaf/></g>)}
-  {positions.map((x,i)=>{const bloomKind=model==='meadow'&&i===1?'daisy':kind,y=bloomKind==='daisy'||bloomKind==='wild'?-17*scale:-9;return <g className="botanical-bloom" key={i} data-count={count}><path d={`M${x-8} -1C${x-2} -3 ${x-5} ${y+3} ${x} ${y}`}/><g transform={`translate(${x} ${y}) rotate(-5.7) scale(${scale})`}><Bloom kind={bloomKind}/></g></g>})}
+  {botanicalStyle==='vine'&&leaves.map(f=><g className="botanical-leaf" key={f} transform={`translate(${length*f} ${botanicalStemY(length,length*f)}) scale(${scale}) rotate(74)`}><Leaf/></g>)}
+  {positions.map((x,i)=>{const bloomKind=model==='meadow'&&i===1?'daisy':kind,y=bloomKind==='daisy'||bloomKind==='wild'?-17*scale:-9,join=botanicalJoin(bloomKind,scale),rootY=botanicalStemY(length,x-8);return <g className="botanical-bloom" key={i} data-count={count}><path d={`M${x-8} ${rootY}C${x-2} ${rootY-2} ${x-5} ${y+join.y+3} ${x+join.x} ${y+join.y}`}/><g transform={`translate(${x} ${y}) rotate(-5.7) scale(${scale})`}><Bloom kind={bloomKind}/></g></g>})}
  </g></svg></span>;
 }

@@ -12,7 +12,7 @@ export function Welcome({replay,onClose}:{replay:boolean;onClose:(added:boolean)
   useEffect(()=>{document.body.classList.add('welcome-open');const key=(e:KeyboardEvent)=>{if(e.key==='Tab'){const all=[...panel.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,summary,[tabindex="0"]')??[]].filter(x=>x.getBoundingClientRect().width);const first=all[0],last=all[all.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);return()=>{document.body.classList.remove('welcome-open');document.removeEventListener('keydown',key);};},[]);
   useEffect(()=>{heading.current?.focus({preventScroll:true});},[choose]);
   useBackSwipe(choose,()=>setChoose(false),true,'.welcome-panel');
-  useSwipe(choose,d=>{const i=starterCategories.indexOf(category)+d;if(i>=0&&i<starterCategories.length)setCategory(starterCategories[i]);},'.welcome-panel');
+  useSwipe(choose,d=>{const i=starterCategories.indexOf(category)+d;if(i<0){setChoose(false);return;}if(i<starterCategories.length)setCategory(starterCategories[i]);},'.welcome-panel');
   const finish=(useSelection:boolean)=>{
     let exists=false;try{exists=localStorage.getItem('evola_v1')!==null;}catch{/* No existing routine. */}
     const items=useSelection?selected:[];

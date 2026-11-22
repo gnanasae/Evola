@@ -69,6 +69,9 @@ const {flowerForActivity,automaticFlowers}=await import('../.test-build/botanica
 assert.deepEqual([...new Set(Array.from({length:100},(_,id)=>flowerForActivity(id)))].sort(),['daisy','lily','twinLilies','wildRose']);
 for(const id of [1,2,3,4,100,Date.now()]){assert.equal(flowerForActivity(id),flowerForActivity(id));assert.ok(automaticFlowers.includes(flowerForActivity(id)));}
 const botanicalMarkup=new Set();for(const model of Object.keys(botanicalModels)){const state=d.initialState();state.settings.strikeStyle='botanical';state.settings.botanicalModel=model;assert.ok(validateState(state));const restored=d.normalizeState(JSON.parse(JSON.stringify(state)));assert.equal(restored.settings.botanicalModel,model);assert.equal(restored.settings.strikeStyle,'botanical');const html=renderToStaticMarkup(React.createElement(BotanicalStrike,{model}));assert.ok(html.includes('botanical-vine'));assert.ok(html.includes('aria-hidden="true"'));botanicalMarkup.add(html);}assert.equal(botanicalMarkup.size,9,'Each selected flower model has distinct artwork');
+const {botanicalStemY,botanicalJoin}=await import('../.test-build/BotanicalStrike.js');
+for(const length of [24,80,200]){assert.ok(Math.abs(botanicalStemY(length,0)-2)<1e-6);assert.ok(Math.abs(botanicalStemY(length,length*.4)+2)<1e-6);assert.ok(Math.abs(botanicalStemY(length,length)+1)<1e-6);}
+for(const size of [.25,.65,1.5]){const join=botanicalJoin('daisy',size);assert.ok(Math.abs(Math.hypot(join.x,join.y)-4*size)<1e-8);assert.deepEqual(botanicalJoin('lily',size),{x:0,y:0});}
 const {botanicalLayout}=await import('../.test-build/BotanicalStrike.js');
 for(const model of Object.keys(botanicalModels))for(const width of [60,100,180,320])for(const size of [.25,.65,1.5]){
  const layout=botanicalLayout(model,width,size);assert.ok(layout.scale>0);assert.equal(layout.scale,size,'Botanical size must not depend on label width');
