@@ -438,6 +438,12 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:transparent!important;box-shadow:inset 0 0 0 1px var(--status-rest-line)!important;opacity:1}
 
 /* Upcoming is visually distinct from a solid not-scheduled outline. */
-:root[data-theme] .refined-rhythm .dashboard-bar.upcoming .dashboard-bar-track{background:transparent!important;box-shadow:none!important;border:1px dotted var(--status-rest-line);opacity:.55}
-:root[data-theme] .refined-rhythm .cal .date.future{background:transparent!important;box-shadow:none!important;border:1px dotted var(--status-rest-line)!important}
+:root[data-theme] .refined-rhythm .dashboard-bar.upcoming .dashboard-bar-track{background:transparent!important;box-shadow:none!important;border:0;opacity:.7}
+:root[data-theme] .refined-rhythm .cal .date.future{background:transparent!important;box-shadow:none!important;border:0!important}
 :root[data-theme] .refined-rhythm .cal .date.future.selected{outline:1px solid var(--theme-accent);outline-offset:1px}
+
+/* SVG controls dash length consistently across browsers and responsive sizes. */
+.refined-rhythm .upcoming-outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--status-rest-line);stroke-width:1.25;stroke-dasharray:7 5;stroke-linecap:round}
+.refined-rhythm .upcoming-outline rect{width:calc(100% - 1.5px);height:calc(100% - 1.5px);rx:17px;ry:17px}
+.refined-rhythm .cal .date.future{position:relative}
+.refined-rhythm .cal .date.future .upcoming-outline rect{rx:9px;ry:9px}
