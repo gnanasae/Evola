@@ -638,3 +638,23 @@ body{font-size:var(--text-body);line-height:1.45}
 .home-summary{min-width:0;gap:12px}
 .home-summary .today-count{min-width:0}
 .home-summary .home-rate{flex-shrink:0;white-space:nowrap}
+
+/* Theme-colored beveled vector icons; navigation and action symbols stay clean. */
+:root[data-theme]{--icon3d-light:color-mix(in srgb,var(--theme-accent) 28%,#fff);--icon3d-mid:color-mix(in srgb,var(--theme-accent) 68%,#fff);--icon3d-deep:var(--theme-accent);--icon3d-side:color-mix(in srgb,var(--theme-accent) 70%,#152134)}
+.icon-outline-art{display:contents}
+.svg-icon>.soft3d-svg{display:none}
+:root[data-icon-style=soft3d] .svg-icon[data-soft3d]>.icon-outline-art{display:none}
+:root[data-icon-style=soft3d] .svg-icon[data-soft3d]>.soft3d-svg{display:block}
+.soft3d-svg .solid{stroke-width:.45;stroke-linejoin:round}
+.soft3d-svg .line{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.soft3d-svg .soft3d-face .line{stroke:var(--icon3d-light)}
+:root[data-icon-style=soft3d] :is(.activity-icon,.starter-icon,.library-icon){display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 17%,var(--theme-page)))}
+:root[data-icon-style=soft3d] :is(.activity-icon,.starter-icon,.library-icon) .svg-icon{display:grid;place-items:center}
+:root[data-icon-style=soft3d] :is(.activity-icon,.starter-icon,.library-icon) .soft3d-svg{width:28px;height:28px}
+.icon-style-example.soft3d .icon-outline-art{display:none!important}
+.icon-style-example.soft3d .soft3d-svg{display:block!important;width:28px;height:28px}
+.icon-style-example.outline .icon-outline-art{display:contents!important}
+.icon-style-example.outline .soft3d-svg{display:none!important}
+
+:root[data-icon-style=soft3d] .home-sprout .icon-outline-art{display:contents!important}
+:root[data-icon-style=soft3d] .home-sprout .soft3d-svg{display:none!important}
