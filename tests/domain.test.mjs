@@ -6,10 +6,11 @@ import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
-for(const cardStyle of ['outlined','tonal','lift']){
+for(const cardStyle of ['outlined','tonal','porcelain']){
  const state=d.initialState();state.settings.cardStyle=cardStyle;
  assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
 }
+assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:'lift'}}).settings.cardStyle,'tonal','Retired Soft Lift migrates to Soft Tonal');
 for(const value of [undefined,null,'bad','edge'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:value}}).settings.cardStyle,'outlined','Old and invalid card choices retain Outlined');
 
 for(const size of [.75,1,1.25,1.5]){const state=d.initialState();state.settings.flowerSize=size;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerSize,size);assert.ok(validateState(state));}

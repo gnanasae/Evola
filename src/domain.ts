@@ -14,7 +14,7 @@ export interface Habit extends Schedule {
 }
 export interface Settings {
   reminders: boolean; summary: boolean; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
-  cardStyle:'outlined'|'tonal'|'lift'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
+  cardStyle:'outlined'|'tonal'|'porcelain'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
@@ -35,7 +35,8 @@ export function normalizeState(data:AppState):AppState {
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
   if(!['12','24'].includes(s.timeFormat))s.timeFormat='12';
-  if(!['outlined','tonal','lift'].includes(s.cardStyle))s.cardStyle='outlined';
+  if((s.cardStyle as string)==='lift')s.cardStyle='tonal';
+  if(!['outlined','tonal','porcelain'].includes(s.cardStyle))s.cardStyle='outlined';
   if(!['strike','fill'].includes(s.completionStyle))s.completionStyle='strike';
   if(!['simple','adaptive','botanical'].includes(s.strikeStyle))s.strikeStyle='simple';
   if(!Object.hasOwn(botanicalModels,s.botanicalModel))s.botanicalModel='classicRose';
