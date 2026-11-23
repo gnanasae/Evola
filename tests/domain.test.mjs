@@ -160,7 +160,7 @@ assert.equal(refined.bucketIndexForDate(linked,d.dateFrom('2026-11-18')),2);
 assert.equal(refined.bucketIndexForDate(linked,d.dateFrom('2026-10-18')),-1);
 assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-11-16'),d.dateFrom('2026-11-22'),'week'),'16–22 Nov 2026');
 assert.equal(refined.rhythmRangeLabel(d.dateFrom('2026-12-28'),d.dateFrom('2027-01-03'),'week'),'28 Dec 2026 – 3 Jan 2027');
-assert.ok(rhythmMarkup.includes('rhythm-period-label'));assert.ok(rhythmMarkup.includes('Previous month'));assert.ok(rhythmMarkup.includes('Previous week'));assert.ok(rhythmMarkup.includes('rhythm-period-trigger'));assert.ok(!rhythmMarkup.includes('<select'));
+assert.ok(rhythmMarkup.includes('rhythm-period-label'));assert.ok(rhythmMarkup.includes('Previous month'));assert.ok(rhythmMarkup.includes('Previous week'));assert.ok(rhythmMarkup.includes('progress-period-tabs'));assert.ok(rhythmMarkup.includes('role="tablist"'));assert.equal((rhythmMarkup.match(/role="tab"/g)||[]).length,3);assert.ok(!rhythmMarkup.includes('rhythm-period-trigger'));assert.ok(!rhythmMarkup.includes('<select'));
 console.log('Progress refinements passed: all six bucket states, linked-date matching, compact ranges, calendar month/year rollover and accessible floating period control.');
 
 const defaultSelectedBars=[...rhythmMarkup.matchAll(/<button\b[^>]*class="dashboard-bar [^"]*"[^>]*>/g)].map(m=>m[0]).filter(tag=>tag.includes('aria-pressed="true"'));
