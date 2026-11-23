@@ -531,7 +531,7 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .home-overview .today-track{height:4px;margin:0}
 
 /* Opaque, pinned page headers keep controls clear while content scrolls. */
-.home-today-header,.page-header,.progress-page-header{position:sticky;top:0;z-index:25;background:var(--theme-page);isolation:isolate}
+.home-today-header,.page-header,.progress-page-header{position:sticky;top:16px;z-index:25;background:var(--theme-page);isolation:isolate}
 .home-today-header:before,.page-header:before,.progress-page-header:before{content:"";position:absolute;inset:-24px -20px 0;background:var(--theme-page);z-index:-1;pointer-events:none}
 .home-today-header{padding-bottom:14px;margin-bottom:8px}
 .page-header{padding-bottom:12px}
@@ -546,3 +546,7 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .refined-rhythm .rhythm-title-lockup{position:relative;display:block;width:auto;text-align:center}
 :root[data-theme] .refined-rhythm .rhythm-title-lockup>.svg-icon{position:absolute;left:-32px;top:50%;transform:translateY(-50%)}
 @media(max-width:360px){.progress-period-tabs{gap:18px}}
+
+/* Bound momentum scrolling and keep the last row clear of the dock. */
+:root[data-screen] .page-stage{overscroll-behavior-y:none;padding-bottom:24px;scroll-padding-top:var(--page-header-clearance,84px);scroll-padding-bottom:24px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%)}
+:root[data-screen] #view{display:flow-root}
