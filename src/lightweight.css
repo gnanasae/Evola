@@ -672,3 +672,14 @@ body{font-size:var(--text-body);line-height:1.45}
 .app:has(.home-scroll-stage) .app-fixed-header{margin-bottom:10px}
 :root[data-theme] .home-scroll-stage .home-overview{padding:16px 20px;margin-bottom:8px}
 :root[data-theme] .home-scroll-stage .home-summary{margin-bottom:12px}
+
+/* Compact fixed headings, aligned with Home and respectful of safe areas. */
+:root[data-screen=list] .app:has(.progress-page-header){padding-top:calc(12px + env(safe-area-inset-top))}
+.app:has(.progress-page-header) .app-fixed-header{margin-bottom:8px}
+:root[data-theme] .progress-period-tabs button{font-size:calc(14px * var(--font-scale,1));padding-top:5px;padding-bottom:9px}
+:root[data-theme] .page-header h1{font-size:calc(17px * var(--font-scale,1))!important;font-weight:400}
+:root[data-theme] .rhythm-title-lockup h1{font-size:calc(19px * var(--font-scale,1))!important;font-weight:400}
+:root[data-screen=settings] .app{padding-top:calc(8px + env(safe-area-inset-top))}
+.app-toast,:root:not([data-screen=list]) .app-toast{border:0;pointer-events:auto;touch-action:none;background:color-mix(in srgb,var(--theme-accent) 5%,var(--theme-page));box-shadow:0 6px 24px color-mix(in srgb,var(--theme-text) 15%,transparent)}
+.notification-device{padding:14px!important}
+.notification-device p,.notification-note{font-size:var(--text-label);line-height:1.5;color:var(--theme-muted)}

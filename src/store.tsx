@@ -6,6 +6,7 @@ import { appIcons } from './app-icons.js';
 import { themes } from './catalog';
 import { useToday } from './hooks';
 import { validateState } from './backup.js';
+import {dueNotices,deviceNotification,notificationSupport} from './notifications';
 import {fontChoices,fontScales} from './typography';
 
 interface AppStore {data:AppState;update:Dispatch<SetStateAction<AppState>>;today:Date;dayKey:string;notice:string;message:string;messageSerial:number;announce:(text:string)=>void}
@@ -18,6 +19,15 @@ export function AppProvider({children}:{children:ReactNode}){
   const first=useRef(true),today=useToday();
   useEffect(()=>{if(first.current){first.current=false;return;}try{const text=JSON.stringify(data);if(localStorage.getItem('evola_v1')!==text)localStorage.setItem('evola_v1',text);}catch{setNotice('Changes could not be saved in this browser. Export a backup before closing.');}},[data]);
   useEffect(()=>{const sync=(e:StorageEvent)=>{if(e.key!=='evola_v1'||!e.newValue)return;try{const parsed:unknown=JSON.parse(e.newValue);if(validateState(parsed))update(normalizeState(parsed));}catch{/* Leave the current routine intact. */}};window.addEventListener('storage',sync);return()=>window.removeEventListener('storage',sync);},[]);
+  useEffect(()=>{
+    const sent=new Set<string>();
+    const check=()=>{if(document.visibilityState==='hidden')return;let delivered:string[]=[];try{delivered=JSON.parse(localStorage.getItem('evola-reminder-delivered')??'[]');if(!Array.isArray(delivered))delivered=[];}catch{delivered=[];}
+      const items=dueNotices(data,new Date()).filter(item=>!delivered.includes(item.id)&&!sent.has(item.id));if(!items.length)return;items.forEach(i=>sent.add(i.id));
+      try{localStorage.setItem('evola-reminder-delivered',JSON.stringify([...delivered.filter(id=>id.startsWith(iso(new Date()))),...items.map(i=>i.id)]));}catch{/* In-memory delivery tracking remains available. */}
+      const last=items[items.length-1];announce(last.title+' · '+last.body);
+      if(notificationSupport()&&Notification.permission==='granted')void deviceNotification(last.title,last.body).catch(()=>{});
+    };check();const timer=setInterval(check,30000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);return()=>{clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',check);};
+  },[data]);
   useLayoutEffect(()=>{
     const root=document.documentElement,s=data.settings;
     root.dataset.cardStyle=s.cardStyle;root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.completionStyle=s.completionStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
