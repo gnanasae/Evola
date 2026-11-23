@@ -25,7 +25,7 @@ console.log('Category/back gesture integration passed: both category directions,
 const phases=[];let transitions=0;useSwipe(true,()=>transitions++,'.add-library',(dx,phase)=>phases.push({dx,phase}));const motionClean=effects.pop()();swipe(240,100);assert.ok(phases.some(p=>p.phase==='move'&&p.dx===-140),'Horizontal swipe reports movement before release');assert.equal(phases.at(-1).phase,'end');assert.equal(transitions,1);swipe(200,200,400);assert.equal(phases.at(-1).phase,'cancel','Vertical scrolling resets swipe feedback');assert.equal(transitions,1);document.emit('pointerdown',event(200));document.emit('pointermove',event(160));document.emit('pointercancel',event(160));assert.equal(phases.at(-1).phase,'cancel');motionClean();
 
 // Progress dates and bars accept page swipes; controls and vertical scrolling retain their roles.
-target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.settings-link,.settings-icon-choices button'?target:null;
+target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.calendar-month-nav button,.calendar-current,.detailhead,.settings-link,.settings-icon-choices button'?target:null;
 let pageChanges=0;const pagePhases=[];
 useSwipe(true,()=>pageChanges++,'.page-stage',(dx,phase)=>pagePhases.push({dx,phase}));const pointerPageClean=effects.pop()();
 swipe(100,240);assert.equal(pageChanges,1,'Swipe starting on a chart/date button navigates');assert.equal(pagePhases.at(-1).phase,'commit','Accepted page gesture does not bounce back first');
@@ -38,12 +38,21 @@ touch('touchstart',100);const vertical=touch('touchmove',104,360);touch('touchen
 touch('touchstart',220);touch('touchmove',70);touch('touchend',70);assert.equal(pageChanges,3,'Both main-page directions work with native touch');
 target.closest=selector=>selector==='.page-stage'||selector==='button'?target:null;
 touch('touchstart',100);touch('touchmove',245);touch('touchend',245);assert.equal(pageChanges,3,'Other button controls are not swipe surfaces');
+// Month title, month arrows, Today and details share the same calendar swipe policy.
+for(const control of ['month title','month arrow','Today','day details']){
+ target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.calendar-month-nav button,.calendar-current,.detailhead,.settings-link,.settings-icon-choices button'?target:null;
+ const before=pageChanges;
+ touch('touchstart',80);touch('touchmove',230);const release=touch('touchend',230);
+ assert.equal(pageChanges,before+1,control+' permits horizontal navigation');assert.ok(release.defaultPrevented,control+' does not activate after swipe');
+ touch('touchstart',100);touch('touchmove',102,360);touch('touchend',102,360);assert.equal(pageChanges,before+1,control+' preserves vertical scrolling');
+ touch('touchstart',100);const tap=touch('touchend',100);assert.equal(tap.defaultPrevented,false,control+' retains normal taps');
+}
 touchPageClean();delete globalThis.TouchEvent;
 console.log('Main page swipes passed: chart/date starts, commit feedback, native touch, cancellation, tap suppression and vertical scrolling.');
 
 // Settings rows are swipe surfaces, but a sheet and a vertical scroll are not.
 globalThis.TouchEvent=class {};
-target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.settings-link,.settings-icon-choices button'?target:null;
+target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.calendar-month-nav button,.calendar-current,.detailhead,.settings-link,.settings-icon-choices button'?target:null;
 let mainIndex=2;
 useSwipe(true,d=>{mainIndex=Math.max(0,Math.min(2,mainIndex+d));},'.page-stage');const settingsClean=effects.pop()();
 assert.ok(document.listeners.get('touchmove').every(fn=>document.listenerOptions.get(fn)?.passive===true),'Main-page swipe observation does not block native vertical momentum');

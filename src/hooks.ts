@@ -24,7 +24,7 @@ export function useSwipe(enabled:boolean,onSwipe:(direction:number)=>void,region
       if(region==='.page-stage'&&document.querySelector('dialog[open]'))return;
       if(target.closest('select,textarea,summary,a,.drag-handle,.page-header,.settings-header,form'))return;
       if(target.closest('input')&&!(categoryScreen&&target.matches('input[type=checkbox]')&&target.closest('.welcome-choice,.library-choice')))return;
-      if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(region==='.page-stage'&&target.closest('.dashboard-bar,.date,.settings-link,.settings-icon-choices button'))&&!(categoryScreen&&target.closest('.starter-categories')))return;
+      if(target.closest('button')&&!target.closest('.home-checkin,.library-choice,.welcome-choice,.weekly-grid')&&!(region==='.page-stage'&&target.closest('.dashboard-bar,.date,.calendar-month-nav button,.calendar-current,.detailhead,.settings-link,.settings-icon-choices button'))&&!(categoryScreen&&target.closest('.starter-categories')))return;
       progress.current?.(0,'cancel');blocked=0;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),locked:false};
     };
     const move=(e:PointerEvent)=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.defaultPrevented||document.querySelector('.home-dragging,.actions-open')){if(swipe)progress.current?.(0,'cancel');swipe=null;return;}if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;if(Math.abs(dy)>12&&Math.abs(dy)>=Math.abs(dx)){progress.current?.(0,'cancel');swipe=null;return;}if(Math.abs(dx)>=14&&Math.abs(dx)>Math.abs(dy)*1.5)swipe.locked=true;if(swipe.locked){progress.current?.(dx,'move');if(e.cancelable)e.preventDefault();}};

@@ -648,3 +648,6 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-icon-style] .icon-style-example.duotone svg :is(path[d*="z" i],rect,circle,ellipse,polygon){fill:color-mix(in srgb,var(--theme-accent) 22%,var(--theme-page))!important}
 :root[data-icon-style=duotone] .app-navigation .ico,:root[data-icon-style=duotone] .app-navigation .nav.active .ico{background:transparent}
 :root[data-icon-style=duotone] .home-sprout svg *{fill:none}
+
+/* Calendar chrome participates in page swipes without intercepting vertical scrolling. */
+:root[data-screen=list] .activity-calendar-card :is(.calendar-month-nav button,.calendar-current,.detailhead){touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
