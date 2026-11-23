@@ -6,7 +6,7 @@ await mkdir('.test-build',{recursive:true});
 await writeFile('.test-build/category-react.mjs',`export const effects=[];export const useRef=v=>({current:v});export const useState=v=>[v,()=>{}];export const useEffect=f=>effects.push(f);`);
 await build({stdin:{contents:`export {useSwipe,useBackSwipe} from './src/hooks';export {effects} from './.test-build/category-react.mjs';`,resolveDir:process.cwd()},bundle:true,format:'esm',platform:'node',outfile:'.test-build/category-test.js',alias:{react:resolve('.test-build/category-react.mjs')}});
 const {useSwipe,useBackSwipe,effects}=await import('../.test-build/category-test.js');
-class Surface{listeners=new Map();addEventListener(t,f){this.listeners.set(t,[...this.listeners.get(t)??[],f])}removeEventListener(t,f){this.listeners.set(t,(this.listeners.get(t)??[]).filter(x=>x!==f))}emit(t,e){for(const f of this.listeners.get(t)??[])f(e)}querySelector(){return null}closest(selector){if(selector==='.add-library'||selector==='.welcome-panel')return this;return null}matches(){return false}}
+class Surface{listeners=new Map();listenerOptions=new Map();addEventListener(t,f,options){this.listenerOptions.set(f,options);this.listeners.set(t,[...this.listeners.get(t)??[],f])}removeEventListener(t,f){this.listeners.set(t,(this.listeners.get(t)??[]).filter(x=>x!==f))}emit(t,e){for(const f of this.listeners.get(t)??[])f(e)}querySelector(){return null}closest(selector){if(selector==='.add-library'||selector==='.welcome-panel')return this;return null}matches(){return false}}
 globalThis.Element=Surface;globalThis.document=new Surface();globalThis.window=new Surface();
 const target=new Surface();let category=1,back=0;
 useSwipe(true,d=>category=Math.max(0,Math.min(2,category+d)),'.add-library');useBackSwipe(true,()=>back++,true);
@@ -46,6 +46,7 @@ globalThis.TouchEvent=class {};
 target.closest=selector=>selector==='.page-stage'||selector==='button'||selector==='.dashboard-bar,.date,.settings-link,.settings-icon-choices button'?target:null;
 let mainIndex=2;
 useSwipe(true,d=>{mainIndex=Math.max(0,Math.min(2,mainIndex+d));},'.page-stage');const settingsClean=effects.pop()();
+assert.ok(document.listeners.get('touchmove').every(fn=>document.listenerOptions.get(fn)?.passive===true),'Main-page swipe observation does not block native vertical momentum');
 touch('touchstart',80);touch('touchmove',240);touch('touchend',240);assert.equal(mainIndex,1,'Settings right swipe returns to Progress');
 touch('touchstart',80);touch('touchmove',240);touch('touchend',240);assert.equal(mainIndex,0,'Progress right swipe returns to Home');
 touch('touchstart',240);touch('touchmove',80);touch('touchend',80);assert.equal(mainIndex,1);

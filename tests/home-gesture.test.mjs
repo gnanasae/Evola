@@ -26,9 +26,9 @@ for(const heights of [[50,50,50,50,50],[50,90,62,110,54]]){
 }
 console.log(`Drop layout matrix passed: ${cases} destinations across equal/mixed heights, grip offsets, scrolling, first/middle/last cards.`);
 class Surface{
- listeners=new Map();style={transform:'',setProperty(name,value){this[name]=value},removeProperty(name){delete this[name]}};dataset={};scrollTop=0;
+ listeners=new Map();listenerOptions=new Map();style={transform:'',setProperty(name,value){this[name]=value},removeProperty(name){delete this[name]}};dataset={};scrollTop=0;
  classes=new Set();classList={add:(...vs)=>vs.forEach(v=>this.classes.add(v)),remove:(...vs)=>vs.forEach(v=>this.classes.delete(v)),toggle:(v,on)=>on?this.classes.add(v):this.classes.delete(v)};
- addEventListener(type,fn){const all=this.listeners.get(type)??[];all.push(fn);this.listeners.set(type,all)}
+ addEventListener(type,fn,options){this.listenerOptions.set(fn,options);const all=this.listeners.get(type)??[];all.push(fn);this.listeners.set(type,all)}
  removeEventListener(type,fn){this.listeners.set(type,(this.listeners.get(type)??[]).filter(f=>f!==fn))}
  emit(type,event={}){for(const fn of [...this.listeners.get(type)??[]])fn(event)}
  setPointerCapture(){}getBoundingClientRect(){const r=this.rect??{top:0,bottom:600};const offset=Number(this.style.transform.match(/translateY\(([-\d.]+)px\)/)?.[1]??0);return {...r,top:r.top+offset,bottom:r.bottom+offset}}
@@ -59,11 +59,12 @@ cleanup();
 // Modern mobile browsers use native Touch Events: early motion must stay scrollable.
 globalThis.TouchEvent=class {};
 const touchMoves=[];const touchGesture=useHomeActivityGesture({current:row},{enabled:true,onMenu:v=>menus.push(v),onMove:id=>touchMoves.push(id)});const cleanTouch=effects.pop()();
+assert.ok(row.listeners.get('touchmove').every(fn=>row.listenerOptions.get(fn)?.passive===true),'Ordinary activity touch observers never block native scrolling');
 const touch=(y)=>({identifier:7,clientX:50,clientY:y});
 const touchEvent=y=>({target:button,touches:[touch(y)],changedTouches:[touch(y)],cancelable:true,prevented:false,preventDefault(){this.prevented=true}});
 row.emit('touchstart',touchEvent(200));assert.ok(row.classes.has('home-touch-contact'),'Touch immediately suppresses press tint');advance(50);const scrollMove=touchEvent(160);row.emit('touchmove',scrollMove);assert.equal(scrollMove.prevented,false,'Early movement keeps native scrolling and momentum');advance(1200);assert.equal(menus.at(-1),false,'Scrolling never opens actions');assert.equal(touchGesture.suppress.current,true,'A scroll cannot complete an activity');assert.ok(row.classes.has('home-touch-contact'),'Tint stays suppressed throughout the scroll');document.emit('touchend',touchEvent(160));assert.ok(!row.classes.has('home-touch-contact'),'Finger release clears touch styling');
 row.emit('touchstart',touchEvent(200));advance(50);const tapEnd=touchEvent(200);document.emit('touchend',tapEnd);assert.equal(tapEnd.prevented,false,'Quick tap keeps its native click');assert.equal(touchGesture.suppress.current,false);
-row.emit('touchstart',touchEvent(200));advance(560);document.emit('pointercancel');const dragMove=touchEvent(130);row.emit('touchmove',dragMove);assert.equal(dragMove.prevented,true,'Held drag takes ownership only after the hold');advance(40);assert.equal(other.style.transform,'translateY(70px)');const dragEnd=touchEvent(130);document.emit('touchend',dragEnd);assert.deepEqual(touchMoves,[2],'Touch drag reorders even if its pointer sequence was cancelled');assert.equal(dragEnd.prevented,true,'Drag release cannot create a completion click');assert.equal(other.style.transform,'');
+row.emit('touchstart',touchEvent(200));advance(560);assert.ok(row.listeners.get('touchmove').some(fn=>row.listenerOptions.get(fn)?.passive===false),'Blocking move listener is installed only after a deliberate hold');document.emit('pointercancel');const dragMove=touchEvent(130);row.emit('touchmove',dragMove);assert.equal(dragMove.prevented,true,'Held drag takes ownership only after the hold');advance(40);assert.equal(other.style.transform,'translateY(70px)');const dragEnd=touchEvent(130);document.emit('touchend',dragEnd);assert.deepEqual(touchMoves,[2],'Touch drag reorders even if its pointer sequence was cancelled');assert.equal(dragEnd.prevented,true,'Drag release cannot create a completion click');assert.equal(other.style.transform,'');assert.ok(row.listeners.get('touchmove').every(fn=>row.listenerOptions.get(fn)?.passive===true),'Release restores passive native scrolling');
 row.emit('touchstart',touchEvent(200));advance(1200);document.emit('touchcancel');document.emit('touchend',touchEvent(130));assert.deepEqual(touchMoves,[2],'Cancelled native touch cannot reorder');
 cleanTouch();delete globalThis.TouchEvent;globalThis.setTimeout=saved.setTimeout;globalThis.clearTimeout=saved.clearTimeout;Date.now=saved.DateNow;
 console.log('Home gesture integration passed: menu hold, extended hold, drop target, reorder, scroll, click suppression and cancellation.');
