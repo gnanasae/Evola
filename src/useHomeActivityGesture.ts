@@ -13,7 +13,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const row=root.current;if(!row)return;
   const nativeTouch=typeof TouchEvent!=='undefined';
   let menuTimer:ReturnType<typeof setTimeout>|undefined,dragTimer:ReturnType<typeof setTimeout>|undefined,frame=0,settling:Animation|undefined;
-  const scroller=()=>row.closest<HTMLElement>('.page-stage');
+  const scroller=()=>row.closest<HTMLElement>('.home-list-viewport')??row.closest<HTMLElement>('.page-stage');
   const stopTimers=()=>{clearTimeout(menuTimer);clearTimeout(dragTimer);};
   const clearMarks=()=>{row.style.transform='';const list=row.closest<HTMLElement>('.today-list');list?.classList.remove('home-is-dropping','home-reordering');list?.style.removeProperty('--home-drop-y');list?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]').forEach(e=>{e.style.transform='';e.classList.remove('home-drop-target');});};
   const blockHeldMove=(e:TouchEvent)=>{if(press.current&&(press.current.phase==='menu'||press.current.phase==='drag')&&e.cancelable)e.preventDefault();};

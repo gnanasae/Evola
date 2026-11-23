@@ -559,7 +559,31 @@ body{font-size:var(--text-body);line-height:1.45}
 .page-loading{margin:20px 6px;color:var(--theme-muted);font-size:var(--text-label)}
 .page-header h1{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .settings-link,.settings-back,.home-notifications,.bottom-navigation .nav{-webkit-tap-highlight-color:transparent}
-/* Home uses browser-native settling. No timers, overlays or position writes. */
-:root[data-screen] .home-scroll-stage{scroll-snap-type:y mandatory;scroll-padding-bottom:3px}
-.home-scroll-stage .home-overview,.home-scroll-stage .home-stream .home-checkin{scroll-snap-align:end;scroll-snap-stop:normal}
+/* Home owns a single fitted list viewport; surrounding controls never scroll. */
+:root[data-screen] .home-scroll-stage{overflow:hidden;padding-bottom:0;scroll-snap-type:none}
+:root[data-screen] .home-scroll-stage #view{display:flex;height:100%;min-height:0;flex-direction:column}
+:root[data-theme] .home-scroll-stage .home-stream{display:flex;flex:1;flex-direction:column;min-height:0;margin:0!important;padding:0!important}
+.home-scroll-stage .home-today-header{position:relative;top:auto;flex:none;margin:0 0 14px;padding-bottom:0}
+.home-scroll-stage .home-overview{flex:none;margin:0 0 12px}
+.home-scroll-stage .home-section-line{flex:none;margin:0 0 8px;min-height:44px}
+.home-list-viewport{flex:none;height:var(--home-list-height,0px);min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding:3px 0;padding-block:3px;box-sizing:border-box;touch-action:pan-y pinch-zoom;outline-offset:-2px}
+.home-list-viewport::-webkit-scrollbar{display:none}
+.home-list-viewport>.today-list,.home-list-viewport .home-completed-list>.today-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.home-list-viewport .home-activity{flex:none;height:var(--home-slot-height,64px);min-height:0;scroll-snap-align:start;scroll-snap-stop:normal;margin:0!important;box-sizing:border-box}
+.home-list-viewport .activity-row-front{height:100%}
+:root[data-theme] .home-list-viewport .home-activity .home-checkin{height:100%;min-height:0;box-sizing:border-box;margin:0!important}
+.home-list-viewport .home-completed-group{margin:6px 0 0}
+.home-list-viewport .home-completed-list{margin:0}
+.home-list-viewport .home-completed-list>summary{height:var(--home-slot-height,64px);min-height:0;box-sizing:border-box;scroll-snap-align:start;padding-block:0}
+.home-list-viewport .home-completed-list[open]>.today-list:not(:empty){margin-top:6px}
+.home-list-viewport .home-completed-actions{top:calc((var(--home-slot-height,64px) - 44px)/2)}
+.home-list-viewport .home-empty{height:var(--home-slot-height,64px);min-height:0;box-sizing:border-box;margin:0;padding:6px;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start}
+.home-list-viewport:has(.home-dragging){scroll-snap-type:none}
+/* Large accessibility text and very short landscape windows retain free scrolling. */
+:root[data-screen] .home-scroll-stage.home-list-short{overflow-y:auto}
+.home-list-short #view,.home-list-short .home-stream{height:auto!important;min-height:100%}
+.home-list-short .home-list-viewport{overflow:visible;flex:none;scroll-snap-type:none}
 :root[data-screen] .app-navigation.bottom-navigation{box-shadow:none!important;filter:none!important;background:var(--theme-page)}
+
+/* Closed contextual menus must not add invisible scrollable overflow. */
+.home-list-viewport .activity-row-actions[aria-hidden=true]{display:none!important}
