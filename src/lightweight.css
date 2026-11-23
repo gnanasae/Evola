@@ -726,3 +726,6 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .home-activity .activity-row-front{border-radius:var(--evola-item-radius)}
 :root[data-theme] .settings-group>.settings-link:first-child{border-top-left-radius:var(--evola-card-radius);border-top-right-radius:var(--evola-card-radius)}
 :root[data-theme] .settings-group>.settings-link:last-child{border-bottom-left-radius:var(--evola-card-radius);border-bottom-right-radius:var(--evola-card-radius)}
+/* Center the capsule in the footer band; reserve the device inset separately. */
+:root[data-screen] .app{padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-screen] .app-navigation.bottom-navigation{padding-block:6px}
