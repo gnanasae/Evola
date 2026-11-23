@@ -667,3 +667,8 @@ body{font-size:var(--text-body);line-height:1.45}
 .app-toast .toast-status-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page));color:var(--theme-accent)}
 .app-toast .toast-status-icon svg{width:19px;height:19px}
 .app-toast .toast-copy{min-width:0;font-size:var(--text-body,14px);font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+/* Lift Home's fixed overview without reducing touch targets or safe-area clearance. */
+:root[data-screen=list] .app:has(.home-scroll-stage){padding-top:calc(12px + env(safe-area-inset-top))}
+.app:has(.home-scroll-stage) .app-fixed-header{margin-bottom:10px}
+:root[data-theme] .home-scroll-stage .home-overview{padding:16px 20px;margin-bottom:8px}
+:root[data-theme] .home-scroll-stage .home-summary{margin-bottom:12px}
