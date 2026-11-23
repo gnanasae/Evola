@@ -661,3 +661,9 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme] .is-page-swiping .calendar-month-nav button:not(:disabled),
 :root[data-theme] .is-page-swiping .calendar-current{background:transparent!important;filter:none!important;box-shadow:none!important}
 :root[data-theme] .is-page-swiping .activity-calendar-card .date{filter:none!important;transform:none!important;box-shadow:none!important}
+
+/* Floating status card: viewport anchored, safe-area aware, no content displacement. */
+.app-toast,:root:not([data-screen=list]) .app-toast{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:50%;width:calc(100% - 32px);max-width:380px;min-height:62px;padding:12px 14px;gap:12px;border:1px solid color-mix(in srgb,var(--theme-accent) 24%,var(--theme-page));border-radius:16px;background:var(--theme-page);color:var(--theme-text);box-shadow:0 5px 20px color-mix(in srgb,var(--theme-text) 9%,transparent);z-index:1000;isolation:isolate}
+.app-toast .toast-status-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page));color:var(--theme-accent)}
+.app-toast .toast-status-icon svg{width:19px;height:19px}
+.app-toast .toast-copy{min-width:0;font-size:var(--text-body,14px);font-weight:500;line-height:1.4;overflow-wrap:anywhere}
