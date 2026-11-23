@@ -26,7 +26,7 @@ export function App(){
   const [toast,setToast]=useState(''),[settingsCanSwipe,setSettingsCanSwipe]=useState(true);
   useEffect(()=>{if(!message||message==='Home page'||message==='Progress page')return;setToast(message);const timer=setTimeout(()=>setToast(''),2800);return()=>clearTimeout(timer);},[message,messageSerial]);
   const previousWelcome=useRef(!!welcome),pageStage=useRef<HTMLDivElement>(null);
-  useHomeScrollSettle(pageStage,route.name==='home'&&!welcome);
+  useHomeScrollSettle(pageStage,(route.name==='home'||route.name==='settings')&&!welcome,route.name==='settings'?'settings':'home');
   const pageMotion=useRef<Animation|null>(null),pendingMotion=useRef(0),scrollPositions=useRef({home:0,progress:0,settings:0});
   useLayoutEffect(()=>{const stage=pageStage.current;if(!stage)return;let header:HTMLElement|undefined;const measure=()=>stage.style.setProperty('--page-header-clearance',`${Math.ceil(header?.getBoundingClientRect().height??0)+(header?parseFloat(getComputedStyle(header).top)||0:0)+12}px`);const resize=new ResizeObserver(measure);const connect=()=>{const next=[...stage.querySelectorAll<HTMLElement>('.home-today-header,.page-header,.progress-page-header')].find(el=>el.getClientRects().length>0);if(next!==header){resize.disconnect();header=next;if(header)resize.observe(header);}measure();};connect();const changes=new MutationObserver(connect);changes.observe(stage,{childList:true,subtree:true});return()=>{resize.disconnect();changes.disconnect();};},[route.name,settingsEntry]);
 
