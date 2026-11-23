@@ -550,3 +550,7 @@ body{font-size:var(--text-body);line-height:1.45}
 /* Bound momentum scrolling and keep the last row clear of the dock. */
 :root[data-screen] .page-stage{overscroll-behavior-y:none;padding-bottom:24px;scroll-padding-top:var(--page-header-clearance,84px);scroll-padding-bottom:24px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%)}
 :root[data-screen] #view{display:flow-root}
+
+/* Gently settle complete Progress cards; oversized cards remain free to scroll. */
+:root[data-screen] .page-stage:has(.refined-rhythm:not([hidden])):has(.scroll-card-fit){scroll-snap-type:y proximity;padding-bottom:var(--progress-bottom-space,24px)}
+.refined-rhythm .scroll-card-fit{scroll-snap-align:start;scroll-snap-stop:normal}
