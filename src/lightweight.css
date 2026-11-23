@@ -465,8 +465,6 @@ body{font-size:var(--text-body);line-height:1.45}
 @media(hover:none){:root[data-theme] .refined-rhythm .dashboard-bar:not([aria-pressed=true]):hover{background:transparent}}
 :root[data-theme] .refined-rhythm .dashboard-bar[aria-pressed=true]{background:var(--theme-picked)}
 .setting-choice-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:7px}
-.font-choice-sample{color:var(--theme-muted);font-weight:400;line-height:1.5;overflow-wrap:anywhere}
-.settings-sheet .font-preview-options{grid-template-columns:minmax(0,1fr)}
 .settings-storage-note,.welcome-panel p.welcome-storage-note{font-size:calc(12px * var(--font-scale,1));color:var(--theme-muted);margin:8px 0 12px;line-height:1.5}
 .notification-coming-soon{display:inline-block;color:var(--theme-accent);font-size:var(--text-label);margin:8px 0}
 .setting-row:has(input:disabled){opacity:.65;cursor:default}
@@ -629,8 +627,6 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-card-style=porcelain]:not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
 /* Quiet separators only at meaningful content boundaries. */
 :root[data-theme][data-card-style]:not([data-card-style=outlined]) :is(.rhythm-summary,.progress-dashboard .progress-legend,.progress-dashboard .detail){border-top:1px solid color-mix(in srgb,var(--theme-text) 12%,var(--card-role-fill))!important}
-:root[data-theme][data-card-style]:not([data-card-style=outlined]) .settings-group>.settings-link:not(:last-child){position:relative}
-:root[data-theme][data-card-style]:not([data-card-style=outlined]) .settings-group>.settings-link:not(:last-child):after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:1px;background:color-mix(in srgb,var(--theme-text) 10%,var(--card-role-fill));pointer-events:none}
 /* The guide uses the same measured dash geometry as upcoming calendar days. */
 :root[data-theme] .refined-rhythm .progress-legend .legend-upcoming{width:14px;min-width:14px;height:14px;border:0;border-radius:0;background:none}
 :root[data-theme] .refined-rhythm .progress-legend .legend-upcoming .upcoming-outline{stroke:color-mix(in srgb,var(--theme-text) 48%,var(--card-role-fill,var(--theme-page)))}
