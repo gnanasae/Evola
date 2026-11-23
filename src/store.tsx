@@ -12,7 +12,7 @@ interface AppStore {data:AppState;update:Dispatch<SetStateAction<AppState>>;toda
 const Context=createContext<AppStore|null>(null);
 export function useApp(){const value=useContext(Context);if(!value)throw Error('Missing Evola provider');return value;}
 export function AppProvider({children}:{children:ReactNode}){
-  const [loaded]=useState(()=>{const result=loadState({getItem:key=>localStorage.getItem(key)});try{const requested=new URLSearchParams(location.search).get('appIcon');const previous=JSON.parse(localStorage.getItem('evola_v1')??'null')?.settings?.appIcon;if(requested&&Object.hasOwn(appIcons,requested)&&!Object.hasOwn(appIcons,previous))result.data.settings.appIcon=requested;}catch{/* Ignore invalid install URL. */}return result;});
+  const [loaded]=useState(()=>{const result=loadState({getItem:key=>localStorage.getItem(key)});try{const requested=new URLSearchParams(location.search).get('appIcon');const previous=requested?JSON.parse(localStorage.getItem('evola_v1')??'null')?.settings?.appIcon:undefined;if(requested&&Object.hasOwn(appIcons,requested)&&!Object.hasOwn(appIcons,previous))result.data.settings.appIcon=requested;}catch{/* Ignore invalid install URL. */}return result;});
   const [data,update]=useState(loaded.data),[notice,setNotice]=useState(loaded.notice),[notification,setNotification]=useState({text:'',serial:0});
   const announce=(text:string)=>setNotification(n=>({text,serial:n.serial+1}));
   const first=useRef(true),today=useToday();
