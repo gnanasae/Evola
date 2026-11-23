@@ -703,3 +703,11 @@ body{font-size:var(--text-body);line-height:1.45}
  .home-list-viewport .home-empty{scroll-snap-align:end;scroll-snap-stop:normal;scroll-margin-block:0}
  .home-list-viewport:has(.home-dragging){scroll-snap-type:none}
 }
+/* Slim dock proportions: 44px controls, even 2px inset and minimal surrounding space. */
+:root[data-screen] .app-navigation.bottom-navigation{padding-top:6px}
+:root[data-screen] .app-navigation.bottom-navigation .navinner{height:50px;padding:2px!important}
+:root[data-theme] .app-navigation.bottom-navigation .nav{min-height:44px!important;padding:6px!important}
+.app-navigation.bottom-navigation .nav svg{width:22px;height:22px}
+/* True capsule ends for the dock and its selected segment. */
+:root[data-screen] .app-navigation.bottom-navigation .navinner{border-radius:999px!important;overflow:hidden}
+:root[data-theme] .app-navigation.bottom-navigation .nav{border-radius:999px!important}
