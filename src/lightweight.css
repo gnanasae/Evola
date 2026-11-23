@@ -560,6 +560,6 @@ body{font-size:var(--text-body);line-height:1.45}
 .page-header h1{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .settings-link,.settings-back,.home-notifications,.bottom-navigation .nav{-webkit-tap-highlight-color:transparent}
 /* Home uses browser-native settling. No timers, overlays or position writes. */
-:root[data-screen] .home-scroll-stage{scroll-snap-type:y mandatory;scroll-padding-bottom:6px}
-.home-scroll-stage .home-overview,.home-scroll-stage .home-stream .home-activity{scroll-snap-align:end;scroll-snap-stop:normal}
+:root[data-screen] .home-scroll-stage{scroll-snap-type:y mandatory;scroll-padding-bottom:3px}
+.home-scroll-stage .home-overview,.home-scroll-stage .home-stream .home-checkin{scroll-snap-align:end;scroll-snap-stop:normal}
 :root[data-screen] .app-navigation.bottom-navigation{box-shadow:none!important;filter:none!important;background:var(--theme-page)}
