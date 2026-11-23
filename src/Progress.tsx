@@ -1,3 +1,4 @@
+import {FixedPageHeader} from './ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Period } from './domain';
@@ -33,7 +34,7 @@ export function Progress({active}:{active:boolean}){
   const chartDetail=chartBucket?(period==='week'?compactDay(chartBucket.start):period==='year'?chartBucket.start.toLocaleDateString('en-GB',{month:'long'}):rhythmRangeLabel(chartBucket.start,chartBucket.end,'week'))+' · '+(chartBucket.future?'Upcoming':chartBucket.total?`${chartBucket.done} of ${chartBucket.total}`:'Not scheduled'):'';
 
   return <section className="card unified-progress-card progress-dashboard refined-rhythm" data-progress-view={period}>
-    <div className="progress-page-header"><div className="progress-period-tabs" role="tablist" aria-label="Progress period">{(['week','month','year'] as const).map(value=><button key={value} id={'progress-tab-'+value} type="button" role="tab" aria-selected={period===value} aria-controls="rhythm-overview" onClick={()=>switchPeriod(value)} onKeyDown={e=>{const tabs=['week','month','year'] as const,index=tabs.indexOf(value);let next:number|undefined;if(e.key==='ArrowRight')next=(index+1)%3;if(e.key==='ArrowLeft')next=(index+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();switchPeriod(tabs[next]);document.getElementById('progress-tab-'+tabs[next])?.focus();}}} tabIndex={period===value?0:-1}>{value==='week'?'Weekly':value==='month'?'Monthly':'Yearly'}</button>)}</div></div>
+    <FixedPageHeader active={active}><div className="progress-page-header"><div className="progress-period-tabs" role="tablist" aria-label="Progress period">{(['week','month','year'] as const).map(value=><button key={value} id={'progress-tab-'+value} type="button" role="tab" aria-selected={period===value} aria-controls="rhythm-overview" onClick={()=>switchPeriod(value)} onKeyDown={e=>{const tabs=['week','month','year'] as const,index=tabs.indexOf(value);let next:number|undefined;if(e.key==='ArrowRight')next=(index+1)%3;if(e.key==='ArrowLeft')next=(index+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();switchPeriod(tabs[next]);document.getElementById('progress-tab-'+tabs[next])?.focus();}}} tabIndex={period===value?0:-1}>{value==='week'?'Weekly':value==='month'?'Monthly':'Yearly'}</button>)}</div></div></FixedPageHeader>
     <section id="rhythm-overview" className="rhythm-card" role="tabpanel" aria-labelledby={'progress-tab-'+period} aria-label="Rhythm overview">
       <div className="dashboard-title-row"><div className="rhythm-title-lockup"><Icon name="rhythm-chart"/><div><h1>Rhythm</h1></div></div></div>
       <div className="calendar-month-nav rhythm-period-nav">

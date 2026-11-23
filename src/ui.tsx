@@ -1,11 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {createPortal} from 'react-dom';
 import type { ReactNode } from 'react';
 import { iconMarkup } from './catalog';
 
 // Only bundled, trusted SVG assets enter this boundary. User text is always JSX.
 export function Icon({name}:{name:string}){return <span className="svg-icon" aria-hidden="true" dangerouslySetInnerHTML={{__html:iconMarkup(name)}}/>;}
+export function FixedPageHeader({children,active=true}:{children:ReactNode;active?:boolean}){
+ const [host,setHost]=useState<HTMLElement|null>(null);
+ useLayoutEffect(()=>{setHost(document.getElementById('app-fixed-header'));},[]);
+ if(!active)return null;
+ return host?createPortal(children,host):<>{children}</>;
+}
 export function PageHeader({title,onBack,backLabel='Back to Home'}:{title:string;onBack:()=>void;backLabel?:string}){
-  return <header className="page-header"><button type="button" className="settings-back" onClick={onBack} aria-label={backLabel}><Icon name="chevron-left"/></button><h1>{title}</h1><span aria-hidden="true"/></header>;
+  return <FixedPageHeader><header className="page-header"><button type="button" className="settings-back" onClick={onBack} aria-label={backLabel}><Icon name="chevron-left"/></button><h1>{title}</h1><span aria-hidden="true"/></header></FixedPageHeader>;
 }
 export function StatusBox({status}:{status:'completed'|'missed'|'pending'|'rest'}){const label={completed:'Completed',missed:'Missed',pending:'Pending',rest:'Not scheduled'}[status];return <span className={'status-box '+status} role="img" aria-label={label} title={label}>{status==='missed'&&<span aria-hidden="true">×</span>}</span>;}
 export function Picker({label,value,options,onChange,iconPack=false,floating=false}:{label:string;value:string;options:{value:string;name:string;description?:string;image?:string;swatch?:string}[];onChange:(value:string)=>void;iconPack?:boolean;floating?:boolean}){

@@ -587,3 +587,14 @@ body{font-size:var(--text-body);line-height:1.45}
 
 /* Closed contextual menus must not add invisible scrollable overflow. */
 .home-list-viewport .activity-row-actions[aria-hidden=true]{display:none!important}
+
+/* Headers live outside the scrolling viewport, with no sticky threshold jump. */
+.app-fixed-header{flex:none;position:relative;z-index:26;background:var(--theme-page);margin:0 0 12px}
+.app-fixed-header:empty{display:none}
+.app-fixed-header :is(.home-today-header,.page-header,.progress-page-header){position:relative;top:auto;margin:0;padding:0;background:var(--theme-page)}
+.app-fixed-header :is(.home-today-header,.page-header,.progress-page-header):before{display:none}
+:root[data-screen] .page-stage{scroll-padding-top:12px}
+/* Sheet options use native momentum; the handle/header owns expand and dismiss. */
+.settings-sheet,.settings-sheet .settings-sheet-options button{touch-action:pan-y pinch-zoom!important}
+.settings-sheet-header,.settings-sheet-header button{touch-action:none!important}
+.settings-sheet{scroll-behavior:auto;-webkit-overflow-scrolling:touch}
