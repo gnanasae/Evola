@@ -6,7 +6,7 @@ import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
-for(const cardStyle of ['outlined','tonal','porcelain']){
+for(const cardStyle of ['outlined','tonal','porcelain','frost','satin','contrast']){
  const state=d.initialState();state.settings.cardStyle=cardStyle;
  assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
 }
