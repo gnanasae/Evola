@@ -1,13 +1,11 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { iconMarkup } from './catalog';
-import { useFocus } from './hooks';
 
 // Only bundled, trusted SVG assets enter this boundary. User text is always JSX.
 export function Icon({name}:{name:string}){return <span className="svg-icon" aria-hidden="true" dangerouslySetInnerHTML={{__html:iconMarkup(name)}}/>;}
 export function PageHeader({title,onBack,backLabel='Back to Home'}:{title:string;onBack:()=>void;backLabel?:string}){
-  const titleRef=useRef<HTMLHeadingElement>(null);useFocus(titleRef,title);
-  return <header className="page-header"><button type="button" className="settings-back" onClick={onBack} aria-label={backLabel}><Icon name="chevron-left"/></button><h1 ref={titleRef} tabIndex={-1}>{title}</h1><span aria-hidden="true"/></header>;
+  return <header className="page-header"><button type="button" className="settings-back" onClick={onBack} aria-label={backLabel}><Icon name="chevron-left"/></button><h1>{title}</h1><span aria-hidden="true"/></header>;
 }
 export function StatusBox({status}:{status:'completed'|'missed'|'pending'|'rest'}){const label={completed:'Completed',missed:'Missed',pending:'Pending',rest:'Not scheduled'}[status];return <span className={'status-box '+status} role="img" aria-label={label} title={label}>{status==='missed'&&<span aria-hidden="true">×</span>}</span>;}
 export function Picker({label,value,options,onChange,iconPack=false,floating=false}:{label:string;value:string;options:{value:string;name:string;description?:string;image?:string;swatch?:string}[];onChange:(value:string)=>void;iconPack?:boolean;floating?:boolean}){
