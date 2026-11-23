@@ -240,3 +240,6 @@ const finishMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,Rea
 assert.ok(finishMarkup.includes('You’re done for today'));
 assert.ok(!rhythmMarkup.includes('Through today'),'Progress summary omits scope text');
 console.log('Home refinements passed: skip today, unchanged history and tomorrow, excluded denominator, no-op guards and completed-day message.');
+
+for(const cardShape of ['soft','full'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardShape}}).settings.cardShape,cardShape);
+assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardShape:'invalid'}}).settings.cardShape,'full');

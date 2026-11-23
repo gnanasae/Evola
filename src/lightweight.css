@@ -729,3 +729,10 @@ body{font-size:var(--text-body);line-height:1.45}
 /* Center the capsule in the footer band; reserve the device inset separately. */
 :root[data-screen] .app{padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-screen] .app-navigation.bottom-navigation{padding-block:6px}
+
+/* Shape and surface are independent preferences; navigation stays a capsule. */
+:root[data-theme][data-card-shape=soft]{--evola-card-radius:20px;--evola-item-radius:14px}
+:root[data-theme][data-card-shape=full]{--evola-card-radius:30px;--evola-item-radius:24px}
+.card-shape-swatch{display:block;width:42px;height:30px;flex:none;border:1px solid var(--theme-control-border);background:var(--theme-picked)}
+.card-shape-swatch.soft{border-radius:8px}
+.card-shape-swatch.full{border-radius:15px}
