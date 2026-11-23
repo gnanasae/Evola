@@ -651,3 +651,13 @@ body{font-size:var(--text-body);line-height:1.45}
 
 /* Calendar chrome participates in page swipes without intercepting vertical scrolling. */
 :root[data-screen=list] .activity-calendar-card :is(.calendar-month-nav button,.calendar-current,.detailhead){touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+
+/* Touch motion is navigation, not a pressed calendar control. Selection comes from taps only. */
+@media(hover:none),(pointer:coarse){
+ :root[data-theme] .calendar-month-nav button:not(:disabled):is(:active,:hover),
+ :root[data-theme] .calendar-current:is(:active,:hover){background:transparent!important;filter:none!important;box-shadow:none!important}
+ :root[data-theme] .activity-calendar-card .date:is(:active,:hover){filter:none!important;transform:none!important;box-shadow:none!important}
+}
+:root[data-theme] .is-page-swiping .calendar-month-nav button:not(:disabled),
+:root[data-theme] .is-page-swiping .calendar-current{background:transparent!important;filter:none!important;box-shadow:none!important}
+:root[data-theme] .is-page-swiping .activity-calendar-card .date{filter:none!important;transform:none!important;box-shadow:none!important}
