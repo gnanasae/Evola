@@ -551,6 +551,8 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen] .page-stage{overscroll-behavior-y:none;padding-bottom:24px;scroll-padding-top:var(--page-header-clearance,84px);scroll-padding-bottom:24px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 12px),transparent 100%)}
 :root[data-screen] #view{display:flow-root}
 
-/* Gently settle complete Progress cards; oversized cards remain free to scroll. */
-:root[data-screen] .page-stage:has(.refined-rhythm:not([hidden])):has(.scroll-card-fit){scroll-snap-type:y proximity;padding-bottom:var(--progress-bottom-space,24px)}
-.refined-rhythm .scroll-card-fit{scroll-snap-align:start;scroll-snap-stop:normal}
+/* Natural touch scrolling, with clean Home card boundaries and no forced snap. */
+:root[data-screen] .page-stage{scroll-snap-type:none;-webkit-overflow-scrolling:touch}
+:root[data-screen] .page-stage:has(.home-stream){scroll-padding-bottom:24px;-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--home-bottom-cover,0px)),transparent calc(100% - var(--home-bottom-cover,0px)));mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - var(--home-bottom-cover,0px)),transparent calc(100% - var(--home-bottom-cover,0px)))}
+.home-today-header:after{content:"";position:absolute;left:-20px;right:-20px;top:100%;height:var(--home-top-cover,0px);background:var(--theme-page);pointer-events:none}
+.home-boundary-clipped:not(.home-dragging){pointer-events:none}
