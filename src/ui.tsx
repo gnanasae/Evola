@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {createPortal} from 'react-dom';
 import type { ReactNode } from 'react';
-import { activityIconChoices,iconMarkup } from './catalog';
-import {Soft3DIcon} from './Soft3DIcon';
-const soft3DNames=new Set(activityIconChoices.map(([name])=>name));
+import { iconMarkup } from './catalog';
 
 // Only bundled, trusted SVG assets enter this boundary. User text is always JSX.
-export function Icon({name}:{name:string}){return <span className="svg-icon" aria-hidden="true" data-soft3d={soft3DNames.has(name)||undefined}><span className="icon-outline-art" dangerouslySetInnerHTML={{__html:iconMarkup(name)}}/>{soft3DNames.has(name)&&<Soft3DIcon name={name}/>}</span>;}
+export function Icon({name}:{name:string}){return <span className="svg-icon" aria-hidden="true" dangerouslySetInnerHTML={{__html:iconMarkup(name)}}/>;}
 export function FixedPageHeader({children,active=true}:{children:ReactNode;active?:boolean}){
  const [host,setHost]=useState<HTMLElement|null>(null);
  useLayoutEffect(()=>{setHost(document.getElementById('app-fixed-header'));},[]);
