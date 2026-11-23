@@ -695,3 +695,11 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-theme][data-card-style=contrast] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group),
 :root[data-theme][data-card-style=contrast] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{box-shadow:0 2px 7px color-mix(in srgb,var(--theme-text) 6%,transparent)!important}
 :root:is([data-card-style=frost],[data-card-style=contrast]):not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
+/* Native end alignment follows the resized Home viewport; no scroll timers or row fitting. */
+@media(min-height:481px){
+ .home-list-viewport{scroll-snap-type:y mandatory;scroll-padding-block:3px}
+ .home-list-viewport .home-activity,
+ .home-list-viewport .home-completed-list>summary,
+ .home-list-viewport .home-empty{scroll-snap-align:end;scroll-snap-stop:normal;scroll-margin-block:0}
+ .home-list-viewport:has(.home-dragging){scroll-snap-type:none}
+}
