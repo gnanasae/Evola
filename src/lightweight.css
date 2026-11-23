@@ -711,3 +711,18 @@ body{font-size:var(--text-body);line-height:1.45}
 /* True capsule ends for the dock and its selected segment. */
 :root[data-screen] .app-navigation.bottom-navigation .navinner{border-radius:999px!important;overflow:hidden}
 :root[data-theme] .app-navigation.bottom-navigation .nav{border-radius:999px!important}
+/* Preserve the approved dock size; reduce surrounding space instead. */
+:root[data-screen] .app{padding-bottom:max(2px,env(safe-area-inset-bottom))}
+:root[data-screen] .page-stage{margin-bottom:0}
+:root[data-screen] .app-navigation.bottom-navigation{padding-top:2px}
+:root[data-screen] .app-navigation.bottom-navigation .navinner{height:58px;padding:3px!important}
+:root[data-theme] .app-navigation.bottom-navigation .nav{padding:8px!important}
+.app-navigation.bottom-navigation .nav svg{width:23px;height:23px}
+/* Shared rounded card edges, independent of theme and surface style. */
+:root[data-theme]{--evola-card-radius:24px;--evola-item-radius:20px}
+:root[data-theme] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:var(--evola-card-radius)!important}
+:root[data-theme] :is(.library-choice,.welcome-choice,.botanical-choices button){border-radius:var(--evola-item-radius)!important}
+:root[data-theme] .today-card.home-stream .today-list .home-activity .home-checkin{border-radius:var(--evola-item-radius)!important}
+:root[data-theme] .home-activity .activity-row-front{border-radius:var(--evola-item-radius)}
+:root[data-theme] .settings-group>.settings-link:first-child{border-top-left-radius:var(--evola-card-radius);border-top-right-radius:var(--evola-card-radius)}
+:root[data-theme] .settings-group>.settings-link:last-child{border-bottom-left-radius:var(--evola-card-radius);border-bottom-right-radius:var(--evola-card-radius)}
