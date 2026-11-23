@@ -6,6 +6,12 @@ import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
+for(const cardStyle of ['outlined','tonal','lift']){
+ const state=d.initialState();state.settings.cardStyle=cardStyle;
+ assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
+}
+for(const value of [undefined,null,'bad','edge'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:value}}).settings.cardStyle,'outlined','Old and invalid card choices retain Outlined');
+
 for(const size of [.75,1,1.25,1.5]){const state=d.initialState();state.settings.flowerSize=size;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerSize,size);assert.ok(validateState(state));}
 for(const [value,expected] of [[-2,.25],[9,1.5],['bad',.65],[undefined,.65]])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,flowerSize:value}}).settings.flowerSize,expected);
 for(const width of [.75,1.25,2,3]){const state=d.initialState();state.settings.flowerWidth=width;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerWidth,width);assert.ok(validateState(state));}
