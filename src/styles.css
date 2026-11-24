@@ -592,7 +592,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .today-track { height: 5px; margin: 8px 0 12px; }
 .today-list .home-activity { border: 0; min-height: 52px; }
 .today-list .home-checkin { padding: 5px 8px; }
-@media (hover:hover) { .today-list .home-checkin:hover { background: #f3f8f4; } }
+@media (hover:hover) and (pointer:fine) { .today-list .home-checkin:hover { background: #f3f8f4; } }
 .today-list .home-activity.done .home-checkin { background: transparent; }
 .today-list .home-activity.done .label { text-decoration: line-through; color: #546d5d; }
 .today-list .home-checkin input { flex-shrink: 0; margin-inline-start: auto; }
@@ -864,7 +864,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 :root[data-theme] :is(.sortable-row.dragging,.dragging) { background:var(--theme-picked)!important; box-shadow:0 7px 18px #0002!important; }
 :root[data-theme] .sortable-row.drop-target { background:var(--theme-soft); box-shadow:inset 0 3px 0 var(--theme-accent); }
 :root[data-theme] .weekly-scroll { scrollbar-color:var(--theme-control-border) transparent; }
-@media (hover:hover) {
+@media (hover:hover) and (pointer:fine) {
   :root[data-theme] :is(.btn.outline,.btn.ghost,.backbtn,.home-edit,.welcome-secondary,.global-date-label,.global-arrow,.global-view-switch button,.weekly-day,.timeline-day,.date,.year-month,.welcome-choice,.editor-day span):not(:disabled):hover { filter:brightness(.94); }
   :root[data-theme] .btn:not(.outline):not(.ghost):not(:disabled):hover { filter:brightness(.94); }
   :root[data-theme] .today-list .home-activity:not(.done) .home-checkin:hover { background:var(--theme-soft); }
@@ -881,11 +881,11 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .completed-card>summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;min-height:32px}.completed-card>summary::-webkit-details-marker{display:none}.completed-count{margin-left:auto}.completed-chevron{width:8px;height:8px;border-right:1.5px solid var(--theme-muted);border-bottom:1.5px solid var(--theme-muted);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .15s}.completed-card[open] .completed-chevron{transform:rotate(225deg);margin-bottom:0}.completed-card[open]>.today-list{margin-top:12px}.completed-card>summary:focus-visible{outline:2px solid var(--theme-accent);outline-offset:4px;border-radius:4px}
 
 /* Focused Home layout: calm surfaces, consistent rows, compact history. */
-:root[data-theme] .today-card{background:var(--theme-surface);padding:24px;border-radius:24px}.today-head{align-items:center}.today-title{font-size:calc(26px * var(--font-scale,1))!important;letter-spacing:-.8px}.today-head .muted{margin-top:5px;font-size:calc(13px * var(--font-scale,1))}.home-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:24px}.home-summary .today-count{margin:0;font-size:calc(14px * var(--font-scale,1));font-weight:600}.home-rate{font-size:calc(23px * var(--font-scale,1));font-weight:650;color:var(--theme-accent);font-variant-numeric:tabular-nums}.today-card .today-track{height:6px;margin:10px 0 24px}.home-section-line{display:flex;justify-content:space-between;align-items:center}.home-section-line h2{margin:0;font-size:calc(15px * var(--font-scale,1));font-weight:650}.home-hint{font-size:calc(12px * var(--font-scale,1))!important;margin:7px 0 14px;line-height:1.5}.today-card .today-list{display:grid;gap:8px}.today-card .home-activity{min-height:56px}.today-card .home-activity .home-checkin{margin:0;min-height:56px;padding:12px 14px;border-radius:13px;background:transparent;gap:13px}.today-card .home-activity .label{font-size:calc(16px * var(--font-scale,1));font-weight:500}.today-card .activity-icon{font-size:calc(22px * var(--font-scale,1));width:28px;flex-basis:28px}.today-card .home-manage-name{border:0!important}.home-checkin{touch-action:manipulation}.home-checkin:active{transform:scale(.99)}:root[data-theme] .completed-card{padding:18px 22px;border-radius:20px;background:var(--theme-surface)}.completed-card summary .title{font-size:calc(16px * var(--font-scale,1));letter-spacing:0}.completed-card summary{min-height:38px}.completed-count{font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:8px;background:var(--theme-soft)}.completed-hint{margin:8px 0 10px;font-size:calc(12px * var(--font-scale,1))}.completed-card .home-activity{min-height:46px}.completed-card .home-checkin{min-height:46px;padding:8px 0!important;gap:12px}.completed-card .label{font-size:calc(15px * var(--font-scale,1));font-weight:400}.completed-card .activity-icon{font-size:calc(19px * var(--font-scale,1))}.home-empty{display:grid;gap:6px;padding:22px 0 12px;text-align:center}.home-empty strong{font-size:calc(17px * var(--font-scale,1));font-weight:600;color:var(--theme-text)}.home-empty span{font-size:calc(13px * var(--font-scale,1));color:var(--theme-muted)}@media(max-width:380px){:root[data-theme] .today-card{padding:19px}.today-title{font-size:calc(24px * var(--font-scale,1))!important}.home-activity-actions{gap:5px}.today-card .home-activity .label{font-size:calc(15px * var(--font-scale,1))}}@media(hover:hover){.today-card .home-checkin:hover{border-color:var(--theme-control-border)}}
+:root[data-theme] .today-card{background:var(--theme-surface);padding:24px;border-radius:24px}.today-head{align-items:center}.today-title{font-size:calc(26px * var(--font-scale,1))!important;letter-spacing:-.8px}.today-head .muted{margin-top:5px;font-size:calc(13px * var(--font-scale,1))}.home-summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:24px}.home-summary .today-count{margin:0;font-size:calc(14px * var(--font-scale,1));font-weight:600}.home-rate{font-size:calc(23px * var(--font-scale,1));font-weight:650;color:var(--theme-accent);font-variant-numeric:tabular-nums}.today-card .today-track{height:6px;margin:10px 0 24px}.home-section-line{display:flex;justify-content:space-between;align-items:center}.home-section-line h2{margin:0;font-size:calc(15px * var(--font-scale,1));font-weight:650}.home-hint{font-size:calc(12px * var(--font-scale,1))!important;margin:7px 0 14px;line-height:1.5}.today-card .today-list{display:grid;gap:8px}.today-card .home-activity{min-height:56px}.today-card .home-activity .home-checkin{margin:0;min-height:56px;padding:12px 14px;border-radius:13px;background:transparent;gap:13px}.today-card .home-activity .label{font-size:calc(16px * var(--font-scale,1));font-weight:500}.today-card .activity-icon{font-size:calc(22px * var(--font-scale,1));width:28px;flex-basis:28px}.today-card .home-manage-name{border:0!important}.home-checkin{touch-action:manipulation}.home-checkin:active{transform:scale(.99)}:root[data-theme] .completed-card{padding:18px 22px;border-radius:20px;background:var(--theme-surface)}.completed-card summary .title{font-size:calc(16px * var(--font-scale,1));letter-spacing:0}.completed-card summary{min-height:38px}.completed-count{font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:8px;background:var(--theme-soft)}.completed-hint{margin:8px 0 10px;font-size:calc(12px * var(--font-scale,1))}.completed-card .home-activity{min-height:46px}.completed-card .home-checkin{min-height:46px;padding:8px 0!important;gap:12px}.completed-card .label{font-size:calc(15px * var(--font-scale,1));font-weight:400}.completed-card .activity-icon{font-size:calc(19px * var(--font-scale,1))}.home-empty{display:grid;gap:6px;padding:22px 0 12px;text-align:center}.home-empty strong{font-size:calc(17px * var(--font-scale,1));font-weight:600;color:var(--theme-text)}.home-empty span{font-size:calc(13px * var(--font-scale,1));color:var(--theme-muted)}@media(max-width:380px){:root[data-theme] .today-card{padding:19px}.today-title{font-size:calc(24px * var(--font-scale,1))!important}.home-activity-actions{gap:5px}.today-card .home-activity .label{font-size:calc(15px * var(--font-scale,1))}}@media(hover:hover) and (pointer:fine){.today-card .home-checkin:hover{border-color:var(--theme-control-border)}}
 
 /* Completed rows expose the entire target and a clear undo affordance. */
-.completed-card .today-list{display:block}.completed-card .home-activity{min-height:56px;border-bottom:1px solid var(--theme-line)!important}.completed-card .home-activity:last-child{border-bottom:0!important}.completed-card .home-checkin{width:100%;min-height:56px;padding:12px 8px!important;border-radius:8px;gap:12px;transition:background .12s ease}.completed-card .home-checkin .label{flex:0 1 auto!important;min-width:0}.completed-undo{margin-left:auto;flex-shrink:0;color:var(--theme-accent);font-size:calc(13px * var(--font-scale,1));font-weight:500}.completed-card .home-checkin:active{background:var(--theme-soft)!important;transform:none}@media(hover:hover){.completed-card .home-activity.done .home-checkin:hover{background:var(--theme-soft)!important}}@media(prefers-reduced-motion:reduce){.completed-card .home-checkin{transition:none}}
-:root[data-theme] .completed-card .today-list .home-activity.done .home-checkin:active{background:var(--theme-soft)!important}@media(hover:hover){:root[data-theme] .completed-card .today-list .home-activity.done .home-checkin:hover{background:var(--theme-soft)!important}}
+.completed-card .today-list{display:block}.completed-card .home-activity{min-height:56px;border-bottom:1px solid var(--theme-line)!important}.completed-card .home-activity:last-child{border-bottom:0!important}.completed-card .home-checkin{width:100%;min-height:56px;padding:12px 8px!important;border-radius:8px;gap:12px;transition:background .12s ease}.completed-card .home-checkin .label{flex:0 1 auto!important;min-width:0}.completed-undo{margin-left:auto;flex-shrink:0;color:var(--theme-accent);font-size:calc(13px * var(--font-scale,1));font-weight:500}.completed-card .home-checkin:active{background:var(--theme-soft)!important;transform:none}@media(hover:hover) and (pointer:fine){.completed-card .home-activity.done .home-checkin:hover{background:var(--theme-soft)!important}}@media(prefers-reduced-motion:reduce){.completed-card .home-checkin{transition:none}}
+:root[data-theme] .completed-card .today-list .home-activity.done .home-checkin:active{background:var(--theme-soft)!important}@media(hover:hover) and (pointer:fine){:root[data-theme] .completed-card .today-list .home-activity.done .home-checkin:hover{background:var(--theme-soft)!important}}
 
 /* Manage mode uses dedicated 44px controls and clear schedule labels. */
 .today-card.is-managing .today-title{font-size:calc(23px * var(--font-scale,1))!important}.is-managing .today-head{align-items:flex-start}.is-managing .home-section-line{margin-top:24px}.is-managing .today-list{gap:0}.is-managing .home-activity{min-height:68px;gap:6px;border-bottom:1px solid var(--theme-line)!important}.is-managing .home-activity:last-child{border-bottom:0!important}.is-managing .home-activity .home-manage-name{padding:10px 0;margin:0;min-width:0;background:transparent!important;text-align:left}.is-managing .home-activity .label{font-size:calc(15px * var(--font-scale,1));white-space:normal}.manage-frequency{display:block;font-size:calc(12px * var(--font-scale,1));font-weight:400;color:var(--theme-muted);margin-top:4px}.is-managing .drag-handle{width:44px;min-width:44px;min-height:44px;flex:0 0 44px;font-size:calc(23px * var(--font-scale,1))}.is-managing .home-edit{width:44px;min-width:44px;min-height:44px;font-size:calc(25px * var(--font-scale,1));color:var(--theme-muted)}.is-managing .home-manage-name .activity-icon{font-size:calc(21px * var(--font-scale,1));width:26px;flex-basis:26px}.manage-undo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.sortable-row.dragging{border-radius:12px!important;box-shadow:0 10px 26px color-mix(in srgb,var(--theme-accent) 22%,transparent)!important}.sortable-row.drop-target{box-shadow:inset 0 3px var(--theme-accent)!important}@media(max-width:380px){.is-managing .today-head{flex-wrap:wrap}.is-managing .home-activity{gap:3px}.is-managing .home-manage-name{gap:8px}}
@@ -959,7 +959,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 .progress-activity{display:flex;gap:8px;align-items:center;min-width:0}
 .progress-activity .activity-svg{width:19px;height:19px;flex-shrink:0}
 .progress-activity>span{overflow-wrap:anywhere}
-@media(hover:hover){:root[data-theme] .unified-progress-card .weekly-day:not(.selected):hover{background:var(--theme-soft)!important;filter:none}:root[data-theme] .unified-progress-card .detailhead:hover{color:var(--theme-accent)}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .unified-progress-card .weekly-day:not(.selected):hover{background:var(--theme-soft)!important;filter:none}:root[data-theme] .unified-progress-card .detailhead:hover{color:var(--theme-accent)}}
 @media(max-width:380px){:root[data-theme] .unified-progress-card .weekly-detail{grid-template-columns:minmax(0,30%) minmax(0,1fr)!important;gap:4px!important}:root[data-theme] .unified-progress-card .weekly-name{font-size:calc(12px * var(--font-scale,1))!important;gap:4px!important}:root[data-theme] .unified-progress-card .weekly-name .activity-svg{width:15px;height:15px}:root[data-theme] .unified-progress-card .cal{gap:5px!important}:root[data-theme] .unified-progress-card .cal .date{min-height:44px!important}:root[data-theme] .unified-progress-card .year-grid{gap:7px!important}.unified-progress-card .detailhead{flex-wrap:wrap}.unified-progress-card .detailhead>b{flex:1 1 100%}.unified-progress-card .detailhead .detail-count{margin-left:0}}
 :root[data-theme] .unified-progress-card .weekly-label{min-height:78px!important;max-height:78px!important}
 :root[data-theme] .unified-progress-card .weekly-name{min-height:48px!important;max-height:48px!important}
@@ -1023,7 +1023,7 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 .page-stage{overflow:clip}
 #view{touch-action:pan-y pinch-zoom;transform:translateX(0)}
 :root:is([data-screen="edit"],[data-screen="schedule"]) .app-navigation{display:none!important}
-@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked);color:var(--theme-text)}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked);color:var(--theme-text)}}
 @media(max-width:360px){.brand strong{font-size:calc(25px * var(--font-scale,1))}.app .tag{font-size:calc(11px * var(--font-scale,1))}.header{gap:10px}.evola-brand-icon{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.app-navigation .nav{transition:none}}
 /* Override legacy bottom-tab rules for the new horizontal top tabs. */
@@ -1031,7 +1031,7 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 :root[data-theme] .app-navigation .nav.active{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;font-weight:650!important}
 :root[data-theme] .app-navigation .nav .ico{color:inherit!important}
 :root[data-theme] .app-navigation .nav .activity-svg{stroke:currentColor!important}
-@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
 /* Approved lightweight brand and underline navigation. */
 @font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/outfit-light.ttf') format('truetype')}
 :root[data-theme] .brand{gap:3px;align-items:flex-start}
@@ -1049,7 +1049,7 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 :root[data-theme] #topSettings .activity-svg{stroke:currentColor;stroke-width:1.5}
 .app{touch-action:pan-y pinch-zoom}
 body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
-@media(hover:hover){:root[data-theme] .app-navigation .nav:not(.active):hover{background:transparent!important;color:var(--theme-accent)!important}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .app-navigation .nav:not(.active):hover{background:transparent!important;color:var(--theme-accent)!important}}
 :root[data-theme] .app-navigation .nav{width:auto!important;min-width:60px!important;max-width:none!important}
 /* Today stays highlighted; an inspected day has a separate temporary highlight. */
 :root[data-theme] .unified-progress-card .weekly-days :is(.weekly-day.today,.weekly-cell.today){background:var(--theme-soft)!important;box-shadow:none!important}
@@ -1075,7 +1075,7 @@ body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
 :root[data-theme] .welcome-panel .welcome-choice:has(input:checked){background:var(--theme-soft)!important;border-color:var(--theme-accent)!important}
 :root[data-theme] .welcome-panel .welcome-choice:focus-within{outline:2px solid var(--theme-accent);outline-offset:2px}
 .welcome-panel .welcome-primary{font-size:calc(15px * var(--font-scale,1))}
-@media(hover:hover){:root[data-theme] .welcome-panel .welcome-choice:hover{border-color:var(--theme-control-border)!important}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .welcome-panel .welcome-choice:hover{border-color:var(--theme-control-border)!important}}
 /* Settings is a dedicated page with its own header and back action. */
 :root[data-screen="settings"] :is(.header,#navSentinel){display:none!important}
 :root[data-screen="settings"] .app{padding-top:max(16px,env(safe-area-inset-top))}
@@ -1102,7 +1102,7 @@ body{min-height:100vh;min-height:100dvh;touch-action:pan-y pinch-zoom}
 :root[data-theme] .settings-header h1{font-family:'Evola Outfit',sans-serif;font-weight:300!important;font-size:calc(24px * var(--font-scale,1))!important;letter-spacing:0;text-align:center}
 .settings-back{display:grid;place-items:center;width:44px;height:44px;background:transparent;border:0;border-radius:10px;color:var(--theme-text);padding:0;cursor:pointer}
 .settings-back .activity-svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.75}
-@media(hover:hover){.settings-back:hover{background:var(--theme-soft)}}
+@media(hover:hover) and (pointer:fine){.settings-back:hover{background:var(--theme-soft)}}
 /* Long custom names must never displace drag or edit controls. */
 .today-card .today-list{min-width:0;grid-template-columns:minmax(0,1fr)}
 .today-card .home-activity{min-width:0;max-width:100%}
@@ -1196,7 +1196,7 @@ html[data-strike-style="adaptive"] .completed-card .label:after{height:var(--str
 .library-choice[aria-pressed="true"] .library-state{color:var(--theme-accent);font-weight:600}
 .library-choice:disabled{opacity:.65;cursor:default}
 .library-note{font-size:.8125rem!important;line-height:1.5;margin:16px 0 0}
-@media(hover:hover){.library-choice:not(:disabled):hover{border-color:var(--theme-control-border);background:var(--theme-soft)}}
+@media(hover:hover) and (pointer:fine){.library-choice:not(:disabled):hover{border-color:var(--theme-control-border);background:var(--theme-soft)}}
 
 /* React component boundaries retain the established visual tokens. */
 .svg-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;vertical-align:middle}
@@ -1256,7 +1256,7 @@ button.drag-handle:active{cursor:grabbing}
 .unified-progress-card .global-arrow{min-width:36px;min-height:40px}
 .legend-rest{background:var(--theme-soft);background:color-mix(in srgb,var(--theme-muted) 17%,var(--theme-page))}
 :root[data-theme] .unified-progress-card .status-box.rest{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-muted) 17%,var(--theme-page))!important}
-@media(hover:hover){.home-add-icon:hover{color:var(--theme-text)}.activity-row-actions button:hover{filter:brightness(.96)}}
+@media(hover:hover) and (pointer:fine){.home-add-icon:hover{color:var(--theme-text)}.activity-row-actions button:hover{filter:brightness(.96)}}
 @media(prefers-reduced-motion:reduce){.activity-row-front{transition:none}}
 /* Refined activity list: gestures reveal a floating menu, never shift rows. */
 .home-stream .swipe-activity,.completed-card .swipe-activity{overflow:visible;border:0!important;min-height:66px}
@@ -1264,13 +1264,13 @@ button.drag-handle:active{cursor:grabbing}
 .activity-row-front{width:100%;background:transparent;z-index:auto;transition:none}
 .home-stream .home-activity .home-checkin,.completed-card .swipe-activity .home-checkin{min-height:66px;border-radius:10px!important;transition:background .16s ease}
 .home-stream .home-activity .home-checkin:active,.completed-card .swipe-activity .home-checkin:active{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 13%,var(--theme-page))!important}
-@media(hover:hover){.home-stream .home-activity .home-checkin:hover,.completed-card .swipe-activity .home-checkin:hover{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 7%,var(--theme-page))!important}}
+@media(hover:hover) and (pointer:fine){.home-stream .home-activity .home-checkin:hover,.completed-card .swipe-activity .home-checkin:hover{background:var(--theme-soft)!important;background:color-mix(in srgb,var(--theme-accent) 7%,var(--theme-page))!important}}
 .activity-row-actions.floating-actions{z-index:20;inset:0 2px auto auto;width:148px;display:grid;padding:4px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);box-shadow:0 8px 24px #0003;visibility:hidden}
 .actions-open .floating-actions{visibility:visible}
 .activity-row-actions.floating-actions.float-above{top:auto;bottom:0}
 .activity-row-actions.floating-actions button{flex-direction:row;justify-content:flex-start;gap:9px;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;font-size:calc(14px * var(--font-scale,1));background:transparent;color:var(--theme-text)}
 .activity-row-actions.floating-actions .row-delete-action{border-top:1px solid var(--theme-line);border-radius:0 0 8px 8px;color:var(--theme-error);background:transparent}
-.activity-row-actions.floating-actions button:hover{background:var(--theme-soft)}
+@media(hover:hover) and (pointer:fine){.activity-row-actions.floating-actions button:hover{background:var(--theme-soft)}}
 .completed-card{margin-top:32px!important}
 .completed-card .label{color:var(--theme-muted)}
 .completion-transition .label{text-decoration:line-through;text-decoration-color:var(--theme-accent);text-decoration-thickness:2px}
@@ -1288,7 +1288,7 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .unified-progress-card .global-date-nav{grid-template-columns:44px minmax(0,1fr) 44px!important;margin:0 0 18px!important;gap:4px!important}
 :root[data-theme] .unified-progress-card .global-date-nav .global-arrow{width:44px!important;height:44px!important;min-height:44px!important}
 .unified-progress-card .global-arrow .activity-svg{width:18px;height:18px;stroke:currentColor}
-@media(hover:hover){:root[data-theme] .unified-progress-card .global-view-switch button:hover{color:var(--theme-accent)!important}}
+@media(hover:hover) and (pointer:fine){:root[data-theme] .unified-progress-card .global-view-switch button:hover{color:var(--theme-accent)!important}}
 @media(prefers-reduced-motion:reduce){.unified-progress-card .global-view-switch button:after{transition:none}}
 
 .unified-progress-card .global-arrow:after{display:none!important}
@@ -1300,7 +1300,7 @@ button.drag-handle:active{cursor:grabbing}
 :root[data-theme] .home-stream .home-activity .home-checkin,
 :root[data-theme] .completed-card .swipe-activity .home-checkin{position:relative;isolation:isolate;background:transparent!important}
 .home-stream .home-checkin:before,.completed-card .swipe-activity .home-checkin:before{content:'';position:absolute;z-index:-1;inset:6px 0;border-radius:10px;background:var(--theme-accent);opacity:0;transition:opacity .16s ease;pointer-events:none}
-@media(hover:hover){.home-stream .home-checkin:hover:before,.completed-card .swipe-activity .home-checkin:hover:before{opacity:.055}}
+@media(hover:hover) and (pointer:fine){.home-stream .home-checkin:hover:before,.completed-card .swipe-activity .home-checkin:hover:before{opacity:.055}}
 .home-stream .home-checkin:active:before,.completed-card .swipe-activity .home-checkin:active:before{opacity:.11}
 .actions-open .home-checkin:before{opacity:.065}
 @media(prefers-reduced-motion:reduce){.home-checkin:before{transition:none}}
@@ -1375,7 +1375,7 @@ button.drag-handle:active{cursor:grabbing}
 .dashboard-week-breakdown{order:4;margin-top:20px;border-top:1px solid var(--theme-line)}
 .dashboard-week-breakdown>summary{min-height:48px;display:flex;align-items:center;font-size:calc(14px * var(--font-scale,1));color:var(--theme-muted);cursor:pointer}
 .dashboard-week-breakdown .weekly-detail{margin-top:12px}
-@media(hover:hover){.dashboard-bar:hover{background:var(--theme-picked)}}
+@media(hover:hover) and (pointer:fine){.dashboard-bar:hover{background:var(--theme-picked)}}
 @media(max-width:360px){.dashboard-rhythm{padding:16px 10px 0}.dashboard-bars{gap:3px}.annual-bars{gap:1px}.annual-bars .dashboard-bar-label{font-size:calc(11px * var(--font-scale,1))}}
 @media(prefers-reduced-motion:reduce){.dashboard-bar-track>span{transition:none}}
 
@@ -1444,7 +1444,7 @@ button.drag-handle:active{cursor:grabbing}
 .calendar-date-entry input{min-width:0;max-width:100%;font-size:calc(16px * var(--font-scale,1));min-height:44px;border:1px solid var(--theme-line);border-radius:8px;background:var(--theme-surface);color:var(--theme-text);padding:8px}
 .refined-rhythm .progress-legend .legend-missed{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(11px * var(--font-scale,1));width:12px;height:12px;color:var(--theme-error)}
 .refined-rhythm .dashboard-bar:focus-visible,.rhythm-period-picker button:focus-visible,.calendar-month-nav button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
-@media(hover:hover){.rhythm-period-options button:hover,.rhythm-period-trigger:hover,.calendar-month-nav button:not(:disabled):hover,.calendar-current:hover{background:var(--theme-soft);color:var(--theme-text)}}
+@media(hover:hover) and (pointer:fine){.rhythm-period-options button:hover,.rhythm-period-trigger:hover,.calendar-month-nav button:not(:disabled):hover,.calendar-current:hover{background:var(--theme-soft);color:var(--theme-text)}}
 .rhythm-period-options.opens-above{top:auto;bottom:100%}
 .rhythm-period-options button:active,.calendar-month-nav button:not(:disabled):active{background:var(--theme-picked)}
 /* Selected text uses the theme foreground for contrast; accent stays in the marker/tint. */

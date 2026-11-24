@@ -684,18 +684,15 @@ body{font-size:var(--text-body);line-height:1.45}
 .notification-device{padding:14px!important}
 .notification-device p,.notification-note{font-size:var(--text-label);line-height:1.5;color:var(--theme-muted)}
 
-/* Distinct surface identities: glass reflection, tonal gradient and accent edge. */
-:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--card-neutral) 70%,transparent)}
-:root[data-card-style=satin]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
-:root[data-card-style=contrast]{--card-role-fill:var(--card-neutral)}
-:root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 70%)}
+/* Frosted Glass: theme-colored depth, quiet sheen and fine reflective edges. */
+:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 5%,color-mix(in srgb,var(--card-neutral) 65%,transparent))}
+:root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 26%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent 70%)}
 :root[data-theme][data-card-style=frost] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
-:root[data-theme][data-card-style=frost] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(145deg,color-mix(in srgb,var(--card-neutral) 40%,transparent),transparent 55%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-text) 9%,transparent),inset 0 1px 0 color-mix(in srgb,var(--card-neutral) 90%,transparent)!important}
-:root[data-theme][data-card-style=satin] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
-:root[data-theme][data-card-style=satin] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(115deg,color-mix(in srgb,var(--theme-accent) 22%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page)))!important}
-:root[data-theme][data-card-style=contrast] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
-:root[data-theme][data-card-style=contrast] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{box-shadow:inset 3px 0 0 var(--theme-accent)!important;background-image:none!important}
-:root[data-card-style=contrast]:not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
+:root[data-theme][data-card-style=frost] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(135deg,color-mix(in srgb,var(--card-neutral) 28%,transparent),transparent 48%)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card-neutral) 80%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 12%,var(--card-neutral)),0 3px 10px color-mix(in srgb,var(--theme-text) 5%,transparent)!important}
+@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+ :root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:blur(8px) saturate(110%);backdrop-filter:blur(8px) saturate(110%)}
+}
+@media(prefers-reduced-transparency:reduce){:root[data-card-style=frost]{--card-role-fill:var(--theme-page)}:root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* Slim dock proportions: 44px controls, even 2px inset and minimal surrounding space. */
 :root[data-screen] .app-navigation.bottom-navigation{padding-top:6px}
 :root[data-screen] .app-navigation.bottom-navigation .navinner{height:50px;padding:2px!important}
@@ -756,9 +753,7 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .card-style-swatch.outlined{border:1px solid var(--theme-control-border)}
 .card-style-swatch.tonal{background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page))}
 .card-style-swatch.porcelain{background:color-mix(in srgb,var(--theme-accent) 2%,var(--card-neutral))}
-.card-style-swatch.frost{background:linear-gradient(140deg,var(--card-neutral),color-mix(in srgb,var(--theme-accent) 18%,var(--theme-page)));box-shadow:inset 0 1px 0 var(--card-neutral),inset 0 0 0 1px var(--theme-line)}
-.card-style-swatch.satin{background:linear-gradient(115deg,color-mix(in srgb,var(--theme-accent) 30%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page)))}
-.card-style-swatch.contrast{background:var(--card-neutral);box-shadow:inset 3px 0 0 var(--theme-accent)}
+.card-style-swatch.frost{background:linear-gradient(140deg,color-mix(in srgb,var(--card-neutral) 70%,transparent),color-mix(in srgb,var(--theme-accent) 24%,var(--theme-page)));box-shadow:inset 0 1px 0 var(--card-neutral),inset 0 0 0 1px var(--theme-line)}
 
 /* Both Home sections open only on an explicit summary action. */
 .home-accordion-viewport .home-completed-group{margin:0 0 6px}
@@ -778,3 +773,54 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .home-pending-toggle:focus:not(:focus-visible){outline:none}
 .home-accordion-viewport>.today-list[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.home-pending-toggle .svg-icon{transition:none}}
+
+/* Quiet notification preferences: compact rows and one action per context. */
+.notification-availability{display:flex;align-items:flex-start;gap:8px;margin:6px 2px 22px;font-size:var(--text-label);line-height:1.5;color:var(--theme-muted)}
+.notification-availability>.svg-icon{display:flex;flex:none;margin-top:2px;width:16px;height:16px}
+.notification-availability small{display:block;font:inherit;opacity:.85}
+.notification-permission-row{display:flex;align-items:center;gap:11px;min-height:76px;padding:12px 16px}
+.notification-bell{display:grid;place-items:center;width:32px;height:32px;flex:none;color:var(--theme-accent)}
+.notification-copy{min-width:0;flex:1;font-size:var(--text-body)}
+.notification-copy small{display:block;margin-top:4px;color:var(--theme-muted);font-size:var(--text-caption)}
+.notification-enable{min-height:44px;padding:7px 12px;border:0;border-radius:10px;background:var(--theme-picked);color:var(--theme-accent);font:inherit;font-size:var(--text-label);font-weight:500;flex:none}
+.notification-preferences .notification-reminders .setting-row{min-height:66px;padding:12px 16px;border:0;gap:14px}
+.notification-preferences .preference-help{font-size:var(--text-caption);font-weight:400;color:var(--theme-muted);line-height:1.45;margin-top:4px}
+.notification-preferences .notification-reminder-item+.notification-reminder-item{border-top:1px solid color-mix(in srgb,var(--theme-text) 10%,var(--card-role-fill,var(--theme-page)))}
+:root:is([data-card-style=tonal],[data-card-style=porcelain]) .notification-preferences .notification-reminder-item+.notification-reminder-item{border:0}
+.notification-time{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px 8px;font-size:var(--text-label);color:var(--theme-muted)}
+.notification-time input{appearance:auto;-webkit-appearance:auto;min-width:0;width:142px;max-width:55%;min-height:44px;margin:0;padding:6px 0;border:0;border-radius:8px;background:transparent;color:var(--theme-accent);font:inherit;font-size:var(--text-body);text-align:right;box-sizing:border-box;color-scheme:inherit}
+.notification-preferences input.switch{appearance:none!important;-webkit-appearance:none!important;display:block;position:relative;width:40px!important;min-width:40px;height:24px!important;min-height:24px;padding:0!important;margin:0;flex:none;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--theme-muted) 35%,var(--theme-page))!important;box-shadow:none;transition:background-color 150ms ease}
+.notification-preferences input.switch:before{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transform:translateX(0);transition:transform 150ms ease;box-shadow:0 1px 2px #0002}
+.notification-preferences input.switch:checked{background:var(--theme-accent)!important}
+.notification-preferences input.switch:checked:before{transform:translateX(16px);background:var(--theme-on-accent)}
+.notification-preferences input.switch:focus-visible{outline:2px solid var(--theme-accent);outline-offset:3px}
+.notification-help,.notification-feedback{font-size:var(--text-caption);line-height:1.5;color:var(--theme-muted);margin:10px 3px 18px}
+.notification-feedback{color:var(--theme-accent)}
+.notification-save{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 8px}
+.notification-save>span{font-size:var(--text-caption);color:var(--theme-muted)}
+.notification-save>.btn{min-height:44px;padding:10px 16px;border-radius:12px;font-size:var(--text-label);font-weight:500}
+@media(prefers-reduced-motion:reduce){.notification-preferences input.switch,.notification-preferences input.switch:before{transition:none}}
+
+/* A quiet, tap-to-open status guide. Native details preserves keyboard access. */
+.progress-status-guide{margin-top:16px;border-top:1px solid var(--theme-line)}
+.progress-status-guide>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;list-style:none;font-size:var(--text-label);color:var(--theme-muted);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.progress-status-guide>summary::-webkit-details-marker{display:none}
+.progress-status-guide>summary .svg-icon{display:flex;width:16px;height:16px;transition:transform 160ms ease}
+.progress-status-guide[open]>summary .svg-icon{transform:rotate(180deg)}
+:root[data-theme] .progress-status-guide>.progress-legend{border:0!important;margin:0!important;padding:2px 0 14px!important}
+:root:is([data-card-style=tonal],[data-card-style=porcelain]) .progress-status-guide{border:0}
+@media(prefers-reduced-motion:reduce){.progress-status-guide>summary .svg-icon{transition:none}}
+
+/* Keep the guide below the calendar in its ordered flex layout. */
+.progress-dashboard .activity-calendar-card>.progress-status-guide{order:2}
+/* Touch taps must not leave selection or synthetic hover on a moved activity. */
+.home-checkin,.home-checkin *,.settings-sheet-options button,.activity-row-actions button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.home-checkin:focus:not(:focus-visible){outline:none}
+@media(hover:none),(pointer:coarse){.home-stream .home-checkin:before,.completed-card .home-checkin:before{opacity:0!important}}
+/* The dock has its own glass identity, separate from activity surfaces. */
+:root[data-screen] .app-navigation.bottom-navigation .navinner{background:linear-gradient(145deg,color-mix(in srgb,var(--theme-surface) 80%,transparent),color-mix(in srgb,var(--theme-accent) 6%,var(--theme-page)))!important;backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);border:1px solid color-mix(in srgb,var(--theme-muted) 24%,var(--theme-page))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--theme-surface) 85%,transparent),0 3px 12px color-mix(in srgb,var(--theme-text) 7%,transparent)!important}
+:root[data-theme] .app-navigation.bottom-navigation .nav.active{background:color-mix(in srgb,var(--theme-accent) 13%,var(--theme-page))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--theme-surface) 65%,transparent)!important}
+.settings-sheet-options button{min-height:48px;transition:background-color 140ms ease,border-color 140ms ease}
+.settings-sheet-options button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(prefers-reduced-transparency:reduce){:root[data-screen] .app-navigation.bottom-navigation .navinner{background:var(--theme-surface)!important;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.settings-sheet-options button{transition:none}}

@@ -6,7 +6,7 @@ import { validateState } from '../src/backup.js';
 await mkdir('.test-build',{recursive:true});
 await build({entryPoints:['src/domain.ts','src/hooks.ts','src/ui.tsx','src/Activities.tsx','src/store.tsx','src/sheet-gesture.ts','src/BotanicalStrike.tsx','src/botanical-models.ts'],bundle:true,platform:'node',format:'esm',outdir:'.test-build',packages:'external',jsx:'automatic'});
 const d=await import('../.test-build/domain.js');
-for(const cardStyle of ['outlined','tonal','porcelain','frost','satin','contrast']){
+for(const cardStyle of ['outlined','tonal','porcelain','frost']){
  const state=d.initialState();state.settings.cardStyle=cardStyle;
  assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
 }
@@ -250,3 +250,7 @@ assert.ok(completedMarkup.includes('home-pending-toggle'),'Your activities has a
 assert.ok(completedMarkup.includes('id="pendingActivities" hidden'),'Your activities does not expand itself');
 assert.ok(completedMarkup.includes('aria-controls="pendingActivities"'));
 assert.ok(completedMarkup.includes('aria-controls="completedActivities"'));
+
+for(const cardStyle of ['satin','contrast'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle}}).settings.cardStyle,'frost','Retired card surfaces migrate to Glass');
+assert.ok(rhythmMarkup.includes('class="progress-status-guide"'),'Progress has a tap-to-open status guide');
+assert.ok(!rhythmMarkup.includes('class="progress-status-guide" open'),'Status guide starts closed');

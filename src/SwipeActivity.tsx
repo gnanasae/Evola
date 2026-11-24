@@ -7,6 +7,9 @@ import { useApp } from './store';
 import { BotanicalStrike } from './BotanicalStrike';
 import {flowerForActivity} from './botanical-models';
 
+// Keep the rapid-tap guard when Undo moves a row to the other list.
+const recentActivityTaps=new Map<number,number>();
+
 export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDelete,onMove}:{habit:Habit;complete:boolean;open:boolean;onOpen:(value:boolean)=>void;onToggle:()=>void;onEdit:()=>void;onDelete:()=>void;onMove:(target:number)=>void}){
   const {data}=useApp();
   const completionTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -24,7 +27,7 @@ export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDele
       <button ref={edit} type="button" disabled={!open} aria-label={'Edit '+habit.name} onClick={onEdit}><Icon name="pencil"/><span>Edit</span></button>
       <button type="button" disabled={!open} className="row-delete-action" aria-label={'Delete '+habit.name} onClick={onDelete}><Icon name="trash-2"/><span>Delete</span></button>
     </div>
-    <div className="activity-row-front"><button ref={main} type="button" className={'home-checkin '+(complete?'is-complete':'')} aria-label={(complete?'Undo completion of ':'Complete ')+habit.name} aria-pressed={complete} aria-expanded={open} aria-controls={actionsId} aria-describedby="activity-action-help" aria-keyshortcuts="Shift+F10 Alt+ArrowUp Alt+ArrowDown" onClick={()=>{if(suppress.current||finishing)return;if(open){onOpen(false);return;}if(complete||matchMedia('(prefers-reduced-motion: reduce)').matches){onToggle();return;}setFinishing(true);const fire=data.settings.completionStyle==='strike'&&data.settings.strikeStyle!=='simple';completionTimer.current=setTimeout(onToggle,data.settings.completionStyle==='fill'?780:fire?950:260);}}><span className="activity-icon"><Icon name={habit.icon}/></span><span className="label">{habit.name}{data.settings.completionStyle==='strike'&&data.settings.strikeStyle==='botanical'&&<BotanicalStrike model={flowerForActivity(habit.id)} size={data.settings.flowerSize} botanicalStyle={data.settings.botanicalStyle}/>}</span><span className="completion-tick" aria-hidden="true"><Icon name="check"/></span></button></div>
+    <div className="activity-row-front"><button ref={main} type="button" className={'home-checkin '+(complete?'is-complete':'')} aria-label={(complete?'Undo completion of ':'Complete ')+habit.name} aria-pressed={complete} aria-expanded={open} aria-controls={actionsId} aria-describedby="activity-action-help" aria-keyshortcuts="Shift+F10 Alt+ArrowUp Alt+ArrowDown" onClick={()=>{if(suppress.current||finishing)return;const now=Date.now();if(now-(recentActivityTaps.get(habit.id)??0)<450)return;for(const [id,time] of recentActivityTaps)if(now-time>1000)recentActivityTaps.delete(id);recentActivityTaps.set(habit.id,now);if(open){onOpen(false);return;}if(complete||matchMedia('(prefers-reduced-motion: reduce)').matches){onToggle();return;}setFinishing(true);const fire=data.settings.completionStyle==='strike'&&data.settings.strikeStyle!=='simple';completionTimer.current=setTimeout(onToggle,data.settings.completionStyle==='fill'?780:fire?950:260);}}><span className="activity-icon"><Icon name={habit.icon}/></span><span className="label">{habit.name}{data.settings.completionStyle==='strike'&&data.settings.strikeStyle==='botanical'&&<BotanicalStrike model={flowerForActivity(habit.id)} size={data.settings.flowerSize} botanicalStyle={data.settings.botanicalStyle}/>}</span><span className="completion-tick" aria-hidden="true"><Icon name="check"/></span></button></div>
   </div>;
 }
 
