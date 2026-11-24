@@ -15,5 +15,5 @@ export default defineConfig({
     }],
   }],
   publicDir: 'public',
-  build: { target: ['es2022', 'safari16'], outDir: 'dist', sourcemap: false },
+  build: { target: ['es2022', 'safari16'], cssTarget: ['chrome110', 'safari16'], outDir: 'dist', sourcemap: false },
 });

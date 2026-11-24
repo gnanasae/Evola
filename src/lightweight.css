@@ -684,15 +684,18 @@ body{font-size:var(--text-body);line-height:1.45}
 .notification-device{padding:14px!important}
 .notification-device p,.notification-note{font-size:var(--text-label);line-height:1.5;color:var(--theme-muted)}
 
-/* Frosted Glass: theme-colored depth, quiet sheen and fine reflective edges. */
-:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 5%,color-mix(in srgb,var(--card-neutral) 65%,transparent))}
-:root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 26%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 16%,transparent),transparent 70%)}
-:root[data-theme][data-card-style=frost] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
-:root[data-theme][data-card-style=frost] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(135deg,color-mix(in srgb,var(--card-neutral) 28%,transparent),transparent 48%)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card-neutral) 80%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 12%,var(--card-neutral)),0 3px 10px color-mix(in srgb,var(--theme-text) 5%,transparent)!important}
-@supports ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
- :root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:blur(8px) saturate(110%);backdrop-filter:blur(8px) saturate(110%)}
+/* Glass has a distinct reflective surface in light and dark themes. */
+:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 4%,color-mix(in srgb,var(--card-neutral) 68%,transparent));--glass-reflection:rgba(255,255,255,.42);--glass-edge:color-mix(in srgb,var(--theme-accent) 16%,rgba(255,255,255,.56))}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.11);--glass-edge:color-mix(in srgb,var(--theme-accent) 19%,rgba(255,255,255,.13))}
+:root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 70%)}
+:root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
+:root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(132deg,var(--glass-reflection),rgba(255,255,255,.015) 42%,rgba(0,0,0,.018))!important;box-shadow:inset 0 1px 0 var(--glass-reflection),inset 0 0 0 1px var(--glass-edge),0 3px 12px color-mix(in srgb,var(--theme-text) 6%,transparent)!important}
+/* Blur only large panels; long activity lists retain native scroll performance. */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ :root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:blur(12px) saturate(125%);backdrop-filter:blur(12px) saturate(125%)}
 }
-@media(prefers-reduced-transparency:reduce){:root[data-card-style=frost]{--card-role-fill:var(--theme-page)}:root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce){:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 4%,var(--card-neutral))}:root[data-card-style=frost] :is(.home-overview,.rhythm-card,.activity-calendar-card,.settings-group){-webkit-backdrop-filter:none;backdrop-filter:none}}
+
 /* Slim dock proportions: 44px controls, even 2px inset and minimal surrounding space. */
 :root[data-screen] .app-navigation.bottom-navigation{padding-top:6px}
 :root[data-screen] .app-navigation.bottom-navigation .navinner{height:50px;padding:2px!important}
@@ -831,3 +834,15 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 :root[data-theme] .home-stream[data-home-input=keyboard] .home-list-viewport:focus-visible{outline:2px solid var(--theme-accent)!important;outline-offset:-4px}
 
 .progress-status-guide>summary .svg-icon svg{display:block;width:14px!important;height:14px!important;stroke-width:1.75}
+
+/* Native momentum and proximity settling: no scroll interception or forced jumps. */
+:root[data-screen] .page-stage:is([data-scroll-page=progress],[data-scroll-page=settings]){overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-behavior:auto;touch-action:pan-y pinch-zoom;scroll-padding-block:8px}
+@media(min-height:481px){
+ :root[data-screen] .page-stage[data-scroll-page=progress],
+ :root[data-screen] .page-stage[data-scroll-page=settings]:has(.settings-card[data-settings-page=main]){scroll-snap-type:y proximity}
+ .page-stage[data-scroll-page=progress] .progress-dashboard>:is(.rhythm-card,.activity-calendar-card),
+ .page-stage[data-scroll-page=settings] .settings-card[data-settings-page=main]>.settings-group{scroll-snap-align:end;scroll-snap-stop:normal;scroll-margin-block:0}
+}
+/* Do not animate a pressed row while the finger is starting a native scroll. */
+.home-list-viewport .home-touch-contact:not(.home-dragging):not(.completion-transition) .home-checkin{transform:none!important;transition:none!important}
+
