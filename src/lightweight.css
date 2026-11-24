@@ -724,10 +724,10 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen] .app-navigation.bottom-navigation{padding-block:6px}
 
 /* Shape and surface are independent preferences; navigation stays a capsule. */
-:root[data-theme][data-card-shape=soft]{--evola-card-radius:30px;--evola-item-radius:26px}
+:root[data-theme][data-card-shape=soft]{--evola-card-radius:20px;--evola-item-radius:14px}
 :root[data-theme][data-card-shape=standard]{--evola-card-radius:14px;--evola-item-radius:10px}
 .card-shape-swatch{display:block;width:42px;height:30px;flex:none;border:1px solid var(--theme-control-border);background:var(--theme-picked)}
-.card-shape-swatch.soft{border-radius:15px}
+.card-shape-swatch.soft{border-radius:8px}
 .card-shape-swatch.standard{border-radius:4px}
 
 /* One bounded scroll plane and one opaque, centered footer plane. */
@@ -768,3 +768,13 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .home-accordion-viewport .home-completed-list>summary .svg-icon{transition:transform 160ms ease}
 .home-accordion-viewport .home-completed-list[open]>.today-list{margin-top:6px}
 @media(prefers-reduced-motion:reduce){.home-accordion-viewport .home-completed-list>summary .svg-icon{transition:none}}
+
+/* The activity heading belongs to the fixed overview, not the scroll viewport. */
+.home-fixed-activities-header{display:flex;align-items:center;gap:8px;flex:none;min-height:48px;margin:0 0 6px;background:var(--theme-page)}
+.home-pending-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:48px;padding:0;border:0;background:transparent;color:var(--theme-text);font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.home-pending-toggle .svg-icon{display:flex;width:16px;height:16px;color:var(--theme-muted);transition:transform 160ms ease}
+.home-pending-toggle[aria-expanded=true] .svg-icon{transform:rotate(180deg)}
+.home-fixed-activities-header .home-section-title{font-size:var(--text-section);font-weight:500}
+.home-pending-toggle:focus:not(:focus-visible){outline:none}
+.home-accordion-viewport>.today-list[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.home-pending-toggle .svg-icon{transition:none}}
