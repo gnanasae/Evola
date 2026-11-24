@@ -12,6 +12,15 @@ import {HomeBulkActions} from './HomeBulkActions';
 export function Home({onEdit,onNotifications,onAdd}:{onEdit:(habit:Habit)=>void;onAdd:()=>void;onNotifications?:()=>void}){
   const {data,update,today,dayKey,announce}=useApp(),[openId,setOpenId]=useState<number|null>(null),[deleting,setDeleting]=useState<Habit|null>(null);
   const viewportRef=useRef<HTMLDivElement>(null);
+  // WebKit can transfer focus to the scroller when a completed row unmounts.
+  // Track actual input rather than relying on its inherited :focus-visible state.
+  useEffect(()=>{const home=viewportRef.current?.closest<HTMLElement>('.home-stream');if(!home)return;home.dataset.homeInput='pointer';
+    const pointer=()=>{home.dataset.homeInput='pointer';};
+    const keyboard=(e:KeyboardEvent)=>{if(['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter',' '].includes(e.key))home.dataset.homeInput='keyboard';};
+    document.addEventListener('pointerdown',pointer,true);document.addEventListener('touchstart',pointer,{capture:true,passive:true});document.addEventListener('keydown',keyboard,true);
+    return()=>{document.removeEventListener('pointerdown',pointer,true);document.removeEventListener('touchstart',pointer,true);document.removeEventListener('keydown',keyboard,true);delete home.dataset.homeInput;};
+  },[]);
+
   const [expandedSection,setExpandedSection]=useState<'pending'|'completed'|null>(()=>{try{const saved=sessionStorage.getItem('evola-home-section');return saved==='pending'||saved==='completed'?saved:null;}catch{return null;}});
   const pendingHeading=useRef<HTMLButtonElement>(null),completedHeading=useRef<HTMLElement>(null),openRef=useRef(openId);openRef.current=openId;
   useEffect(()=>{try{if(expandedSection)sessionStorage.setItem('evola-home-section',expandedSection);else sessionStorage.removeItem('evola-home-section');}catch{/* Layout preferences are optional. */}},[expandedSection]);

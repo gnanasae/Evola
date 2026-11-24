@@ -805,7 +805,7 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .progress-status-guide{margin-top:16px;border-top:1px solid var(--theme-line)}
 .progress-status-guide>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;list-style:none;font-size:var(--text-label);color:var(--theme-muted);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .progress-status-guide>summary::-webkit-details-marker{display:none}
-.progress-status-guide>summary .svg-icon{display:flex;width:16px;height:16px;transition:transform 160ms ease}
+.progress-status-guide>summary .svg-icon{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:14px;transition:transform 160ms ease}
 .progress-status-guide[open]>summary .svg-icon{transform:rotate(180deg)}
 :root[data-theme] .progress-status-guide>.progress-legend{border:0!important;margin:0!important;padding:2px 0 14px!important}
 :root:is([data-card-style=tonal],[data-card-style=porcelain]) .progress-status-guide{border:0}
@@ -824,3 +824,10 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .settings-sheet-options button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 @media(prefers-reduced-transparency:reduce){:root[data-screen] .app-navigation.bottom-navigation .navinner{background:var(--theme-surface)!important;backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.settings-sheet-options button{transition:none}}
+
+/* A touch action may move focus when a card changes lists. Do not paint a
+   clipped scroller/accordion focus ring as a horizontal completion line. */
+:root[data-theme] .home-stream[data-home-input=pointer] :is(.home-list-viewport,.home-pending-toggle,.home-completed-list>summary):focus{outline:none!important;box-shadow:none!important}
+:root[data-theme] .home-stream[data-home-input=keyboard] .home-list-viewport:focus-visible{outline:2px solid var(--theme-accent)!important;outline-offset:-4px}
+
+.progress-status-guide>summary .svg-icon svg{display:block;width:14px!important;height:14px!important;stroke-width:1.75}
