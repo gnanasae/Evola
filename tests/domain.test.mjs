@@ -245,3 +245,8 @@ for(const cardShape of ['standard','soft'])assert.equal(d.normalizeState({...d.i
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardShape:'invalid'}}).settings.cardShape,'standard');
 
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardShape:'full'}}).settings.cardShape,'standard','Retired Full curve migrates to Standard curve');
+
+assert.ok(completedMarkup.includes('home-pending-list'),'Your activities has its own dropdown');
+assert.ok(!completedMarkup.includes('home-pending-list" open'),'Your activities does not expand itself');
+assert.ok(completedMarkup.includes('aria-controls="pendingActivities"'));
+assert.ok(completedMarkup.includes('aria-controls="completedActivities"'));
