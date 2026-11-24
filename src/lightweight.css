@@ -684,17 +684,18 @@ body{font-size:var(--text-body);line-height:1.45}
 .notification-device{padding:14px!important}
 .notification-device p,.notification-note{font-size:var(--text-label);line-height:1.5;color:var(--theme-muted)}
 
-/* Additional light card treatments, derived from the selected theme. */
-:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 4%,var(--card-neutral))}
-:root[data-card-style=satin]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page))}
-:root[data-card-style=contrast]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 1%,var(--card-neutral))}
+/* Distinct surface identities: glass reflection, tonal gradient and accent edge. */
+:root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--card-neutral) 70%,transparent)}
+:root[data-card-style=satin]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
+:root[data-card-style=contrast]{--card-role-fill:var(--card-neutral)}
+:root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 70%)}
 :root[data-theme][data-card-style=frost] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
-:root[data-theme][data-card-style=frost] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--card-neutral) 80%,transparent),0 2px 8px color-mix(in srgb,var(--theme-text) 4%,transparent)!important}
-:root[data-theme][data-card-style=satin] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group),
-:root[data-theme][data-card-style=satin] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(115deg,color-mix(in srgb,var(--theme-accent) 11%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 3%,var(--theme-page)))!important}
-:root[data-theme][data-card-style=contrast] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group),
-:root[data-theme][data-card-style=contrast] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{box-shadow:0 2px 7px color-mix(in srgb,var(--theme-text) 6%,transparent)!important}
-:root:is([data-card-style=frost],[data-card-style=contrast]):not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
+:root[data-theme][data-card-style=frost] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(145deg,color-mix(in srgb,var(--card-neutral) 40%,transparent),transparent 55%)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-text) 9%,transparent),inset 0 1px 0 color-mix(in srgb,var(--card-neutral) 90%,transparent)!important}
+:root[data-theme][data-card-style=satin] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
+:root[data-theme][data-card-style=satin] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(115deg,color-mix(in srgb,var(--theme-accent) 22%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page)))!important}
+:root[data-theme][data-card-style=contrast] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
+:root[data-theme][data-card-style=contrast] .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{box-shadow:inset 3px 0 0 var(--theme-accent)!important;background-image:none!important}
+:root[data-card-style=contrast]:not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
 /* Slim dock proportions: 44px controls, even 2px inset and minimal surrounding space. */
 :root[data-screen] .app-navigation.bottom-navigation{padding-top:6px}
 :root[data-screen] .app-navigation.bottom-navigation .navinner{height:50px;padding:2px!important}
@@ -723,10 +724,10 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen] .app-navigation.bottom-navigation{padding-block:6px}
 
 /* Shape and surface are independent preferences; navigation stays a capsule. */
-:root[data-theme][data-card-shape=soft]{--evola-card-radius:20px;--evola-item-radius:14px}
+:root[data-theme][data-card-shape=soft]{--evola-card-radius:30px;--evola-item-radius:26px}
 :root[data-theme][data-card-shape=standard]{--evola-card-radius:14px;--evola-item-radius:10px}
 .card-shape-swatch{display:block;width:42px;height:30px;flex:none;border:1px solid var(--theme-control-border);background:var(--theme-picked)}
-.card-shape-swatch.soft{border-radius:8px}
+.card-shape-swatch.soft{border-radius:15px}
 .card-shape-swatch.standard{border-radius:4px}
 
 /* One bounded scroll plane and one opaque, centered footer plane. */
@@ -748,3 +749,13 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .app-toast .toast-copy{color:var(--theme-on-accent)}
 .app-toast .toast-status-icon{background:color-mix(in srgb,var(--theme-on-accent) 16%,var(--theme-accent));color:var(--theme-on-accent)}
 .app-toast .toast-status-icon .svg-icon{color:inherit}
+
+/* Surface previews inside the existing Settings chooser. */
+.card-style-swatch{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;height:32px;border-radius:7px;background:var(--theme-page)}
+.card-style-swatch>span{width:23px;height:3px;border-radius:2px;background:var(--theme-muted);opacity:.55;box-shadow:0 6px 0 color-mix(in srgb,var(--theme-muted) 40%,transparent)}
+.card-style-swatch.outlined{border:1px solid var(--theme-control-border)}
+.card-style-swatch.tonal{background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page))}
+.card-style-swatch.porcelain{background:color-mix(in srgb,var(--theme-accent) 2%,var(--card-neutral))}
+.card-style-swatch.frost{background:linear-gradient(140deg,var(--card-neutral),color-mix(in srgb,var(--theme-accent) 18%,var(--theme-page)));box-shadow:inset 0 1px 0 var(--card-neutral),inset 0 0 0 1px var(--theme-line)}
+.card-style-swatch.satin{background:linear-gradient(115deg,color-mix(in srgb,var(--theme-accent) 30%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page)))}
+.card-style-swatch.contrast{background:var(--card-neutral);box-shadow:inset 3px 0 0 var(--theme-accent)}
