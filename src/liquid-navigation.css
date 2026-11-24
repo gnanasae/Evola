@@ -21,3 +21,5 @@
 @media(prefers-reduced-motion:reduce){.liquid-tab-indicator,:root[data-theme] .app-navigation.bottom-navigation.liquid-navigation .nav{transition:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{background:var(--liquid-opaque)!important}}
 @media(prefers-reduced-transparency:reduce){:root[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{--liquid-backdrop:none;background:var(--liquid-opaque)!important;backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* Extend only the divider/footer plane to the app edges; preserve capsule insets. */
+:root[data-screen] .app-navigation.bottom-navigation.liquid-navigation{box-sizing:border-box;width:calc(100% + max(15px,env(safe-area-inset-left)) + max(15px,env(safe-area-inset-right)));margin-left:calc(0px - max(15px,env(safe-area-inset-left)));margin-right:calc(0px - max(15px,env(safe-area-inset-right)));padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}
