@@ -433,9 +433,11 @@ body{font-size:var(--text-body);line-height:1.45}
 .add-library,.welcome-panel{touch-action:pan-y pinch-zoom}
 
 /* Matching compact period navigation and conditional reset in both progress cards. */
-.refined-rhythm .rhythm-period-nav{margin:8px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center}
+.refined-rhythm .rhythm-period-nav{margin:8px 0 0;display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center}
 .refined-rhythm .rhythm-period-label{text-align:center;color:var(--theme-muted);font-size:calc(14px * var(--font-scale,1));line-height:1.4}
 .refined-rhythm :is(.rhythm-card,.activity-calendar-card)>.calendar-current{display:block;min-height:44px;margin:0 auto 4px;padding:8px 16px;border:0;background:transparent;color:var(--theme-accent);font-size:calc(14px * var(--font-scale,1));border-radius:8px}
+.refined-rhythm .calendar-month-nav{grid-template-columns:44px minmax(0,1fr) auto 44px}
+.refined-rhythm .calendar-current-inline{display:inline-flex!important;align-items:center;justify-content:center;min-height:36px!important;margin:0!important;padding:6px 9px!important;color:var(--theme-accent)!important;font-size:calc(12px * var(--font-scale,1))!important;white-space:nowrap}
 .refined-rhythm .calendar-current:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
 @media(hover:hover) and (pointer:fine){.refined-rhythm .calendar-current:hover{background:var(--theme-soft)}}
 :root[data-theme] .refined-rhythm .dashboard-bar.not-scheduled .dashboard-bar-track{background:transparent!important;box-shadow:inset 0 0 0 1px var(--status-rest-line)!important;opacity:1}

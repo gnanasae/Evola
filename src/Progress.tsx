@@ -40,9 +40,9 @@ export function Progress({active}:{active:boolean}){
       <div className="calendar-month-nav rhythm-period-nav">
         <button className="calendar-month-arrow" type="button" aria-label={'Previous '+period} onClick={()=>moveRhythm(-1)}><Icon name="chevron-left"/></button>
         <span className="rhythm-period-label">{rhythmRangeLabel(r.start,r.end,period)}</span>
+        {showToday&&<button className="calendar-current calendar-current-inline" type="button" aria-label="Return Rhythm to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
         <button className="calendar-month-arrow next" type="button" aria-label={'Next '+period} disabled={r.end>=today} onClick={()=>moveRhythm(1)}><Icon name="chevron-left"/></button>
       </div>
-      {showToday&&<button className="calendar-current" type="button" aria-label="Return Rhythm to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
       <section className="dashboard-rhythm" aria-label="Completion rhythm">
         <div className={'dashboard-bars '+(period==='year'?'annual-bars':'')} style={{'--bucket-count':buckets.length} as CSSProperties}>
           {buckets.map((bucket,index)=>{const status=bucketStatus(bucket,today),pressed=index===chartIndex;
@@ -61,9 +61,9 @@ export function Progress({active}:{active:boolean}){
       <div className="calendar-month-nav">
         <button className="calendar-month-arrow" type="button" aria-label="Previous month" onClick={()=>moveCalendar(-1)}><Icon name="chevron-left"/></button>
         <button className="calendar-month-label" type="button" aria-label="Choose calendar date" aria-expanded={picker} aria-controls="calendarDatePicker" onClick={()=>setPicker(v=>!v)}><strong>{calendarStart.toLocaleDateString('en-GB',{month:'long'})}</strong><span>{calendarStart.getFullYear()}</span></button>
+        {showToday&&<button className="calendar-current calendar-current-inline" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
         <button className="calendar-month-arrow next" type="button" aria-label="Next month" disabled={calendarOffset>=0} onClick={()=>moveCalendar(1)}><Icon name="chevron-left"/></button>
       </div>
-      {showToday&&<button className="calendar-current" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
       {picker&&<form className="calendar-date-entry" onSubmit={e=>{e.preventDefault();if(dateEntry.current?.value)chooseDate(dateEntry.current.value);}}><label htmlFor="calendarDatePicker">Choose date</label><div className="calendar-date-controls"><input ref={dateEntry} type="date" id="calendarDatePicker" aria-label="Calendar date" defaultValue={selected} required/><button type="submit">Go</button></div></form>}
       <div className="cal">{weekLabels.map((label,index)=><div className="dow" key={index}>{label}</div>)}{Array.from({length:monthBlank},(_,index)=><span key={'blank'+index}/>)}{Array.from({length:calendarEnd.getDate()},(_,index)=>{const date=new Date(calendarStart.getFullYear(),calendarStart.getMonth(),index+1,12),key=iso(date),status=calendarStatus(data,date,today),inRange=selectionMode==='range'&&!!chartBucket&&date>=chartBucket.start&&date<=chartBucket.end,daySelected=selectionMode==='day'&&selected===key;return <button type="button" key={key} className={`date ${status} ${daySelected?'selected':''} ${inRange?'range-selected':''}`} aria-label={dateLabel(date)} aria-pressed={inRange||daySelected} aria-current={key===dayKey?'date':undefined} onClick={()=>chooseDate(key)}>{status==='future'&&<UpcomingOutline kind="calendar"/>}<span>{date.getDate()}</span>{status==='missed'&&<small className="missed-mark" aria-hidden="true">×</small>}</button>;})}</div>
       <details className="progress-status-guide"><summary aria-controls="progressStatusGuide"><span>Status guide</span><Icon name="chevron-down"/></summary><div className="progress-legend" id="progressStatusGuide" aria-label="Progress colors"><span><i className="legend-completed"/>Completed</span><span><i className="legend-partial"/>Partial</span><span><i className="legend-missed" aria-hidden="true">×</i>Missed</span><span><i className="legend-rest"/>Not scheduled</span><span><i className="legend-upcoming" aria-hidden="true"><UpcomingOutline kind="guide"/></i>Upcoming</span></div></details>
