@@ -319,6 +319,9 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .settings-link>.settings-row-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .settings-link>.settings-link-value{grid-column:3;justify-self:end}
 .settings-link>.svg-icon{grid-column:4;justify-self:end}
+.settings-link--no-value{grid-template-columns:28px minmax(0,1fr) 18px}
+.settings-link--no-value>.settings-link-value{display:none}
+.settings-link--no-value>.svg-icon{grid-column:3}
 
 /* Botanical ornaments retain their shape at every text width. */
 .botanical-strike{position:absolute;inset:auto -4px;top:50%;height:44px;transform:translateY(-50%);color:var(--theme-accent);pointer-events:none;display:block}
