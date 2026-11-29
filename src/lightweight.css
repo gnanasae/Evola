@@ -156,9 +156,7 @@
 /* Settings use light outlined sections; sheets use the native modal top layer. */
 .settings-minimal .settings-group{border:1px solid var(--theme-line);border-radius:12px;padding:0;margin:0 0 16px;background:transparent;overflow:hidden}
 .settings-minimal>.section{margin:20px 0 8px;padding:0 2px;font-size:calc(12px * var(--font-scale,1));font-weight:500}
-.settings-link{display:grid;grid-template-columns:28px minmax(0,1fr) auto 18px;align-items:center;gap:10px;min-height:54px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--theme-line);background:transparent;color:var(--theme-text);text-align:left;font:inherit;font-size:calc(14px * var(--font-scale,1));touch-action:manipulation}
-.settings-row-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--theme-accent) 9%,var(--theme-page));color:var(--theme-accent)}
-.settings-row-icon .svg-icon,.settings-row-icon svg{display:block;width:17px;height:17px;stroke-width:1.7}
+.settings-link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,155px) 18px;align-items:center;gap:10px;min-height:54px;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--theme-line);background:transparent;color:var(--theme-text);text-align:left;font:inherit;font-size:calc(14px * var(--font-scale,1));touch-action:manipulation}
 .settings-row-label{min-width:0;font-weight:500}
 .settings-link:last-child{border-bottom:0}
 .settings-link-value{color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));max-width:155px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
@@ -314,14 +312,12 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-font-style] body,:root[data-font-style] :is(button,input,select,textarea,h1,h2,h3,.label,.brand strong){font-family:var(--app-font)!important}
 :root[data-font-style] input,:root[data-font-style] select,:root[data-font-style] textarea{font-size:max(16px,calc(16px * var(--font-scale,1)))}
 .settings-sheet,.settings-sheet .settings-sheet-options button{touch-action:none!important}
-.settings-link{grid-template-columns:28px minmax(0,1fr) minmax(0,155px) 18px}
-.settings-link>.settings-row-icon{grid-column:1}
-.settings-link>.settings-row-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.settings-link>.settings-link-value{grid-column:3;justify-self:end}
-.settings-link>.svg-icon{grid-column:4;justify-self:end}
-.settings-link--no-value{grid-template-columns:28px minmax(0,1fr) 18px}
+.settings-link>.settings-row-label{grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-link>.settings-link-value{grid-column:2;justify-self:end}
+.settings-link>.svg-icon{grid-column:3;justify-self:end}
+.settings-link--no-value{grid-template-columns:minmax(0,1fr) 18px}
 .settings-link--no-value>.settings-link-value{display:none}
-.settings-link--no-value>.svg-icon{grid-column:3}
+.settings-link--no-value>.svg-icon{grid-column:2}
 
 /* Botanical ornaments retain their shape at every text width. */
 .botanical-strike{position:absolute;inset:auto -4px;top:50%;height:44px;transform:translateY(-50%);color:var(--theme-accent);pointer-events:none;display:block}
