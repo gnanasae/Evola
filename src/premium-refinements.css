@@ -66,8 +66,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Shape preference must win over compact component defaults. */
 :root[data-theme][data-card-shape=soft] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:20px!important}
 :root[data-theme][data-card-shape=soft] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:14px!important}
-:root[data-theme][data-card-shape=standard] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:14px!important}
-:root[data-theme][data-card-shape=standard] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:10px!important}
+:root[data-theme][data-card-shape=standard] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:26px!important}
+:root[data-theme][data-card-shape=standard] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:18px!important}
 :root[data-theme] .welcome-panel h1{font-size:calc(22px * var(--font-scale,1))!important;font-weight:500;letter-spacing:-.4px;line-height:1.3}
 :root[data-theme] .welcome-panel-brand strong{font-family:var(--app-font)!important;font-size:calc(22px * var(--font-scale,1));font-weight:500}
 /* Only the pill is glass; the reserved footer remains plain and unobstructed. */
