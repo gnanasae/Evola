@@ -161,7 +161,7 @@
 .settings-row-icon .svg-icon,.settings-row-icon svg{display:block;width:17px;height:17px;stroke-width:1.7}
 .settings-row-label{min-width:0;font-weight:500}
 .settings-link:last-child{border-bottom:0}
-.settings-link-value{color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));max-width:155px;overflow-wrap:anywhere;text-align:right}
+.settings-link-value{color:var(--theme-muted);font-size:calc(13px * var(--font-scale,1));max-width:155px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
 .settings-link>.svg-icon{color:var(--theme-muted);display:flex}
 .settings-link svg{width:16px;height:16px}
 .settings-link:active{background:var(--theme-soft);border-radius:8px}
@@ -314,7 +314,11 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 :root[data-font-style] body,:root[data-font-style] :is(button,input,select,textarea,h1,h2,h3,.label,.brand strong){font-family:var(--app-font)!important}
 :root[data-font-style] input,:root[data-font-style] select,:root[data-font-style] textarea{font-size:max(16px,calc(16px * var(--font-scale,1)))}
 .settings-sheet,.settings-sheet .settings-sheet-options button{touch-action:none!important}
-.settings-link{grid-template-columns:minmax(0,1fr) minmax(0,auto) 18px}
+.settings-link{grid-template-columns:28px minmax(0,1fr) minmax(0,155px) 18px}
+.settings-link>.settings-row-icon{grid-column:1}
+.settings-link>.settings-row-label{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-link>.settings-link-value{grid-column:3;justify-self:end}
+.settings-link>.svg-icon{grid-column:4;justify-self:end}
 
 /* Botanical ornaments retain their shape at every text width. */
 .botanical-strike{position:absolute;inset:auto -4px;top:50%;height:44px;transform:translateY(-50%);color:var(--theme-accent);pointer-events:none;display:block}
