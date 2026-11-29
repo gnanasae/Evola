@@ -734,11 +734,11 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen] .app-navigation.bottom-navigation{padding-block:6px}
 
 /* Shape and surface are independent preferences; navigation stays a capsule. */
-:root[data-theme][data-card-shape=soft]{--evola-card-radius:20px;--evola-item-radius:14px}
-:root[data-theme][data-card-shape=standard]{--evola-card-radius:26px;--evola-item-radius:18px}
+:root[data-theme][data-card-shape=soft]{--evola-card-radius:14px;--evola-item-radius:10px}
+:root[data-theme][data-card-shape=standard]{--evola-card-radius:28px;--evola-item-radius:18px}
 .card-shape-swatch{display:block;width:42px;height:30px;flex:none;border:1px solid var(--theme-control-border);background:var(--theme-picked)}
-.card-shape-swatch.soft{border-radius:14px}
-.card-shape-swatch.standard{border-radius:13px}
+.card-shape-swatch.soft{border-radius:7px}
+.card-shape-swatch.standard{border-radius:15px}
 
 /* One bounded scroll plane and one opaque, centered footer plane. */
 html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}

@@ -51,7 +51,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 [data-activity-category=rose]{--activity-color:#ad5d7f}
 [data-activity-category=sky]{--activity-color:#467ea4}
 :root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono]) [data-activity-category]{--activity-ink:color-mix(in srgb,var(--activity-color) 42%,var(--theme-text))}
-:root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px!important;background:color-mix(in srgb,var(--activity-color) 10%,var(--theme-page))!important;color:var(--activity-ink)}
+:root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;color:var(--activity-ink)}
+:root[data-theme][data-icon-style=outline] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){background:transparent!important;border-radius:0!important}
+:root[data-theme][data-icon-style=duotone] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){border-radius:9px!important;background:color-mix(in srgb,var(--activity-color) 10%,var(--theme-page))!important}
 :root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon) svg{width:21px;height:21px;stroke:var(--activity-ink)!important;stroke-width:1.7}
 :root[data-theme][data-icon-style=duotone] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon) svg :is(path[d*="z" i],rect,circle,ellipse,polygon){fill:color-mix(in srgb,var(--activity-ink) 14%,var(--theme-page))}
 /* Keep user-selected card surfaces and shapes, while simplifying their depth. */
@@ -62,9 +64,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] :is(.library-choice,.welcome-choice){border-radius:12px!important}
 
 /* Shape preference must win over compact component defaults. */
-:root[data-theme][data-card-shape=soft] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:20px!important}
-:root[data-theme][data-card-shape=soft] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:14px!important}
-:root[data-theme][data-card-shape=standard] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:26px!important}
+:root[data-theme][data-card-shape=soft] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:14px!important}
+:root[data-theme][data-card-shape=soft] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:10px!important}
+:root[data-theme][data-card-shape=standard] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.strike-preview-box,.appearance-picker){border-radius:28px!important}
 :root[data-theme][data-card-shape=standard] :is(.today-card.home-stream .today-list .home-activity .home-checkin,.home-list-viewport .home-activity .activity-row-front,.library-choice,.welcome-choice,.botanical-choices button){border-radius:18px!important}
 :root[data-theme] .welcome-panel h1{font-size:calc(22px * var(--font-scale,1))!important;font-weight:500;letter-spacing:-.4px;line-height:1.3}
 :root[data-theme] .welcome-panel-brand strong{font-family:var(--app-font)!important;font-size:calc(22px * var(--font-scale,1));font-weight:500}
