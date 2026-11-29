@@ -866,17 +866,23 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Do not animate a pressed row while the finger is starting a native scroll. */
 .home-list-viewport .home-touch-contact:not(.home-dragging):not(.completion-transition) .home-checkin{transform:none!important;transition:none!important}
 
-/* One native scroll owner per page.  These are deliberately card-gap anchors,
-   so kinetic scrolling settles cleanly without scripted bounce corrections. */
+/* One native scroll owner per page. Keep iOS momentum native: forced snapping
+   makes a long card list feel sticky, while proximity settles a calm release
+   into the intentional gap above the next card. */
 @media(min-height:481px){
- .home-list-viewport{scroll-snap-type:y mandatory;scroll-padding-block:8px;overscroll-behavior-y:contain}
- .home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:start!important;scroll-snap-stop:always;scroll-margin-block:4px}
- :root[data-screen] .page-stage[data-scroll-page=settings]:has(.settings-card[data-settings-page=main]){scroll-snap-type:y proximity;scroll-padding-block:12px;overscroll-behavior-y:contain}
- .page-stage[data-scroll-page=settings] .settings-card[data-settings-page=main]>:is(.settings-group,.settings-about,.settings-storage-note){scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-block:8px}
+ .home-list-viewport{scroll-snap-type:y proximity;scroll-padding-block:8px;overscroll-behavior-y:auto}
+ .home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:start!important;scroll-snap-stop:normal;scroll-margin-block:0}
 }
 
 /* Settings is a form, not a feed: free native scrolling makes the final row
    reliably reachable at every viewport height and text scale. */
-:root[data-screen] .page-stage[data-scroll-page=settings]{scroll-snap-type:none!important;padding-bottom:max(28px,env(safe-area-inset-bottom,0px));scroll-padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
+:root[data-screen] .page-stage[data-scroll-page=settings]{scroll-snap-type:none!important;overscroll-behavior-y:auto;padding-bottom:max(28px,env(safe-area-inset-bottom,0px));scroll-padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
 :root[data-theme] .settings-card{padding-bottom:20px!important}
+
+/* Final scroll contract: no JS correction, no nested snap traps, and an
+   8px breathing space whenever a card naturally settles at the viewport top. */
+:root[data-screen] .page-stage:is([data-scroll-page=progress],[data-scroll-page=settings]),
+.home-list-viewport{scroll-behavior:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+:root[data-screen] .page-stage[data-scroll-page=progress]{scroll-snap-type:y proximity;scroll-padding-block:8px;overscroll-behavior-y:auto}
+.page-stage[data-scroll-page=progress] .progress-dashboard>:is(.rhythm-card,.activity-calendar-card){scroll-snap-align:start;scroll-snap-stop:normal;scroll-margin-block:0}
 
