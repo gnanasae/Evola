@@ -31,7 +31,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .today-card.home-stream .today-list .home-activity .home-checkin{height:auto!important;min-height:inherit!important;padding:10px 14px!important;gap:12px;border-radius:12px!important;border-width:1px!important;border-color:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))!important;box-shadow:none!important}
 :root[data-theme] .home-stream .home-checkin .label{font-size:var(--text-body)!important;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
 .home-list-viewport .home-activity .activity-row-front{border-radius:12px}
-.home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:end}
+.home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:start}
 .home-list-viewport .home-completed-list>summary{height:auto;min-height:48px}
 .home-list-viewport .home-completed-actions{top:2px}
 .home-list-viewport .home-empty{height:auto;min-height:58px}
