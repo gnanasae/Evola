@@ -1,5 +1,5 @@
 import {activityCategory} from './activity-appearance';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Habit } from './domain';
 import { addActivities, isPresetHabit, completed, longDate, markComplete, markAllComplete, removeHabit, reorder, saveHabit, scheduled, stats } from './domain';
 import { activityIconChoices, starterActivities, starterCategories, suggestedActivityIcon } from './catalog';
