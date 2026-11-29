@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 await mkdir('public',{recursive:true});
-for(const name of ['notification-worker.js','icons-license.txt','fonts','app-icons','manifests','icons','evola-logo.svg','favicon.ico','manifest.webmanifest'])await cp('src/'+name,'public/'+name,{recursive:true});
+for(const name of ['notification-worker.js','icons-license.txt','fonts','app-icons','manifests','icons','evola-logo.svg','favicon.ico','manifest.webmanifest','launch-theme.js'])await cp('src/'+name,'public/'+name,{recursive:true});
 const notices=['Evola runtime dependencies: third-party license notices.'];
 for(const name of ['react','react-dom','scheduler']){
   const pkg=JSON.parse(await readFile('node_modules/'+name+'/package.json','utf8'));
