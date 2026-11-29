@@ -5,6 +5,7 @@ import { Icon } from './ui';
 import { useHomeActivityGesture } from './useHomeActivityGesture';
 import { useApp } from './store';
 import { BotanicalStrike } from './BotanicalStrike';
+import {activityCategory} from './activity-appearance';
 import {flowerForActivity} from './botanical-models';
 
 // Keep the rapid-tap guard when Undo moves a row to the other list.
@@ -21,7 +22,7 @@ export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDele
   useLayoutEffect(()=>{if(open){const rect=root.current?.getBoundingClientRect();setAbove(!!rect&&rect.top+102>window.innerHeight-12);if(keyboard.current){edit.current?.focus({preventScroll:true});keyboard.current=false;}}},[open]);
   useEffect(()=>{if(!open)return;const close=()=>onOpen(false);window.addEventListener('scroll',close,true);window.addEventListener('resize',close);return()=>{window.removeEventListener('scroll',close,true);window.removeEventListener('resize',close);};},[open,onOpen]);
   const actionsId='activity-actions-'+habit.id;
-  return <div ref={root} className={`activity home-activity swipe-activity ${complete?'done':''} ${open?'actions-open':''} ${finishing?'completion-transition':''} ${dragging?'home-dragging':''}`} data-activity-id={habit.id} style={{'--row-reveal':'0px'} as CSSProperties}
+  return <div ref={root} className={`activity home-activity swipe-activity ${complete?'done':''} ${open?'actions-open':''} ${finishing?'completion-transition':''} ${dragging?'home-dragging':''}`} data-activity-id={habit.id} data-activity-category={activityCategory(habit.name)} style={{'--row-reveal':'0px'} as CSSProperties}
     onKeyDown={e=>{if(e.altKey&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();suppress.current=true;const peers=[...root.current?.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > [data-activity-id]')??[]],index=peers.indexOf(root.current!);const target=peers[index+(e.key==='ArrowUp'?-1:1)];if(target)onMove(Number(target.dataset.activityId));return;}if(e.key==='Enter'||e.key===' ')suppress.current=false;if(e.key==='F10'&&e.shiftKey){e.preventDefault();keyboard.current=true;onOpen(true);if(open)edit.current?.focus();}if(e.key==='Escape'){e.preventDefault();onOpen(false);main.current?.focus({preventScroll:true});}}}>
     <div className={'activity-row-actions floating-actions '+(above?'float-above':'')} id={actionsId} role="group" aria-label={'Actions for '+habit.name} aria-hidden={!open} inert={!open}>
       <button ref={edit} type="button" disabled={!open} aria-label={'Edit '+habit.name} onClick={onEdit}><Icon name="pencil"/><span>Edit</span></button>

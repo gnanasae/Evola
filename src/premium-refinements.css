@@ -1,0 +1,61 @@
+@font-face{font-family:'Evola Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/inter-variable.woff2') format('woff2')}
+/* Shared compact type roles; saved size and family choices still apply. */
+:root{--text-body:calc(16px * var(--font-scale,1));--text-label:calc(14px * var(--font-scale,1));--text-caption:calc(13px * var(--font-scale,1));--text-section:calc(15px * var(--font-scale,1));--text-title:calc(18px * var(--font-scale,1));--text-metric:calc(30px * var(--font-scale,1))}
+body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,sans-serif);font-weight:400;line-height:1.45;-webkit-font-smoothing:antialiased}
+:root[data-theme] :is(.page-header h1,.settings-header h1,.rhythm-title-lockup h1,.home-today-header h1){font-size:var(--text-title)!important;font-weight:500!important;letter-spacing:-.3px;line-height:1.3}
+:root[data-theme] :is(.home-section-title,.starter-section-head h2,.settings-sheet-header h2){font-weight:500!important}
+:root[data-theme] :is(.settings-link,.setting-label,.library-name,.starter-name){font-weight:500}
+:root[data-theme] .page-header{min-height:44px;padding-bottom:4px;margin-bottom:0}
+:root[data-theme] .settings-minimal>.section{font-size:calc(12px * var(--font-scale,1));font-weight:500;letter-spacing:.07em;margin-top:18px}
+:root[data-screen=list] .app:has(.home-scroll-stage),:root[data-screen=list] .app:has(.progress-page-header){padding-top:calc(8px + env(safe-area-inset-top))}
+.app:has(.home-scroll-stage) .app-fixed-header{margin-bottom:8px}
+.home-today-header{align-items:center;min-height:48px}
+:root[data-theme] .home-today-header p{font-size:var(--text-caption);font-weight:400;line-height:1.4;margin-top:3px}
+.home-sprout .svg-icon,.home-sprout svg{width:24px;height:24px}
+.home-notifications .svg-icon,.home-notifications svg{width:21px;height:21px}
+/* A quiet summary surface, distinct from the activity rows. */
+:root[data-theme][data-card-style] .home-scroll-stage .home-overview{padding:14px 16px;border-radius:16px!important;border:0!important;background-color:color-mix(in srgb,var(--theme-accent) 6%,var(--theme-page))!important;box-shadow:none!important;margin-bottom:8px}
+:root[data-theme] .home-scroll-stage .home-summary{align-items:center;margin:0 0 12px;gap:12px}
+.home-fraction{font-size:calc(25px * var(--font-scale,1));font-weight:500;letter-spacing:-.7px;line-height:1.2}
+.home-fraction>span{font-size:calc(17px * var(--font-scale,1));font-weight:400}
+.home-complete-caption{font-size:var(--text-caption);font-weight:400;line-height:1.4}
+:root[data-theme] .home-rate{font-size:var(--text-metric)!important;font-weight:500;letter-spacing:-.8px}
+.home-rate small{font-size:calc(18px * var(--font-scale,1));font-weight:500}
+:root[data-theme] .home-overview .today-track{height:4px;margin:0;border-radius:999px;background:color-mix(in srgb,var(--theme-accent) 13%,var(--theme-page))}
+.home-overview .today-track>div{border-radius:999px;transition:width 240ms ease}
+/* Rows have a natural 58px touch target, rather than stretching to fill the screen.
+   Long names and larger accessibility text can increase the height. */
+.home-list-viewport>.today-list,.home-list-viewport .home-completed-list>.today-list{gap:8px}
+:root[data-theme] .home-list-viewport .home-activity{height:auto!important;min-height:max(58px,calc(50px * var(--font-scale,1)));margin:0!important}
+.home-list-viewport .home-activity .activity-row-front{height:auto;min-height:inherit}
+:root[data-theme] .today-card.home-stream .today-list .home-activity .home-checkin{height:auto!important;min-height:inherit!important;padding:10px 14px!important;gap:12px;border-radius:12px!important;border-width:1px!important;border-color:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))!important;box-shadow:none!important}
+:root[data-theme] .home-stream .home-checkin .label{font-size:var(--text-body)!important;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.home-list-viewport .home-activity .activity-row-front{border-radius:12px}
+.home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:end}
+.home-list-viewport .home-completed-list>summary{height:auto;min-height:48px}
+.home-list-viewport .home-completed-actions{top:2px}
+.home-list-viewport .home-empty{height:auto;min-height:58px}
+.home-fixed-activities-header{min-height:44px;margin-bottom:6px}
+.home-pending-toggle{min-height:44px}
+.home-count-badge{font-size:var(--text-caption);font-weight:400;border-radius:8px}
+/* Category color is decorative only; completion state remains theme-colored. */
+[data-activity-category]{--activity-color:#805db2;--activity-ink:color-mix(in srgb,var(--activity-color) 80%,var(--theme-text))}
+[data-activity-category=Movement]{--activity-color:#367b68}
+[data-activity-category=Growth]{--activity-color:#406f9a}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono]) [data-activity-category]{--activity-ink:color-mix(in srgb,var(--activity-color) 42%,var(--theme-text))}
+:root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px!important;background:color-mix(in srgb,var(--activity-color) 10%,var(--theme-page))!important;color:var(--activity-ink)}
+:root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon) svg{width:21px;height:21px;stroke:var(--activity-ink)!important;stroke-width:1.7}
+:root[data-theme][data-icon-style=duotone] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon) svg :is(path[d*="z" i],rect,circle,ellipse,polygon){fill:color-mix(in srgb,var(--activity-ink) 14%,var(--theme-page))}
+/* Keep user-selected card surfaces and shapes, while simplifying their depth. */
+:root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) :is(.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice){box-shadow:inset 0 1px 0 var(--glass-reflection),inset 0 0 0 1px var(--glass-edge),0 2px 8px color-mix(in srgb,var(--theme-text) 3%,transparent)!important}
+:root[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.26)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.08)}
+:root[data-theme] .settings-link{min-height:52px;line-height:1.4}
+:root[data-theme] :is(.library-choice,.welcome-choice){border-radius:12px!important}
+:root[data-theme] .welcome-panel h1{font-size:calc(22px * var(--font-scale,1))!important;font-weight:500;letter-spacing:-.4px;line-height:1.3}
+:root[data-theme] .welcome-panel-brand strong{font-family:var(--app-font)!important;font-size:calc(22px * var(--font-scale,1));font-weight:500}
+/* Only the pill is glass; the reserved footer remains plain and unobstructed. */
+.liquid-tab-indicator{background:linear-gradient(135deg,color-mix(in srgb,var(--theme-accent) 14%,transparent),color-mix(in srgb,var(--theme-accent) 7%,transparent));box-shadow:inset 0 1px 0 var(--liquid-reflection)}
+:root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{box-shadow:inset 0 1px 0 var(--liquid-reflection),0 3px 14px color-mix(in srgb,var(--theme-text) 5%,transparent)!important;border-color:color-mix(in srgb,var(--theme-accent) 10%,var(--liquid-border))!important}
+:root[data-theme] .liquid-navigation .nav-label{font-size:12px;font-weight:500;line-height:1.15}
+@media(prefers-reduced-motion:reduce){.home-overview .today-track>div{transition:none}}

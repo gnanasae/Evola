@@ -72,4 +72,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Bundled icons: see icons-license.txt. Fonts: see fonts/OFL-Outfit.txt, fonts/OFL-Manrope.txt, fonts/OFL-DMSans.txt and fonts/OFL-Quicksand.txt.
+Bundled icons: see icons-license.txt. Fonts: see fonts/OFL-Inter.txt, fonts/OFL-Outfit.txt, fonts/OFL-Manrope.txt, fonts/OFL-DMSans.txt and fonts/OFL-Quicksand.txt.
