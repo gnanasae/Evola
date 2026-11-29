@@ -424,6 +424,8 @@ body{font-size:var(--text-body);line-height:1.45}
 .home-bulk-menu .svg-icon,.home-bulk-menu .bulk-check{display:flex;color:var(--theme-accent);width:18px}
 .home-bulk-menu svg{width:18px;height:18px}
 .home-bulk-menu:not([open]){display:none}
+.home-bulk-menu>.home-bulk-delete{color:var(--theme-danger,#b84b59)}
+.home-bulk-menu>.home-bulk-delete .svg-icon{color:inherit}
 @media(hover:hover) and (pointer:fine){.home-more-action:not(:disabled):hover,.home-bulk-menu>button:hover{background:var(--theme-picked)}}
 
 /* Reserve horizontal drags for page navigation while retaining native vertical scrolling. */
@@ -787,6 +789,16 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 .home-fixed-activities-header .home-section-title{font-size:var(--text-section);font-weight:500}
 .home-pending-toggle:focus:not(:focus-visible){outline:none}
 .home-accordion-viewport>.today-list[hidden]{display:none!important}
+.home-selection-actions{display:flex;align-items:center;gap:4px;flex:none}
+.home-selection-actions>button{min-height:40px;padding:6px 9px;border:0;border-radius:9px;background:transparent;color:var(--theme-muted);font:inherit;font-size:var(--text-caption);font-weight:500;white-space:nowrap}
+.home-selection-actions>.home-selection-delete{background:color-mix(in srgb,var(--theme-danger,#b84b59) 12%,var(--theme-page));color:var(--theme-danger,#b84b59)}
+.home-selection-actions>.home-selection-delete:disabled{opacity:.45}
+.home-selectable-row{position:relative}
+.home-selectable-row.is-selecting .home-checkin{padding-right:58px!important}
+.home-multi-select{position:absolute;z-index:8;right:10px;top:50%;display:grid;place-items:center;width:32px;height:32px;transform:translateY(-50%);border:1px solid var(--theme-control-border);border-radius:10px;background:var(--theme-page);color:transparent;touch-action:manipulation}
+.home-multi-select[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-accent);color:var(--theme-on-accent)}
+.home-multi-select .svg-icon{width:17px;height:17px;stroke-width:2}
+@media(max-width:360px){.home-selection-actions>button{padding-inline:6px}.home-selection-actions>.home-selection-cancel{font-size:0}.home-selection-actions>.home-selection-cancel::after{content:'×';font-size:20px;line-height:1}}
 @media(prefers-reduced-motion:reduce){.home-pending-toggle .svg-icon{transition:none}}
 
 /* Quiet notification preferences: compact rows and one action per context. */
