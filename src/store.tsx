@@ -13,7 +13,7 @@ interface AppStore {data:AppState;update:Dispatch<SetStateAction<AppState>>;toda
 const Context=createContext<AppStore|null>(null);
 export function useApp(){const value=useContext(Context);if(!value)throw Error('Missing Evola provider');return value;}
 export function AppProvider({children}:{children:ReactNode}){
-  const [loaded]=useState(()=>{const result=loadState({getItem:key=>localStorage.getItem(key)});try{const requested=new URLSearchParams(location.search).get('appIcon');const previous=requested?JSON.parse(localStorage.getItem('evola_v1')??'null')?.settings?.appIcon:undefined;if(requested&&Object.hasOwn(appIcons,requested)&&!Object.hasOwn(appIcons,previous))result.data.settings.appIcon=requested;}catch{/* Ignore invalid install URL. */}return result;});
+  const [loaded]=useState(()=>{const result=loadState({getItem:key=>localStorage.getItem(key)});try{const requested=new URLSearchParams(location.search).get('appIcon');if(requested&&Object.hasOwn(appIcons,requested))result.data.settings.appIcon=requested;}catch{/* Ignore invalid install URL. */}return result;});
   const [data,update]=useState(loaded.data),[notice,setNotice]=useState(loaded.notice),[notification,setNotification]=useState({text:'',serial:0});
   const announce=(text:string)=>setNotification(n=>({text,serial:n.serial+1}));
   const first=useRef(true),today=useToday();
@@ -38,9 +38,10 @@ export function AppProvider({children}:{children:ReactNode}){
     root.style.setProperty('--flower-width',s.flowerWidth+'px');
     root.style.setProperty('--flower-size',String(s.flowerSize));
     const icon=appIcons[s.appIcon]??appIcons.sprout;
-    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png';link.type='image/png';});
-    const apple=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');if(apple)apple.href=icon.path+'/icon-180.png';
-    const manifest=document.querySelector<HTMLLinkElement>('link[rel="manifest"]');if(manifest)manifest.href='manifests/'+s.appIcon+'.webmanifest';
+    const revision='?appIcon='+encodeURIComponent(s.appIcon);
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png'+revision;link.type='image/png';});
+    const apple=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');if(apple)apple.href=icon.path+'/icon-180.png'+revision;
+    const manifest=document.querySelector<HTMLLinkElement>('link[rel="manifest"]');if(manifest)manifest.href='manifests/'+s.appIcon+'.webmanifest'+revision;
     const color=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(color)color.content=getComputedStyle(root).getPropertyValue('--theme-page').trim();
   },[data.settings]);
   return <Context.Provider value={{data,update,today,dayKey:iso(today),notice,message:notification.text,messageSerial:notification.serial,announce}}>{children}</Context.Provider>;
