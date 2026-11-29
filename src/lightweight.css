@@ -846,3 +846,12 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Do not animate a pressed row while the finger is starting a native scroll. */
 .home-list-viewport .home-touch-contact:not(.home-dragging):not(.completion-transition) .home-checkin{transform:none!important;transition:none!important}
 
+/* One native scroll owner per page.  These are deliberately card-gap anchors,
+   so kinetic scrolling settles cleanly without scripted bounce corrections. */
+@media(min-height:481px){
+ .home-list-viewport{scroll-snap-type:y mandatory;scroll-padding-block:8px;overscroll-behavior-y:contain}
+ .home-list-viewport :is(.home-activity,.home-completed-list>summary,.home-empty){scroll-snap-align:start!important;scroll-snap-stop:always;scroll-margin-block:4px}
+ :root[data-screen] .page-stage[data-scroll-page=settings]:has(.settings-card[data-settings-page=main]){scroll-snap-type:y proximity;scroll-padding-block:12px;overscroll-behavior-y:contain}
+ .page-stage[data-scroll-page=settings] .settings-card[data-settings-page=main]>:is(.settings-group,.settings-about,.settings-storage-note){scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-block:8px}
+}
+
