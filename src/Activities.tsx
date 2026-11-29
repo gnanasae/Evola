@@ -24,6 +24,20 @@ export function Home({onEdit,onNotifications,onAdd}:{onEdit:(habit:Habit)=>void;
   const [expandedSection,setExpandedSection]=useState<'pending'|'completed'|null>(()=>{try{const saved=sessionStorage.getItem('evola-home-section');return saved==='pending'||saved==='completed'?saved:null;}catch{return null;}});
   const pendingHeading=useRef<HTMLButtonElement>(null),completedHeading=useRef<HTMLElement>(null),openRef=useRef(openId);openRef.current=openId;
   useEffect(()=>{try{if(expandedSection)sessionStorage.setItem('evola-home-section',expandedSection);else sessionStorage.removeItem('evola-home-section');}catch{/* Layout preferences are optional. */}},[expandedSection]);
+  // iOS proximity snapping can leave an activity partially visible at the dock.
+  // Let WebKit own the finger/momentum, then settle once into the nearest 8–12px
+  // row gap after the gesture has completely finished.
+  useEffect(()=>{const viewport=viewportRef.current;if(!viewport)return;let timer=0,touching=false,settling=false;
+    const schedule=()=>{window.clearTimeout(timer);if(!touching)timer=window.setTimeout(settle,130);};
+    const settle=()=>{if(touching||settling||!viewport.isConnected)return;const box=viewport.getBoundingClientRect(),max=Math.max(0,viewport.scrollHeight-viewport.clientHeight),current=viewport.scrollTop;
+      const points=[...viewport.querySelectorAll<HTMLElement>('.home-activity,.home-completed-list>summary,.home-empty')].filter(node=>node.offsetParent!==null).flatMap(node=>{const rect=node.getBoundingClientRect();return [current+rect.top-box.top-8,current+rect.bottom-box.bottom+12];}).map(point=>Math.max(0,Math.min(max,point)));
+      const target=points.reduce((nearest,point)=>Math.abs(point-current)<Math.abs(nearest-current)?point:nearest,current);
+      if(Math.abs(target-current)<4)return;settling=true;viewport.scrollTo({top:target,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.setTimeout(()=>{settling=false;},280);
+    };
+    const down=()=>{touching=true;window.clearTimeout(timer);};const up=()=>{touching=false;schedule();};
+    viewport.addEventListener('scroll',schedule,{passive:true});viewport.addEventListener('scrollend',settle);viewport.addEventListener('pointerdown',down,{passive:true});viewport.addEventListener('pointerup',up,{passive:true});viewport.addEventListener('pointercancel',up,{passive:true});
+    return()=>{window.clearTimeout(timer);viewport.removeEventListener('scroll',schedule);viewport.removeEventListener('scrollend',settle);viewport.removeEventListener('pointerdown',down);viewport.removeEventListener('pointerup',up);viewport.removeEventListener('pointercancel',up);};
+  },[expandedSection,data,selecting]);
   useLayoutEffect(()=>{if(!expandedSection)return;const frame=requestAnimationFrame(()=>{const viewport=viewportRef.current,heading=expandedSection==='pending'?pendingHeading.current:completedHeading.current;if(!viewport||!heading)return;const target=viewport.scrollTop+heading.getBoundingClientRect().top-viewport.getBoundingClientRect().top-3;viewport.scrollTo({top:Math.max(0,target),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});return()=>cancelAnimationFrame(frame);},[expandedSection]);
   const toggleSection=(section:'pending'|'completed')=>{setOpenId(null);setExpandedSection(current=>current===section?null:section);};
   const st=stats(data,today),habits=data.habits.filter(h=>scheduled(h,today)),pending=habits.filter(h=>!completed(data,h,dayKey)),done=habits.filter(h=>completed(data,h,dayKey));

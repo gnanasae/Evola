@@ -888,6 +888,6 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* A dock must meet the whitespace between cards. Allowing both start and end
    alignment stops a partially visible row from resting against the dock. */
-.home-list-viewport{padding-bottom:12px!important;scroll-padding-bottom:12px!important;contain:none}
+.home-list-viewport{padding-bottom:12px!important;scroll-padding-bottom:12px!important;scroll-snap-type:none!important;contain:none}
 :root[data-screen] .home-scroll-stage{contain:none}
 
