@@ -858,3 +858,8 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
  .page-stage[data-scroll-page=settings] .settings-card[data-settings-page=main]>:is(.settings-group,.settings-about,.settings-storage-note){scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-block:8px}
 }
 
+/* Settings is a form, not a feed: free native scrolling makes the final row
+   reliably reachable at every viewport height and text scale. */
+:root[data-screen] .page-stage[data-scroll-page=settings]{scroll-snap-type:none!important;padding-bottom:max(28px,env(safe-area-inset-bottom,0px));scroll-padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}
+:root[data-theme] .settings-card{padding-bottom:20px!important}
+
