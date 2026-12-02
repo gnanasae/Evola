@@ -213,7 +213,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme]{--evola-glass-fill:color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent));--evola-glass-edge:color-mix(in srgb,var(--theme-text) 24%,transparent);--evola-glass-shine:rgba(255,255,255,.9);--evola-glass-depth:rgba(255,255,255,.9)}
 :root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 92%,white);--evola-glass-edge:rgba(199,216,242,.26);--evola-glass-shine:rgba(225,237,255,.36);--evola-glass-depth:rgba(225,237,255,.36)}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
-:root[data-theme][data-card-style] .app .home-scroll-stage .home-overview,
+:root[data-theme][data-card-style=frost] .app .home-scroll-stage .home-overview,
 :root[data-theme][data-card-style=frost][data-completion-style=strike] .app .home-list-viewport .home-activity.done .home-checkin,
 :root[data-theme][data-card-style=frost] .app :is(.home-list-viewport .home-activity:not(.done) .home-checkin,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.notification-preferences .notification-permission-card,.notification-preferences .notification-reminder-item,.strike-preview-box,.appearance-picker,.library-choice:not([aria-pressed=true]),.welcome-choice:not(:has(input:checked))){
  background:var(--evola-glass-fill)!important;
