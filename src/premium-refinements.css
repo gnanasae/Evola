@@ -92,9 +92,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-sprout{display:grid!important;place-items:center;width:36px;height:36px;color:var(--theme-accent);background:transparent}
 .home-sprout>.svg-icon{display:flex!important}
 .home-sprout>.svg-icon svg{width:24px;height:24px;stroke:currentColor}
-:root[data-theme][data-icon-style=duotone] .home-sprout{border-radius:11px;background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
-:root[data-theme][data-icon-style=duotone] .home-sprout svg path[d*="z" i]{fill:color-mix(in srgb,var(--theme-accent) 16%,var(--theme-page))}
-:root[data-theme][data-icon-style=outline] .home-sprout{border-radius:0;background:transparent}
+:root[data-theme] .home-sprout{border-radius:0;background:transparent}
+:root[data-theme] .home-sprout svg *{fill:none}
 
 /* Keep the Rhythm date centered independently from the optional Today action. */
 .refined-rhythm :is(.rhythm-period-nav,.activity-calendar-card>.calendar-month-nav){position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px!important;align-items:center}
