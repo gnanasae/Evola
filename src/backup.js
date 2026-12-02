@@ -11,7 +11,7 @@ const days = value => Array.isArray(value) && value.length === 7 &&
   value.every(day => [0, 1, false, true].includes(day));
 const skips = value => value === undefined || (Array.isArray(value) && value.every(dateKey));
 const schedule = item => object(item) && days(item.days) &&
-  typeof item.paused === "boolean" && skips(item.skips) && (item.specificDate === undefined || dateKey(item.specificDate));
+  typeof item.paused === "boolean" && skips(item.skips) && (item.specificDate === undefined || dateKey(item.specificDate)) && (item.startDate === undefined || dateKey(item.startDate));
 
 // Shared by startup and import so malformed saved data cannot break rendering.
 // Optional preferences are normalized by the app to retain older backups.
