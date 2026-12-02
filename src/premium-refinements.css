@@ -120,6 +120,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* The fixed header meets the page without a divider in every theme. */
 :root[data-theme] :is(.app-fixed-header,.app-fixed-header .home-today-header){border:0!important;box-shadow:none!important;background-color:var(--theme-page)!important}
+/* Keep the viewport canvas, including the iOS safe area, the same theme color. */
+:root[data-theme] body,:root[data-theme] #root{background:var(--theme-page)!important;border:0!important;box-shadow:none!important}
 
 /* Notifications read as a focused preference page, not a stack of form boxes. */
 .notification-preferences{padding-top:2px}
