@@ -21,9 +21,9 @@ export function Progress({active}:{active:boolean}){
   useEffect(()=>{if(active){setSelected(dayKey);setSelectionMode('day');setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);}},[active]);
   const selectedDay=dateFrom(selected);
   const r=range(selectedDay,period,0,data.settings.weekStart);
-  const current=useMemo(()=>totalStats(data,r.start,r.end,today),[data,r.start.getTime(),r.end.getTime(),today]);
-  const buckets=useMemo(()=>progressBuckets(data,r.start,r.end,today,period),[data,r.start.getTime(),r.end.getTime(),today,period]);
-  const selectedStats=stats(data,selectedDay),chartIndex=chartActive?bucketIndexForDate(buckets,selectedDay):-1,chartBucket=buckets[chartIndex];
+  const current=useMemo(()=>active?totalStats(data,r.start,r.end,today):{total:0,done:0,rate:null},[active,data,r.start.getTime(),r.end.getTime(),today]);
+  const buckets=useMemo(()=>active?progressBuckets(data,r.start,r.end,today,period):[],[active,data,r.start.getTime(),r.end.getTime(),today,period]);
+  const selectedStats=active?stats(data,selectedDay):{total:0,done:0,rate:0},chartIndex=chartActive?bucketIndexForDate(buckets,selectedDay):-1,chartBucket=buckets[chartIndex];
   const calendarStart=calendarMonth(today,calendarOffset),calendarEnd=new Date(calendarStart.getFullYear(),calendarStart.getMonth()+1,0,12);
   const monthBlank=(calendarStart.getDay()+(data.settings.weekStart==='sunday'?0:6))%7;
   const weekLabels=data.settings.weekStart==='sunday'?['S','M','T','W','T','F','S']:['M','T','W','T','F','S','S'];
@@ -34,6 +34,7 @@ export function Progress({active}:{active:boolean}){
   const moveCalendar=(delta:number)=>{setCalendarOffset(old=>delta>0?Math.min(0,old+delta):old+delta);setExpanded(false);setPicker(false);};
   const dateLabel=(date:Date)=>{const st=stats(data,date);return longDate(date)+', '+(iso(date)>dayKey?'Upcoming':st.total?`${st.done} of ${st.total} completed`:'Not scheduled');};
   const chartDetail=chartBucket?(period==='week'?compactDay(chartBucket.start):period==='year'?chartBucket.start.toLocaleDateString('en-GB',{month:'long'}):rhythmRangeLabel(chartBucket.start,chartBucket.end,'week'))+' · '+(chartBucket.future?'Upcoming':chartBucket.total?`${chartBucket.done} of ${chartBucket.total}`:'Not scheduled'):'';
+  if(!active)return null;
 
   return <section className="card unified-progress-card progress-dashboard refined-rhythm" data-progress-view={period}>
     <FixedPageHeader active={active}><div className="progress-page-header"><div className="progress-period-tabs" role="tablist" aria-label="Progress period">{(['week','month','year'] as const).map(value=><button key={value} id={'progress-tab-'+value} type="button" role="tab" aria-selected={period===value} aria-controls="rhythm-overview" onClick={()=>switchPeriod(value)} onKeyDown={e=>{const tabs=['week','month','year'] as const,index=tabs.indexOf(value);let next:number|undefined;if(e.key==='ArrowRight')next=(index+1)%3;if(e.key==='ArrowLeft')next=(index+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();switchPeriod(tabs[next]);document.getElementById('progress-tab-'+tabs[next])?.focus();}}} tabIndex={period===value?0:-1}>{value==='week'?'Weekly':value==='month'?'Monthly':'Yearly'}</button>)}</div><button type="button" className="progress-advanced-toggle" aria-pressed={advanced} onClick={()=>setAdvanced(v=>!v)}>{advanced?'Basic':'Advanced'} <span aria-hidden="true">›</span></button></div></FixedPageHeader>
