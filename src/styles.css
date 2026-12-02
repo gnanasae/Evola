@@ -770,7 +770,13 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-page:#222; --theme-surface:#222; --theme-soft:#303030; --theme-picked:#484848; --theme-line:#484848; --theme-text:#f1f1f1; --theme-muted:#c6c6c6; --theme-accent:#f8f8f8; --theme-light:#393939; --theme-glow:#2a2a2a;
   --theme-on-accent:#222; color-scheme:dark;
 }
-:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"]) {
+:root[data-theme="cloud"] {
+  --theme-page:#f1f4f5; --theme-surface:#fafcfc; --theme-soft:#e8eef0; --theme-picked:#dce5e9; --theme-line:#cad6db; --theme-text:#263940; --theme-muted:#536970; --theme-accent:#526f7a; --theme-on-accent:#fff; color-scheme:light;
+}
+:root[data-theme="ember"] {
+  --theme-page:#251b19; --theme-surface:#302320; --theme-soft:#3e2d28; --theme-picked:#594039; --theme-line:#705046; --theme-text:#fff2e9; --theme-muted:#d5bcb0; --theme-accent:#f1b084; --theme-on-accent:#2d1c15; color-scheme:dark;
+}
+:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"],[data-theme="ember"]) {
   --theme-error:#ffc3cb; --theme-error-line:#b57c88;
   --theme-warning:#ffd19b; --theme-warning-line:#bc8f52;
   --theme-error-bg:color-mix(in srgb,#df7689 22%,var(--theme-surface));

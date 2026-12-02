@@ -12,7 +12,7 @@ import { useApp } from './store';
 import { useBackSwipe } from './hooks';
 import { sheetGestureResult } from './sheet-gesture';
 import { ConfirmDialog, Icon, PageHeader, Switch } from './ui';
-const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#503ea0',sorbet:'#a33d63',ink:'#9ae5ce',glacier:'#095f85',matcha:'#396432',rose:'#913d64',dune:'#835318',orchid:'#f3b5f5',lagoon:'#77e7dd',mono:'#f8f8f8'};
+const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#503ea0',sorbet:'#a33d63',ink:'#9ae5ce',glacier:'#095f85',matcha:'#396432',rose:'#913d64',dune:'#835318',orchid:'#f3b5f5',lagoon:'#77e7dd',mono:'#f8f8f8',cloud:'#526778',ember:'#f1b084'};
 type Choice={value:string;name:string;swatch?:string;font?:string;scale?:number};
 type Sheet={label:string;value:string;options:Choice[];select:(value:string)=>void};
 function SettingsSheet({label,children,onClose}:{label:string;children:ReactNode|((dismiss:()=>void)=>ReactNode);onClose:()=>void}){
@@ -31,7 +31,7 @@ function SettingsSheet({label,children,onClose}:{label:string;children:ReactNode
  <button type="button" className="sheet-grip" aria-label={expanded?'Collapse bottom sheet':'Expand bottom sheet'} aria-expanded={expanded} onClick={()=>{if(Date.now()>=blocked.current)resize(!expanded);}}><span className="sheet-handle" aria-hidden="true"/></button><div className="sheet-title-line"><h2 id="settings-sheet-title">{label}</h2><button type="button" className="sheet-close" aria-label="Close options" onClick={dismiss}><Icon name="x"/></button></div></header><div className="settings-sheet-content">{typeof children==='function'?children(dismiss):children}</div></dialog>;
 }
 function ChoiceSheet({sheet,onClose}:{sheet:Sheet;onClose:()=>void}){
- const darkThemes=new Set(['dusk','ink','orchid','lagoon','mono']);
+ const darkThemes=new Set(['dusk','ink','orchid','lagoon','mono','ember']);
  return <SettingsSheet label={sheet.label} onClose={onClose}>{dismiss=>{
   const choices=(options:Choice[])=><div className={"settings-sheet-options "+(sheet.label==='Icon style'?'icon-style-options':'')} role="group" aria-label={sheet.label}>{options.map(o=><button key={o.value} type="button" aria-pressed={sheet.value===o.value} onClick={()=>{sheet.select(o.value);dismiss();}}>{sheet.label==='Icon style'&&<span className={"icon-style-example "+o.value} aria-hidden="true"><Icon name="💧"/></span>}{sheet.label==='Card style'&&<span className={'card-style-swatch '+o.value} aria-hidden="true"><span/></span>}{sheet.label==='Card shape'&&<span className={'card-shape-swatch '+o.value} aria-hidden="true"/>}{o.swatch&&<span className="theme-choice-swatch" style={{background:o.swatch}} aria-hidden="true"/>}<span className="setting-choice-copy"><span style={o.font?{fontFamily:o.font}:undefined}>{o.name}</span></span><span className="sheet-selected" aria-hidden="true">{sheet.value===o.value&&<Icon name="check"/>}</span></button>)}</div>;
   return sheet.label==='Theme'?<div className="theme-groups">{(['Light','Dark'] as const).map(group=><section key={group} aria-label={group+' themes'}><h3>{group}</h3>{choices(sheet.options.filter(o=>darkThemes.has(o.value)===(group==='Dark')))}</section>)}</div>:choices(sheet.options);

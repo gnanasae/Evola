@@ -47,6 +47,8 @@ export const themes:Record<string,string> = {
   orchid: 'Orchid Night',
   lagoon: 'Deep Lagoon',
   mono: 'Graphite',
+  cloud: 'Cloud Slate',
+  ember: 'Ember Night',
 };
 
 
