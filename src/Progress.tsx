@@ -7,6 +7,7 @@ import { useApp } from './store';
 import { bucketIndexForDate, bucketStatus, calendarMonth, monthOffset, progressBuckets, rhythmRangeLabel, shiftProgressDate } from './progress-chart';
 import { Icon, StatusBox } from './ui';
 import { UpcomingOutline } from './UpcomingOutline';
+import { AdvancedProgress } from './AdvancedProgress';
 
 
 const compactDay=(date:Date)=>date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
@@ -14,6 +15,7 @@ const compactDay=(date:Date)=>date.toLocaleDateString('en-GB',{weekday:'short',d
 export function Progress({active}:{active:boolean}){
   const {data,today,dayKey}=useApp();
   const [period,setPeriod]=useState<Period>('week'),[selectionMode,setSelectionMode]=useState<'day'|'range'>('day'),[selected,setSelected]=useState(dayKey),[chartActive,setChartActive]=useState(true),[calendarOffset,setCalendarOffset]=useState(0),[expanded,setExpanded]=useState(false),[picker,setPicker]=useState(false);
+  const [advanced,setAdvanced]=useState(false);
   const previousDay=useRef(dayKey),dateEntry=useRef<HTMLInputElement>(null);
   useEffect(()=>{if(previousDay.current!==dayKey){const before=previousDay.current;setSelected(old=>old===before?dayKey:old);previousDay.current=dayKey;}},[dayKey]);
   useEffect(()=>{if(active){setSelected(dayKey);setSelectionMode('day');setChartActive(true);setCalendarOffset(0);setExpanded(false);setPicker(false);}},[active]);
@@ -34,7 +36,8 @@ export function Progress({active}:{active:boolean}){
   const chartDetail=chartBucket?(period==='week'?compactDay(chartBucket.start):period==='year'?chartBucket.start.toLocaleDateString('en-GB',{month:'long'}):rhythmRangeLabel(chartBucket.start,chartBucket.end,'week'))+' · '+(chartBucket.future?'Upcoming':chartBucket.total?`${chartBucket.done} of ${chartBucket.total}`:'Not scheduled'):'';
 
   return <section className="card unified-progress-card progress-dashboard refined-rhythm" data-progress-view={period}>
-    <FixedPageHeader active={active}><div className="progress-page-header"><div className="progress-period-tabs" role="tablist" aria-label="Progress period">{(['week','month','year'] as const).map(value=><button key={value} id={'progress-tab-'+value} type="button" role="tab" aria-selected={period===value} aria-controls="rhythm-overview" onClick={()=>switchPeriod(value)} onKeyDown={e=>{const tabs=['week','month','year'] as const,index=tabs.indexOf(value);let next:number|undefined;if(e.key==='ArrowRight')next=(index+1)%3;if(e.key==='ArrowLeft')next=(index+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();switchPeriod(tabs[next]);document.getElementById('progress-tab-'+tabs[next])?.focus();}}} tabIndex={period===value?0:-1}>{value==='week'?'Weekly':value==='month'?'Monthly':'Yearly'}</button>)}</div></div></FixedPageHeader>
+    <FixedPageHeader active={active}><div className="progress-page-header"><div className="progress-period-tabs" role="tablist" aria-label="Progress period">{(['week','month','year'] as const).map(value=><button key={value} id={'progress-tab-'+value} type="button" role="tab" aria-selected={period===value} aria-controls="rhythm-overview" onClick={()=>switchPeriod(value)} onKeyDown={e=>{const tabs=['week','month','year'] as const,index=tabs.indexOf(value);let next:number|undefined;if(e.key==='ArrowRight')next=(index+1)%3;if(e.key==='ArrowLeft')next=(index+2)%3;if(e.key==='Home')next=0;if(e.key==='End')next=2;if(next!==undefined){e.preventDefault();switchPeriod(tabs[next]);document.getElementById('progress-tab-'+tabs[next])?.focus();}}} tabIndex={period===value?0:-1}>{value==='week'?'Weekly':value==='month'?'Monthly':'Yearly'}</button>)}</div><button type="button" className="progress-advanced-toggle" aria-pressed={advanced} onClick={()=>setAdvanced(v=>!v)}>{advanced?'Basic':'Advanced'} <span aria-hidden="true">›</span></button></div></FixedPageHeader>
+    {advanced?<AdvancedProgress data={data} start={r.start} end={r.end} today={today} period={period} onMove={moveRhythm} onToday={()=>chooseDate(dayKey)} showToday={showToday}/>:<>
     <section id="rhythm-overview" className="rhythm-card" role="tabpanel" aria-labelledby={'progress-tab-'+period} aria-label="Rhythm overview">
       <div className="dashboard-title-row"><div className="rhythm-title-lockup"><Icon name="rhythm-chart"/><div><h1>Rhythm</h1></div></div></div>
       <div className="calendar-month-nav rhythm-period-nav">
@@ -69,5 +72,6 @@ export function Progress({active}:{active:boolean}){
       <details className="progress-status-guide"><summary aria-controls="progressStatusGuide"><span>Status guide</span><Icon name="chevron-down"/></summary><div className="progress-legend" id="progressStatusGuide" aria-label="Progress colors"><span><i className="legend-completed"/>Completed</span><span><i className="legend-partial"/>Partial</span><span><i className="legend-missed" aria-hidden="true">×</i>Missed</span><span><i className="legend-rest"/>Not scheduled</span><span><i className="legend-upcoming" aria-hidden="true"><UpcomingOutline kind="guide"/></i>Upcoming</span></div></details>
       {selectionMode==='day'&&selected>=iso(calendarStart)&&selected<=iso(calendarEnd)&&<div className="detail simple-date-detail"><button type="button" className="detailhead" aria-expanded={expanded} aria-controls="progressDayDetails" onClick={()=>setExpanded(v=>!v)}><b className="small">{compactDay(selectedDay)}</b><span className="detail-count">{selected>dayKey?'Upcoming':selectedStats.total?`${selectedStats.done} of ${selectedStats.total}`:'Not scheduled'}</span><Icon name="chevron-down"/></button><div id="progressDayDetails" hidden={!expanded}>{data.habits.filter(h=>scheduled(h,selectedDay)).map(h=><div className="detailrow" key={h.id}><span className="progress-activity"><Icon name={h.icon}/><span>{h.name}</span></span><StatusBox status={dayStatus(data,h,selectedDay,today)}/></div>)}{!selectedStats.total&&<p className="muted">No activities scheduled for this day.</p>}</div></div>}
     </section>
+    </>}
   </section>;
 }
