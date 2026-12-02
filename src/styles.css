@@ -735,7 +735,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-on-accent:#fff;
 }
 :root[data-theme="sorbet"] {
-  --theme-page:#fff9ed; --theme-surface:#fff9ed; --theme-soft:#fff1ed; --theme-picked:#ffd9dc; --theme-line:#ffd9dc; --theme-text:#472632; --theme-muted:#694352; --theme-accent:#a33d63; --theme-light:#fac7cf; --theme-glow:#ffdfb8;
+  --theme-page:#fff6ef; --theme-surface:#fffaf6; --theme-soft:#fbe9df; --theme-picked:#f4d6c4; --theme-line:#edcbb9; --theme-text:#4b3027; --theme-muted:#795347; --theme-accent:#a44e2e; --theme-light:#f7d6c1; --theme-glow:#fce8d8;
   --theme-on-accent:#fff;
 }
 :root[data-theme="ink"] {
@@ -743,7 +743,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-on-accent:#111828; color-scheme:dark;
 }
 :root[data-theme="glacier"] {
-  --theme-page:#f3fbff; --theme-surface:#f3fbff; --theme-soft:#effaff; --theme-picked:#ccecf5; --theme-line:#ccecf5; --theme-text:#18364c; --theme-muted:#38586c; --theme-accent:#095f85; --theme-light:#bce8fb; --theme-glow:#d5f8f4;
+  --theme-page:#effafb; --theme-surface:#f8fefe; --theme-soft:#e1f3f3; --theme-picked:#c5e8e7; --theme-line:#b8dddc; --theme-text:#173d40; --theme-muted:#40696b; --theme-accent:#08777a; --theme-light:#c6efed; --theme-glow:#dcf7f5;
   --theme-on-accent:#fff;
 }
 :root[data-theme="matcha"] {

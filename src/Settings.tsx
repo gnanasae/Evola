@@ -12,7 +12,7 @@ import { useApp } from './store';
 import { useBackSwipe } from './hooks';
 import { sheetGestureResult } from './sheet-gesture';
 import { ConfirmDialog, Icon, PageHeader, Switch } from './ui';
-const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#503ea0',sorbet:'#a33d63',ink:'#9ae5ce',glacier:'#095f85',matcha:'#396432',rose:'#913d64',dune:'#835318',orchid:'#f3b5f5',lagoon:'#77e7dd',mono:'#f8f8f8',cloud:'#526778',ember:'#f1b084'};
+const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#503ea0',sorbet:'#a44e2e',ink:'#9ae5ce',glacier:'#08777a',matcha:'#396432',rose:'#913d64',dune:'#835318',orchid:'#f3b5f5',lagoon:'#77e7dd',mono:'#f8f8f8',cloud:'#526778',ember:'#f1b084'};
 type Choice={value:string;name:string;swatch?:string;font?:string;scale?:number};
 type Sheet={label:string;value:string;options:Choice[];select:(value:string)=>void};
 function SettingsSheet({label,children,onClose}:{label:string;children:ReactNode|((dismiss:()=>void)=>ReactNode);onClose:()=>void}){
