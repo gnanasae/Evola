@@ -202,3 +202,20 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .welcome-panel.welcome-intro h1{font-size:calc(30px * var(--font-scale,1))!important}
 :root[data-theme] .welcome-panel.welcome-select h1{font-size:calc(24px * var(--font-scale,1))!important}
 @media(max-width:360px){:root[data-theme] .welcome-panel.welcome-intro h1{font-size:calc(27px * var(--font-scale,1))!important}}
+
+/* Shared compact activity selection for onboarding and the activity library. */
+:root[data-theme] :is(.welcome-select,.add-library) .starter-categories{display:flex;gap:20px;margin:12px 0 18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--theme-line)}
+:root[data-theme] :is(.welcome-select,.add-library) .starter-categories::-webkit-scrollbar{display:none}
+:root[data-theme] :is(.welcome-select,.add-library) .starter-categories button{position:relative;flex:0 0 auto;min-height:44px;padding:9px 1px!important;border-radius:0!important;background:transparent!important;font-size:var(--text-label);font-weight:500!important;white-space:nowrap}
+:root[data-theme] :is(.welcome-select,.add-library) .starter-categories button[aria-pressed=true]{color:var(--theme-accent)!important}
+:root[data-theme] :is(.welcome-select,.add-library) .starter-categories button[aria-pressed=true]::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;border-radius:2px;background:var(--theme-accent)}
+:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice){display:grid;grid-template-columns:32px minmax(0,1fr) 20px;grid-template-rows:auto;align-items:center;gap:9px!important;min-height:64px;padding:10px!important;border:1px solid var(--theme-line)!important;background:transparent!important;box-shadow:none!important}
+:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice):has(input:checked:not(:disabled)){background:var(--theme-picked)!important;border-color:var(--theme-accent)!important}
+:root[data-theme] :is(.welcome-select .starter-icon,.add-library .library-icon){grid-column:1;grid-row:1}
+:root[data-theme] :is(.welcome-select .starter-name,.add-library .library-name){grid-column:2;grid-row:1;min-width:0;font-size:var(--text-label);font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice) input{grid-column:3;grid-row:1;align-self:center;justify-self:end;width:18px;height:18px;margin:0;accent-color:var(--theme-accent)}
+.welcome-select .welcome-choices,.add-library .library-catalog{gap:8px}.welcome-select .welcome-choices{margin-bottom:16px}
+.welcome-select .starter-custom-editor{margin:0 0 12px;border-top:0}.welcome-select .welcome-action-dock{position:static;padding:8px 0 max(4px,env(safe-area-inset-bottom))}.welcome-select .welcome-secondary{margin-top:2px}
+.welcome-select .starter-added{display:block;font-size:var(--text-caption);color:var(--theme-muted)}
+.add-library .library-own{justify-content:flex-start;padding-inline:14px!important;font-weight:500}.add-library .library-intro{margin-bottom:14px}.add-library .library-note{font-size:var(--text-caption)!important;line-height:1.4}
+@media(max-width:360px){:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice){grid-template-columns:28px minmax(0,1fr) 18px;gap:6px!important;padding:8px!important}:root[data-theme] :is(.welcome-select .starter-name,.add-library .library-name){font-size:calc(13px * var(--font-scale,1))}}
