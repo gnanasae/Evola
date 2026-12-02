@@ -165,6 +165,16 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .notification-preferences .notification-reminder-item{background:var(--theme-surface);box-shadow:none!important;border:1px solid var(--theme-line)!important}
 .notification-preferences .notification-reminders .setting-row{min-height:56px!important}
 .notification-preferences .notification-time{margin-top:0!important}
+/* Notification surfaces follow the selected card style, with identical
+   treatment for each reminder and quiet, readable time controls. */
+:root[data-theme] .notification-preferences .notification-availability{background:transparent!important;border-radius:0;padding:0 2px!important;margin:2px 0 20px!important;box-shadow:none!important}
+:root[data-theme] .notification-preferences .notification-permission-card{background:transparent!important;border:1px solid var(--theme-line)!important;box-shadow:none!important;border-radius:var(--evola-card-radius,14px)!important}
+:root[data-theme] .notification-preferences .notification-reminders{display:grid;gap:10px;margin:0;background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-theme] .notification-preferences .notification-reminder-item{background:transparent!important;border:1px solid var(--theme-line)!important;box-shadow:none!important;border-radius:var(--evola-card-radius,14px)!important}
+:root[data-theme][data-card-style]:not([data-card-style=outlined]) .notification-preferences :is(.notification-permission-card,.notification-reminder-item){background:var(--card-role-fill,var(--theme-surface))!important;border:0!important;box-shadow:none!important}
+:root[data-theme] .notification-preferences .notification-time{margin:0 15px 12px!important;padding:0!important;background:transparent!important;border-radius:0;min-height:40px!important}
+:root[data-theme] .notification-preferences .notification-time input{width:130px!important;min-height:40px!important;padding:6px 10px!important;border:1px solid var(--theme-line)!important;border-radius:10px!important;background:transparent!important;text-align:center;color:var(--theme-text)!important}
+:root[data-theme] .notification-preferences .notification-enable{background:var(--theme-picked)!important;border:0!important;box-shadow:none!important;color:var(--theme-accent)!important}
 .theme-groups{display:grid;gap:18px}.theme-groups h3{margin:0 0 9px;font-size:var(--text-caption);font-weight:500;color:var(--theme-muted)}
 .data-page-intro,.data-page-help{margin:8px 2px 18px;color:var(--theme-muted);font-size:var(--text-label);line-height:1.5}.data-page-help{margin:10px 2px 20px;font-size:var(--text-caption)}.settings-minimal .insight p{margin:8px 0 0;line-height:1.5}
 .evola-confirm{position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:0;border-radius:20px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 14px 42px #0004}.evola-confirm::backdrop{background:#0008}.evola-confirm h2{margin:0 0 10px;font-size:var(--text-title);font-weight:600}.evola-confirm p{margin:0;color:var(--theme-muted);font-size:var(--text-label);line-height:1.5}.evola-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:22px}.evola-confirm-actions .btn{min-height:44px;padding:10px 14px}

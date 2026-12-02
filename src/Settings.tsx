@@ -60,13 +60,13 @@ function NotificationPreferences(){
  const enable=async()=>{setBusy(true);try{if(Notification.permission!=='granted'){const result=await Notification.requestPermission();setPermission(result);if(result!=='granted'){setStatus('Device alerts are off.');return;}}await deviceNotification('Evola','Notifications are ready.');setStatus('Test notification sent.');}catch(error){setStatus(error instanceof Error?error.message:'Could not send notification.');}finally{setBusy(false);}};
  return <div className="notification-preferences">
   <p className="notification-availability"><Icon name="clock"/><span>Reminders work while Evola is open.<small>Closed-app reminders are not available yet.</small></span></p>
-  <h2 className="section">NOTIFICATIONS</h2>
+  <h2 className="section">DEVICE ALERTS</h2>
   <div className="settings-group notification-permission-card"><div className="notification-permission-row"><span className="notification-bell"><Icon name="bell"/></span><div className="notification-copy"><span>Device notifications</span><small>{permission==='granted'?'Enabled':permission==='denied'?'Blocked in browser settings':permission==='unsupported'?'Unavailable in this browser':'Not enabled'}</small></div>{supported&&permission!=='denied'&&<button type="button" className="notification-enable" disabled={busy} onClick={enable}>{busy?'Enabling…':permission==='granted'?'Test':'Enable'}</button>}</div></div>
   {permission==='unsupported'&&<p className="notification-help">On iPhone, open the installed Home Screen app to enable device alerts.</p>}
   {permission==='denied'&&<p className="notification-help">Allow notifications in your browser’s site settings, then return here.</p>}
   {status&&<p className="notification-feedback" role="status">{status}</p>}
   <h2 className="section">REMINDERS</h2>
-  <div className="settings-group notification-reminders">
+  <div className="notification-reminders">
    <div className="notification-reminder-item"><Switch label="Daily reminder" checked={draft.reminders} onChange={v=>setDraft(d=>({...d,reminders:v}))}/>{draft.reminders&&<label className="notification-time"><span>Time</span><input type="time" aria-label="Daily reminder time" required value={draft.reminderTime} onChange={e=>{if(e.target.value)setDraft(d=>({...d,reminderTime:e.target.value}));}}/></label>}</div>
    <div className="notification-reminder-item"><Switch label="Daily recap" checked={draft.summary} onChange={v=>setDraft(d=>({...d,summary:v}))}/>{draft.summary&&<label className="notification-time"><span>Time</span><input type="time" aria-label="Daily recap time" required value={draft.summaryTime} onChange={e=>{if(e.target.value)setDraft(d=>({...d,summaryTime:e.target.value}));}}/></label>}</div>
   </div>
