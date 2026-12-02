@@ -888,6 +888,13 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 
 /* A dock must meet the whitespace between cards. Allowing both start and end
    alignment stops a partially visible row from resting against the dock. */
-.home-list-viewport{padding-bottom:12px!important;scroll-padding-bottom:12px!important;scroll-snap-type:none!important;contain:none}
+.home-list-viewport{padding-bottom:12px!important;scroll-padding-bottom:12px!important;contain:none}
 :root[data-screen] .home-scroll-stage{contain:none}
+
+/* In a short landscape viewport, scroll the whole page instead of squeezing the list. */
+@media(max-height:480px){
+ :root[data-screen] .home-scroll-stage{overflow-y:auto;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch}
+ .home-scroll-stage #view,.home-scroll-stage .home-stream{height:auto!important;min-height:100%}
+ .home-scroll-stage .home-list-viewport{overflow:visible;flex:none;scroll-snap-type:none}
+}
 
