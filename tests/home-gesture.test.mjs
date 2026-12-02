@@ -22,7 +22,8 @@ for(const heights of [[50,50,50,50,50],[50,90,62,110,54]]){
   cases++;
  }
  assert.equal(homeDropLayout(boxes,1,-1,150,25),null,'Outside horizontal bounds cancels');
- assert.equal(homeDropLayout(boxes,1,100,boxes.at(-1).bottom+1,25),null,'Outside list cancels');
+ assert.equal(homeDropLayout(boxes,1,100,boxes.at(-1).bottom+30,25)?.targetId,boxes.at(-1).id,'Below the list selects the last slot');
+ assert.equal(homeDropLayout(boxes,boxes.at(-1).id,100,boxes[0].top-30,25)?.targetId,boxes[0].id,'Above the list selects the first slot');
 }
 console.log(`Drop layout matrix passed: ${cases} destinations across equal/mixed heights, grip offsets, scrolling, first/middle/last cards.`);
 class Surface{
@@ -52,7 +53,7 @@ row.emit('pointerdown',event(130));advance(1200);document.emit('pointercancel');
 row.emit('pointerdown',event(130));advance(1200);document.emit('pointerup',{...event(195),clientX:500});assert.deepEqual(moves,[2],'Dropping outside the list never reorders');
 row.emit('pointerdown',event(130));advance(560);const scrollBefore=stage.scrollTop;document.emit('pointermove',event(195));advance(20);assert.equal(stage.scrollTop,scrollBefore,'Moving after menu hold starts drag, not scrolling');assert.ok(other.classes.has('home-drop-target'));document.emit('pointerup',event(195));assert.deepEqual(moves,[2,2],'Drag works immediately after menu appears');
 row.emit('pointerdown',event(130));advance(1200);document.emit('pointermove',event(168));advance(20);assert.ok(other.classes.has('home-drop-target'),'Gap targets the nearest row');document.emit('pointerup',event(168));assert.deepEqual(moves,[2,2,2],'Drop in gap commits the highlighted target');
-row.emit('pointerdown',event(130));advance(1200);document.emit('pointerup',event(300));assert.deepEqual(moves,[2,2,2],'Below-list drop cancels');
+row.emit('pointerdown',event(130));advance(1200);document.emit('pointermove',event(300));document.emit('pointerup',event(300));assert.deepEqual(moves,[2,2,2,2],'Below-list drop retains the final slot');moves.pop();
 row.emit('pointerdown',event(130));let prevented=false;row.emit('touchmove',{touches:[{}],cancelable:true,preventDefault(){prevented=true}});assert.ok(prevented,'Owned touch prevents WebKit native panning');advance(1200);row.emit('touchmove',{touches:[{},{}],cancelable:true,preventDefault(){}});document.emit('pointerup',event(195));assert.deepEqual(moves,[2,2,2],'Second finger safely cancels the drag');assert.ok(!list.classes.has('home-is-dropping'));
 rows.reverse();row.rect={top:170,bottom:230,left:0,right:300};other.rect={top:100,bottom:160,left:0,right:300};row.emit('pointerdown',event(200));advance(1200);document.emit('pointermove',event(130));advance(40);assert.equal(other.style.transform,'translateY(70px)','Moving up pushes the preceding card down');assert.equal(list.style['--home-drop-y'],'95px','Upward drop also uses the leading gap');advance(100);assert.ok(other.classes.has('home-drop-target'),'Upward target stays stable');document.emit('pointerup',event(130));assert.deepEqual(moves,[2,2,2,2]);assert.equal(other.style.transform,'');
 cleanup();

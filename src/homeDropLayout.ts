@@ -5,7 +5,7 @@ export function homeDropLayout(boxes:DragBox[],fromId:number,x:number,pointerY:n
  const from=boxes.findIndex(b=>b.id===fromId),source=boxes[from];
  if(!source||!boxes.length)return null;
  const y=pointerY+scrollDelta,height=source.bottom-source.top;
- if(x<source.left||x>source.right||y<boxes[0].top||y>boxes[boxes.length-1].bottom)return null;
+ if(x<source.left||x>source.right)return null;
  const center=y-grabOffset+height/2;
  let to=from,distance=Infinity;
  boxes.forEach((box,i)=>{const delta=Math.abs(center-(box.top+box.bottom)/2);if(delta<distance){distance=delta;to=i;}});
