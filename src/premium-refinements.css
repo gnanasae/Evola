@@ -160,6 +160,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .notification-time{margin:0 12px 12px!important;min-height:42px!important;padding:0 4px 0 10px!important;border-radius:11px;background:color-mix(in srgb,var(--theme-page) 72%,var(--theme-accent));color:var(--theme-muted)!important}
 .notification-time input{border:0!important;background:transparent!important;min-height:40px!important;color:var(--theme-text)!important}
 .notification-help{margin:13px 4px 0!important;color:var(--theme-muted)!important}
+.theme-groups{display:grid;gap:18px}.theme-groups h3{margin:0 0 9px;font-size:var(--text-caption);font-weight:500;color:var(--theme-muted)}
 
 /* Flat theme canvas with a restrained glass edge. */
 :root[data-theme] :is(.app,.welcome-flow,.today-card,.unified-progress-card,.activity-editor,.welcome-panel){background-image:none!important}
