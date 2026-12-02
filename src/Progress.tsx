@@ -40,7 +40,7 @@ export function Progress({active}:{active:boolean}){
       <div className="calendar-month-nav rhythm-period-nav">
         <button className="calendar-month-arrow" type="button" aria-label={'Previous '+period} onClick={()=>moveRhythm(-1)}><Icon name="chevron-left"/></button>
         <span className="rhythm-period-label">{rhythmRangeLabel(r.start,r.end,period)}</span>
-        {showToday&&<button className="calendar-current calendar-current-inline" type="button" aria-label="Return Rhythm to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
+        <button className="progress-today-card" type="button" aria-label="Return Rhythm to today" disabled={!showToday} onClick={()=>chooseDate(dayKey)}>Today</button>
         <button className="calendar-month-arrow next" type="button" aria-label={'Next '+period} disabled={r.end>=today} onClick={()=>moveRhythm(1)}><Icon name="chevron-left"/></button>
       </div>
       <section className="dashboard-rhythm" aria-label="Completion rhythm">
@@ -61,7 +61,6 @@ export function Progress({active}:{active:boolean}){
       <div className="calendar-month-nav">
         <button className="calendar-month-arrow" type="button" aria-label="Previous month" onClick={()=>moveCalendar(-1)}><Icon name="chevron-left"/></button>
         <button className="calendar-month-label" type="button" aria-label="Choose calendar date" aria-expanded={picker} aria-controls="calendarDatePicker" onClick={()=>setPicker(v=>!v)}><strong>{calendarStart.toLocaleDateString('en-GB',{month:'long'})}</strong><span>{calendarStart.getFullYear()}</span></button>
-        {showToday&&<button className="calendar-current calendar-current-inline" type="button" aria-label="Return to today" onClick={()=>chooseDate(dayKey)}>Today</button>}
         <button className="calendar-month-arrow next" type="button" aria-label="Next month" disabled={calendarOffset>=0} onClick={()=>moveCalendar(1)}><Icon name="chevron-left"/></button>
       </div>
       {picker&&<form className="calendar-date-entry" onSubmit={e=>{e.preventDefault();if(dateEntry.current?.value)chooseDate(dateEntry.current.value);}}><label htmlFor="calendarDatePicker">Choose date</label><div className="calendar-date-controls"><input ref={dateEntry} type="date" id="calendarDatePicker" aria-label="Calendar date" defaultValue={selected} required/><button type="submit">Go</button></div></form>}
