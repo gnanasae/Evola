@@ -34,7 +34,7 @@ class Surface{
  setPointerCapture(){}getBoundingClientRect(){this.rectReads=(this.rectReads??0)+1;const r=this.rect??{top:0,bottom:600};const offset=Number(this.style.transform.match(/translateY\(([-\d.]+)px\)/)?.[1]??0);return {...r,top:r.top+offset,bottom:r.bottom+offset}}
  scrollBy({top}){this.scrollTop+=top}
  closest(selector){if(selector==='.page-stage')return stage;if(selector==='.today-list')return list;if(selector==='.home-checkin')return this===button?button:null;return null}
- querySelectorAll(selector){return selector.includes('home-drop-target')?rows.filter(r=>r.classes.has('home-drop-target')):rows}
+ querySelectorAll(selector){if(selector.includes('home-drop-target'))return rows.filter(r=>r.classes.has('home-drop-target'));return selector===':scope > .home-selectable-row > [data-activity-id]'?rows:[]}
 }
 const stage=new Surface(),list=new Surface(),row=new Surface(),other=new Surface(),button=new Surface(),rows=[row,other];
 row.dataset.activityId='1';other.dataset.activityId='2';row.rect={top:100,bottom:160,left:0,right:300};other.rect={top:170,bottom:230,left:0,right:300};
