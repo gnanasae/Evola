@@ -5,7 +5,7 @@ export function dueNotices(data:AppState,now:Date):ReminderNotice[]{
  const key=iso(now),minutes=now.getHours()*60+now.getMinutes(),due=(time:string)=>{const [h,m]=time.split(':').map(Number),delta=minutes-h*60-m;return delta>=0&&delta<15;},items:ReminderNotice[]=[];
  const remaining=data.habits.filter(h=>scheduled(h,now)&&!data.records[key]?.[h.id]);
  if(data.settings.reminders&&remaining.length&&due(data.settings.reminderTime))items.push({id:key+':daily',title:'Daily reminder',body:`${remaining.length} ${remaining.length===1?'activity':'activities'} left today.`});
- if(data.settings.reminders)for(const h of remaining)if(h.reminder&&due(h.time??'07:00'))items.push({id:key+':habit:'+h.id,title:h.name,body:'Time for your activity.'});
+ if(data.settings.reminders)for(const h of remaining)if(h.reminder){const [hour,minute]=(h.time??'07:00').split(':').map(Number),delta=minutes-hour*60-minute,interval=h.reminderInterval??0;if(interval>0&&delta>=0){const slot=Math.floor(delta/interval);if(delta%interval<Math.min(2,interval))items.push({id:key+':habit:'+h.id+':'+slot,title:h.name,body:'Time for your activity.'});}else if(!interval&&due(h.time??'07:00'))items.push({id:key+':habit:'+h.id,title:h.name,body:'Time for your activity.'});}
  if(data.settings.summary&&due(data.settings.summaryTime)){const s=stats(data,now);if(s.total)items.push({id:key+':summary',title:'Daily recap',body:`${s.done} of ${s.total} completed.`});}
  return items;
 }

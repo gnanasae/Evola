@@ -11,7 +11,7 @@ const days = value => Array.isArray(value) && value.length === 7 &&
   value.every(day => [0, 1, false, true].includes(day));
 const skips = value => value === undefined || (Array.isArray(value) && value.every(dateKey));
 const schedule = item => object(item) && days(item.days) &&
-  typeof item.paused === "boolean" && skips(item.skips);
+  typeof item.paused === "boolean" && skips(item.skips) && (item.specificDate === undefined || dateKey(item.specificDate));
 
 // Shared by startup and import so malformed saved data cannot break rendering.
 // Optional preferences are normalized by the app to retain older backups.
@@ -25,6 +25,7 @@ export function validateState(data) {
       (habit.created === undefined || dateKey(habit.created)) &&
       (habit.time === undefined || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(habit.time)) &&
       (habit.reminder === undefined || typeof habit.reminder === "boolean") &&
+      (habit.reminderInterval === undefined || [0,5,10,15,30,60].includes(habit.reminderInterval)) &&
       (habit.scheduleHistory === undefined || (Array.isArray(habit.scheduleHistory) &&
         habit.scheduleHistory.every(item => schedule(item) && dateKey(item.effective))))) &&
     new Set(data.habits.map(habit => habit.id)).size === data.habits.length &&

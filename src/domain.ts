@@ -6,11 +6,11 @@ import type { BotanicalModel } from './botanical-models';
 import {fontChoices} from './typography';
 import type {FontStyle} from './typography';
 
-export interface Schedule { days: (number|boolean)[]; paused: boolean; skips?: string[] }
+export interface Schedule { days: (number|boolean)[]; paused: boolean; skips?: string[]; specificDate?: string }
 export interface ScheduleChange extends Schedule { effective: string }
 export interface Habit extends Schedule {
   id: number; name: string; icon: string; origin?:'preset'|'custom'; created?: string; reminder?: boolean;
-  time?: string; iconManual?: boolean; iconAuto?: boolean; scheduleHistory?: ScheduleChange[];
+  time?: string; reminderInterval?: number; iconManual?: boolean; iconAuto?: boolean; scheduleHistory?: ScheduleChange[];
 }
 export interface Settings {
   reminders: boolean; summary: boolean; reminderTime:string; summaryTime:string; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
@@ -60,7 +60,7 @@ export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice
   catch{return {data:initialState(),notice:'Saved activities could not be loaded. Import your Evola backup from Settings to recover them.'};}
 }
 export function scheduleAt(h:Habit,key:string):Schedule {let latest:ScheduleChange|undefined;for(const entry of h.scheduleHistory??[])if(entry.effective<=key&&(!latest||latest.effective<=entry.effective))latest=entry;return latest??h;}
-export function scheduled(h:Habit,d:Date){const key=iso(d),rule=scheduleAt(h,key);return (!h.created||key>=h.created)&&!rule.paused&&!!rule.days[weekday(d)]&&!rule.skips?.includes(key);}
+export function scheduled(h:Habit,d:Date){const key=iso(d),rule=scheduleAt(h,key);return (!h.created||key>=h.created)&&!rule.paused&&(rule.specificDate?rule.specificDate===key:!!rule.days[weekday(d)])&&!rule.skips?.includes(key);}
 export const completed=(s:AppState,h:Habit,key:string)=>s.records[key]?.[h.id]===true;
 export function stats(s:AppState,d:Date):Stats {let total=0,done=0;for(const h of s.habits)if(scheduled(h,d)){total++;if(completed(s,h,iso(d)))done++;}return {total,done,rate:total?Math.round(done/total*100):0};}
 export function startWeek(d:Date,weekStart:Settings['weekStart']){return addDays(d,-((d.getDay()+(weekStart==='sunday'?0:6))%7));}
@@ -85,14 +85,15 @@ export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(to
 }
 export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppState {
   const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
-  if(!h.name||h.name.length>80||!h.days.some(Boolean))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
+  if(!h.name||h.name.length>80||(!h.specificDate&&!h.days.some(Boolean)))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
+  if(h.specificDate&&(!Number.isFinite(dateFrom(h.specificDate).getTime())||iso(dateFrom(h.specificDate))!==h.specificDate))throw Error('Choose a valid date.');
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
   if(isNew){h.origin='custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
   const old=s.habits.find(x=>x.id===h.id);if(!old)return s;
   h.origin=isPresetHabit(old)?'preset':'custom';if(isPresetHabit(old))h.name=old.name;
-  if(JSON.stringify([old.days,old.skips,old.paused])!==JSON.stringify([h.days,h.skips,h.paused])){
-    const history=old.scheduleHistory??[{effective:old.created??'0001-01-01',days:old.days,skips:old.skips??[],paused:old.paused}];
-    h.scheduleHistory=[...history.filter(x=>x.effective!==key),{effective:key,days:[...h.days],skips:[...h.skips],paused:h.paused}];
+  if(JSON.stringify([old.days,old.skips,old.paused,old.specificDate])!==JSON.stringify([h.days,h.skips,h.paused,h.specificDate])){
+    const history=old.scheduleHistory??[{effective:old.created??'0001-01-01',days:old.days,skips:old.skips??[],paused:old.paused,specificDate:old.specificDate}];
+    h.scheduleHistory=[...history.filter(x=>x.effective!==key),{effective:key,days:[...h.days],skips:[...h.skips],paused:h.paused,specificDate:h.specificDate}];
   }
   return {...s,habits:s.habits.map(x=>x.id===h.id?h:x)};
 }

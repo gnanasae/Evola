@@ -224,6 +224,19 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme][data-card-style=frost][data-completion-style=fill] .app .today-card.home-stream .today-list .home-activity.done .home-checkin{border:1px solid var(--evola-glass-edge)!important;box-shadow:inset 0 1px 0 var(--evola-glass-shine),inset 0 -1px 0 var(--evola-glass-shine),inset 0 4px 5px -4px var(--evola-glass-depth),inset 0 -4px 5px -4px var(--evola-glass-depth)!important}
 @media(prefers-reduced-transparency:reduce){:root[data-theme] .app-navigation.bottom-navigation.liquid-navigation .navinner{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 
+/* Compact activity editor with an explicit schedule choice. */
+.activity-editor form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.activity-editor form>.editor-label{margin:0}
+.activity-editor .editor-name{margin:0;min-height:52px}
+.activity-editor .activity-icon-picker,.activity-editor .editor-skips,.activity-editor .editor-options{border:1px solid var(--theme-line);border-radius:var(--evola-card-radius,14px);padding:0 14px;background:color-mix(in srgb,var(--theme-accent) 4%,var(--theme-page))}
+.activity-editor .activity-icon-picker summary,.activity-editor .editor-skips summary{padding:14px 0;cursor:pointer}
+.editor-schedule{border:0;margin:0;padding:0;min-width:0}.editor-schedule>legend{padding:0;margin:0 0 9px;font-weight:500}
+.editor-schedule-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editor-schedule-modes button{min-height:46px;padding:8px;border:1px solid var(--theme-line);border-radius:11px;background:transparent;color:var(--theme-text)}
+.editor-schedule-modes button[aria-pressed=true]{background:var(--theme-picked);border-color:var(--theme-accent);color:var(--theme-text)}
+.editor-specific-date{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;min-width:0}.editor-specific-date .field{width:auto;max-width:65%;margin:0}
+.activity-editor .editor-repeat{margin:14px 0 0}.activity-editor .editor-options{padding:4px 14px}.activity-editor .editor-options .small{margin:4px 0 12px}.editor-reminder-repeat select{width:auto;max-width:60%;margin:0}.activity-editor .fullbtn{margin-top:2px}
+
 /* A compact badge makes the completed tick clear during and after the fill. */
 :root[data-theme][data-completion-style=fill] .home-stream :is(.done,.completion-transition) .completion-tick{width:28px;height:28px;flex:0 0 28px;box-sizing:border-box;align-items:center;justify-content:center;border-radius:50%;background:var(--theme-accent);color:var(--theme-on-accent,var(--theme-surface))!important}
 :root[data-theme][data-completion-style=fill] .home-stream :is(.done,.completion-transition) .completion-tick :is(.svg-icon,svg){width:18px;height:18px;display:block}

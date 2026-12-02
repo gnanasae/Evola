@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport} from './src/notifications';export {initialState,normalizeState,iso} from './src/domain';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
-const {dueNotices,initialState,normalizeState,iso,alertSwipeDismiss,notificationSupport,deviceNotification}=await import('../.test-build/notifications.js');
+await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport} from './src/notifications';export {initialState,normalizeState,iso,saveHabit,scheduled} from './src/domain';export {validateState} from './src/backup';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
+const {dueNotices,initialState,normalizeState,iso,saveHabit,scheduled,validateState,alertSwipeDismiss,notificationSupport,deviceNotification}=await import('../.test-build/notifications.js');
 const now=new Date(2026,10,23,9,0),d=initialState(iso(now));
+const oneDate=saveHabit(d,{...d.habits[0],id:0,name:'Dentist',specificDate:'2026-11-25'},true,iso(now));
+assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,25,12)),true);assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,26,12)),false);assert.equal(validateState(oneDate),true);
+const changed=saveHabit(oneDate,{...oneDate.habits[0],specificDate:'2026-11-27'},false,'2026-11-26');assert.equal(scheduled(changed.habits[0],new Date(2026,10,25,12)),true);assert.equal(scheduled(changed.habits[0],new Date(2026,10,27,12)),true);assert.equal(validateState(changed),true);
 assert.equal(dueNotices(d,now).length,1);
 assert.equal(dueNotices(d,new Date(2026,10,23,8,59)).length,0);
 assert.equal(dueNotices(d,new Date(2026,10,23,9,15)).length,0);
@@ -11,6 +14,10 @@ d.settings.summary=true;assert.equal(dueNotices(d,new Date(2026,10,23,20,0)).len
 d.records={};d.settings.reminders=false;assert.equal(dueNotices(d,now).length,0);
 d.settings.reminders=true;d.settings.reminderTime='10:00';d.habits[0].reminder=true;d.habits[0].time='09:00';assert.equal(dueNotices(d,now)[0].id,iso(now)+':habit:1');
 d.habits[0].paused=true;assert.equal(dueNotices(d,now).length,0);
+d.habits[0].paused=false;d.habits[0].reminderInterval=5;
+assert.equal(dueNotices(d,new Date(2026,10,23,9,5))[0].id,iso(now)+':habit:1:1');
+assert.equal(dueNotices(d,new Date(2026,10,23,9,8)).length,0);
+d.records[iso(now)]={[d.habits[0].id]:true};assert.equal(dueNotices(d,new Date(2026,10,23,9,10)).length,0);d.records={};
 assert.equal(normalizeState({...d,settings:{...d.settings,reminderTime:'99:99',summaryTime:''}}).settings.reminderTime,'09:00');
 assert.ok(alertSwipeDismiss(2,-45));assert.ok(!alertSwipeDismiss(90,-35));assert.ok(!alertSwipeDismiss(0,35));assert.ok(!alertSwipeDismiss(0,-8));
 assert.equal(notificationSupport(),false);await assert.rejects(deviceNotification('Test','Body'),/not enabled/);
