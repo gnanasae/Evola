@@ -162,6 +162,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .notification-help{margin:13px 4px 0!important;color:var(--theme-muted)!important}
 .theme-groups{display:grid;gap:18px}.theme-groups h3{margin:0 0 9px;font-size:var(--text-caption);font-weight:500;color:var(--theme-muted)}
 .data-page-intro,.data-page-help{margin:8px 2px 18px;color:var(--theme-muted);font-size:var(--text-label);line-height:1.5}.data-page-help{margin:10px 2px 20px;font-size:var(--text-caption)}.settings-minimal .insight p{margin:8px 0 0;line-height:1.5}
+.evola-confirm{position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px;border:0;border-radius:20px;background:var(--theme-surface);color:var(--theme-text);box-shadow:0 14px 42px #0004}.evola-confirm::backdrop{background:#0008}.evola-confirm h2{margin:0 0 10px;font-size:var(--text-title);font-weight:600}.evola-confirm p{margin:0;color:var(--theme-muted);font-size:var(--text-label);line-height:1.5}.evola-confirm-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:22px}.evola-confirm-actions .btn{min-height:44px;padding:10px 14px}
 
 /* Flat theme canvas with a restrained glass edge. */
 :root[data-theme] :is(.app,.welcome-flow,.today-card,.unified-progress-card,.activity-editor,.welcome-panel){background-image:none!important}
