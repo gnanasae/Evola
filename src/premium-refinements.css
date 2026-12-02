@@ -209,6 +209,19 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
  :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{background:var(--liquid-opaque)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 
+/* Glass has an even surface and matching reflections on its top and bottom edges. */
+:root[data-theme]{--evola-glass-fill:color-mix(in srgb,var(--theme-page) 90%,var(--theme-accent));--evola-glass-edge:color-mix(in srgb,var(--theme-text) 14%,transparent);--evola-glass-shine:rgba(255,255,255,.56);--evola-glass-depth:rgba(255,255,255,.38)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 91%,#000);--evola-glass-edge:rgba(214,223,245,.25);--evola-glass-shine:rgba(245,248,255,.26);--evola-glass-depth:rgba(213,226,255,.38)}
+:root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
+:root[data-theme][data-card-style] .app .home-scroll-stage .home-overview,
+:root[data-theme][data-card-style=frost][data-completion-style=strike] .app .home-list-viewport .home-activity.done .home-checkin,
+:root[data-theme][data-card-style=frost] .app :is(.home-list-viewport .home-activity:not(.done) .home-checkin,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.notification-preferences .notification-permission-card,.notification-preferences .notification-reminder-item,.strike-preview-box,.appearance-picker,.library-choice:not([aria-pressed=true]),.welcome-choice:not(:has(input:checked))){
+ background:var(--evola-glass-fill)!important;
+ border:1px solid var(--evola-glass-edge)!important;
+ box-shadow:inset 0 1px 0 var(--evola-glass-shine),inset 0 -1px 0 var(--evola-glass-shine),inset 0 4px 5px -3px var(--evola-glass-depth),inset 0 -4px 5px -3px var(--evola-glass-depth),0 2px 4px rgba(0,0,0,.12)!important;
+}
+@media(prefers-reduced-transparency:reduce){:root[data-theme] .app-navigation.bottom-navigation.liquid-navigation .navinner{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
 /* Onboarding is a full-screen flow, independent of the app navigation. */
 :root[data-screen] body.welcome-open .app-navigation{display:none!important}
 :root[data-theme] .welcome-flow{z-index:200;display:flex;align-items:stretch;justify-content:center;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;background:var(--theme-page)!important;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
