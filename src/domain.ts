@@ -55,8 +55,6 @@ export function normalizeState(data:AppState):AppState {
   if(!['bloom','vine'].includes(s.botanicalStyle))s.botanicalStyle='vine';
   s.flowerWidth=Math.max(.5,Math.min(3,Number(s.flowerWidth)||.75));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
-  const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'sorbet',lagoon:'ink'};
-  s.theme=retiredThemes[s.theme]??s.theme;
   const challenges=data.challenges?.map(c=>c.name!==undefined&&c.checkins!==undefined?c:{...c,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)});
   return {...data,settings:s,...(challenges?{challenges}:{})};
 }

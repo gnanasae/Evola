@@ -612,7 +612,7 @@ body{font-size:var(--text-body);line-height:1.45}
 
 /* Adaptive, lightweight card roles. Neutral surfaces follow theme brightness. */
 :root[data-theme]{--card-neutral:#fff}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember]){--card-neutral:color-mix(in srgb,var(--theme-page) 91%,#fff)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=forest]){--card-neutral:color-mix(in srgb,var(--theme-page) 91%,#fff)}
 :root[data-card-style=tonal]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page))}
 :root[data-card-style=porcelain]{--card-role-fill:color-mix(in srgb,var(--theme-accent) 2%,var(--card-neutral))}
 :root[data-theme][data-card-style]:not([data-card-style=outlined]) :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
@@ -634,7 +634,7 @@ body{font-size:var(--text-body);line-height:1.45}
 :root[data-screen=settings] .settings-card{padding-top:0!important}
 :root[data-screen=settings] .settings-minimal>.section:first-of-type{margin-top:8px}
 /* A distinct canvas lets near-white cards remain legible in pale themes. */
-:root[data-card-style=porcelain]:not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
+:root[data-card-style=porcelain]:not(:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=forest])){--theme-page:color-mix(in srgb,var(--theme-accent) 6%,#f2f5f9)}
 /* Quiet separators only at meaningful content boundaries. */
 :root[data-theme][data-card-style]:not([data-card-style=outlined]) :is(.rhythm-summary,.progress-dashboard .progress-legend,.progress-dashboard .detail){border-top:1px solid color-mix(in srgb,var(--theme-text) 12%,var(--card-role-fill))!important}
 /* The guide uses the same measured dash geometry as upcoming calendar days. */
@@ -696,7 +696,7 @@ body{font-size:var(--text-body);line-height:1.45}
 
 /* Glass has a distinct reflective surface in light and dark themes. */
 :root[data-card-style=frost]{--card-role-fill:color-mix(in srgb,var(--theme-surface) 76%,transparent);--glass-reflection:rgba(255,255,255,.38);--glass-edge:color-mix(in srgb,var(--theme-accent) 12%,rgba(255,255,255,.58))}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.11);--glass-edge:color-mix(in srgb,var(--theme-accent) 19%,rgba(255,255,255,.13))}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=forest])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.11);--glass-edge:color-mix(in srgb,var(--theme-accent) 19%,rgba(255,255,255,.13))}
 :root[data-card-style=frost] .app{background-image:radial-gradient(ellipse at 0 35%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent 70%),radial-gradient(ellipse at 100% 80%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 70%)}
 :root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice),
 :root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) .today-card.home-stream .today-list .home-activity:not(.done) .home-checkin{background-image:linear-gradient(138deg,var(--glass-reflection),rgba(255,255,255,.045) 44%,rgba(0,0,0,.025))!important;box-shadow:inset 0 1px 0 var(--glass-reflection),inset 0 0 0 1px var(--glass-edge),0 5px 16px color-mix(in srgb,var(--theme-text) 5%,transparent)!important}
