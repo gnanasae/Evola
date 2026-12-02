@@ -118,6 +118,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
    stale card-style borders after a theme is changed. */
 .home-scroll-stage,.home-scroll-stage>.home-stream,.app-fixed-header{border-top:0!important}
 
+/* The fixed header meets the page without a divider in every theme. */
+:root[data-theme] :is(.app-fixed-header,.app-fixed-header .home-today-header){border:0!important;box-shadow:none!important;background-color:var(--theme-page)!important}
+
 /* Notifications read as a focused preference page, not a stack of form boxes. */
 .notification-preferences{padding-top:2px}
 .notification-preferences>.section{margin:18px 0 8px!important}
