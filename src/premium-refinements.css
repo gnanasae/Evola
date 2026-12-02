@@ -300,6 +300,11 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Compact activity rows: override older two-column starter-card dimensions. */
 :root[data-theme] .add-library .library-catalog .library-row{display:flex;align-items:center;min-height:50px;height:auto;padding:2px 8px 2px 13px!important;gap:12px!important}
 :root[data-theme] .welcome-select .starter-catalog .welcome-choice,:root[data-theme] .welcome-select .starter-custom-cards .welcome-choice{min-height:50px;padding:8px 13px!important}
+.welcome-select .welcome-select-header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;min-height:48px;background:var(--theme-page)}
+.welcome-select-header button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--theme-accent)}.welcome-select-header button svg{width:20px;height:20px}
+:root[data-theme] .welcome-panel.welcome-select .welcome-select-header h1{font-size:var(--text-body)!important;font-weight:500;letter-spacing:0!important;margin:0!important}
+:root[data-theme] .welcome-select .starter-categories{top:48px;z-index:4;margin-top:8px}
+.welcome-select .welcome-selection-count{color:var(--theme-muted)}.welcome-select .welcome-action-dock{padding-top:10px}.welcome-select .starter-custom-editor{margin:10px 0 0}
 :root[data-theme] .add-library .library-categories,:root[data-theme] .welcome-select .starter-categories{gap:20px;margin:0 0 16px}
 :root[data-theme] .add-library .library-categories button,:root[data-theme] .welcome-select .starter-categories button{min-height:44px;padding:10px 2px!important;border-radius:0!important;border:0!important;border-bottom:2px solid transparent!important;background:transparent!important;box-shadow:none!important}
 :root[data-theme] .add-library .library-categories button[aria-pressed=true],:root[data-theme] .welcome-select .starter-categories button[aria-pressed=true]{border-bottom-color:var(--theme-accent)!important;color:var(--theme-accent)!important}
