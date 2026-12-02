@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import type { CSSProperties } from 'react';
 import type { Habit } from './domain';
-import { Icon } from './ui';
+import { ConfirmDialog, Icon } from './ui';
 import { useHomeActivityGesture } from './useHomeActivityGesture';
 import { useApp } from './store';
 import { BotanicalStrike } from './BotanicalStrike';
@@ -33,7 +33,5 @@ export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDele
 }
 
 export function DeleteActivityDialog({habit,onCancel,onDelete}:{habit:Habit;onCancel:()=>void;onDelete:()=>void}){
-  const dialog=useRef<HTMLDialogElement>(null),cancel=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{dialog.current?.showModal();cancel.current?.focus();},[]);
-  return <dialog ref={dialog} className="activity-delete-dialog" aria-labelledby="delete-activity-title" aria-describedby="delete-activity-copy" onCancel={e=>{e.preventDefault();onCancel();}}><h2 id="delete-activity-title">Delete activity?</h2><p id="delete-activity-copy">Delete <strong>{habit.name}</strong> and its progress history?</p><div className="btnrow"><button ref={cancel} type="button" className="btn outline" onClick={onCancel}>Cancel</button><button type="button" className="btn destructive-action" onClick={onDelete}>Delete activity</button></div></dialog>;
+  return <ConfirmDialog title="Delete activity?" confirmLabel="Delete activity" onCancel={onCancel} onConfirm={onDelete}><p>Delete <strong>{habit.name}</strong> and its progress history?</p></ConfirmDialog>;
 }
