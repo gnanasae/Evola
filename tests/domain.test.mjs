@@ -28,6 +28,13 @@ const fixture=()=>({habits:[
  {id:3,name:'Paused',icon:'📖',days:[1,1,1,1,1,1,1],paused:true,created:'2026-11-14'},
  {id:4,name:'Changed',icon:'📝',days:[1,1,1,1,1,0,0],paused:false,created:'2026-11-01',scheduleHistory:[{effective:'2026-11-01',days:[1,1,1,1,1,1,1],paused:false,skips:[]},{effective:'2026-11-17',days:[1,1,1,1,1,0,0],paused:false,skips:['2026-11-18']}]}
 ],records:{'2026-11-16':{'1':true,'2':false,'4':true},'2026-11-19':{'1':true}},settings:{...d.defaultSettings},skips:{}});
+const resetFixture=fixture();resetFixture.habits[0].skips=['2026-11-18','2026-11-22'];const resetState=d.resetProgress(resetFixture,'2026-11-19');
+assert.deepEqual(resetState.records,{},'Reset clears completion history');
+assert.equal(d.calendarStatus(resetState,d.dateFrom('2026-11-18'),today),'rest','Past days do not become missed after reset');
+assert.equal(d.stats(resetState,today).done,0,'Today starts with no completions');
+assert.deepEqual(resetState.habits[0].skips,['2026-11-22'],'Future skips are preserved');
+assert.deepEqual(resetState.settings,resetFixture.settings,'Settings are preserved');
+assert.ok(validateState(JSON.parse(JSON.stringify(resetState))),'Reset state survives backup validation');
 let parityDays=0;
 for(const weekStart of ['monday','sunday']){
  const data=fixture();data.settings.weekStart=weekStart;const legacy=legacyApp(copy(data));
