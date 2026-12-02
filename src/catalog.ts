@@ -49,6 +49,9 @@ export const themes:Record<string,string> = {
   mono: 'Graphite',
   cloud: 'Cloud Slate',
   ember: 'Ember Night',
+  lemon: 'Lemon Zest',
+  mulberry: 'Mulberry Night',
+  noirgold: 'Noir Gold',
 };
 
 
