@@ -30,6 +30,8 @@ export function App(){
   const [toast,setToast]=useState(''),[settingsCanSwipe,setSettingsCanSwipe]=useState(true);
   useEffect(()=>{if(!message||message==='Home page'||message==='Progress page')return;setToast(message);const timer=setTimeout(()=>setToast(''),3500);return()=>clearTimeout(timer);},[message,messageSerial]);
   const previousWelcome=useRef(!!welcome),pageStage=useRef<HTMLDivElement>(null);
+  // Warm the two main destinations after the initial screen has painted.
+  useEffect(()=>{if(welcome)return;const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;if(connection?.saveData)return;let cancelled=false;const warm=()=>{if(!cancelled){void import('./Progress').catch(()=>{});void import('./Settings').catch(()=>{});}};const timer=window.setTimeout(warm,1500);return()=>{cancelled=true;window.clearTimeout(timer);};},[welcome]);
   useLayoutEffect(()=>{const root=document.documentElement,meta=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(challengeMode){root.dataset.challengeMode='true';if(meta)meta.content='#181818';}else{delete root.dataset.challengeMode;if(meta)meta.content=getComputedStyle(root).getPropertyValue('--theme-page').trim();}return()=>{delete root.dataset.challengeMode;};},[challengeMode,data.settings.theme]);
 
   const pageMotion=useRef<Animation|null>(null),pendingMotion=useRef(0),scrollPositions=useRef({home:0,progress:0,settings:0});
