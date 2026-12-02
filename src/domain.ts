@@ -83,13 +83,13 @@ export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(to
   const day={...s.records[key]};for(const h of eligible)day[h.id]=value;
   return {...s,records:{...s.records,[key]:day}};
 }
-export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string):AppState {
+export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string,preset=false):AppState {
   const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
   if(!h.name||h.name.length>80||(!h.specificDate&&!h.days.some(Boolean)))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
   if(h.specificDate&&(!Number.isFinite(dateFrom(h.specificDate).getTime())||iso(dateFrom(h.specificDate))!==h.specificDate))throw Error('Choose a valid date.');
   if(h.startDate&&(!Number.isFinite(dateFrom(h.startDate).getTime())||iso(dateFrom(h.startDate))!==h.startDate))throw Error('Choose a valid start date.');
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
-  if(isNew){h.origin='custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
+  if(isNew){h.origin=preset?'preset':'custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
   const old=s.habits.find(x=>x.id===h.id);if(!old)return s;
   h.origin=isPresetHabit(old)?'preset':'custom';if(isPresetHabit(old))h.name=old.name;
   if(JSON.stringify([old.days,old.skips,old.paused,old.specificDate,old.startDate])!==JSON.stringify([h.days,h.skips,h.paused,h.specificDate,h.startDate])){

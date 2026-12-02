@@ -7,6 +7,7 @@ const oneDate=saveHabit(d,{...d.habits[0],id:0,name:'Dentist',specificDate:'2026
 assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,25,12)),true);assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,26,12)),false);assert.equal(validateState(oneDate),true);
 const changed=saveHabit(oneDate,{...oneDate.habits[0],specificDate:'2026-11-27'},false,'2026-11-26');assert.equal(scheduled(changed.habits[0],new Date(2026,10,25,12)),true);assert.equal(scheduled(changed.habits[0],new Date(2026,10,27,12)),true);assert.equal(validateState(changed),true);
 const startsLater=saveHabit(d,{...d.habits[0],id:0,name:'Weekly plan',startDate:'2026-11-25'},true,iso(now));assert.equal(scheduled(startsLater.habits[0],new Date(2026,10,24,12)),false);assert.equal(scheduled(startsLater.habits[0],new Date(2026,10,25,12)),true);assert.equal(validateState(startsLater),true);
+const selectedPreset=saveHabit(d,{...d.habits[0],id:0,name:'Meditation',origin:'preset'},true,iso(now),true);assert.equal(selectedPreset.habits[0].origin,'preset');assert.equal(validateState(selectedPreset),true);
 assert.equal(dueNotices(d,now).length,1);
 assert.equal(dueNotices(d,new Date(2026,10,23,8,59)).length,0);
 assert.equal(dueNotices(d,new Date(2026,10,23,9,15)).length,0);
