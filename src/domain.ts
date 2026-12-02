@@ -91,6 +91,7 @@ export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string,preset
   if(h.specificDate&&(!Number.isFinite(dateFrom(h.specificDate).getTime())||iso(dateFrom(h.specificDate))!==h.specificDate))throw Error('Choose a valid date.');
   if(h.startDate&&(!Number.isFinite(dateFrom(h.startDate).getTime())||iso(dateFrom(h.startDate))!==h.startDate))throw Error('Choose a valid start date.');
   if(h.repeatRule&&(!['daily','weekly','days','monthly','custom'].includes(h.repeatRule.mode)||(h.repeatRule.mode==='custom'&&(!Number.isInteger(h.repeatRule.interval)||h.repeatRule.interval!<1||h.repeatRule.interval!>365||!['days','weeks','months'].includes(h.repeatRule.unit??'')))))throw Error('Choose a valid repeat interval.');
+  if(h.reminderInterval!==undefined&&(!Number.isInteger(h.reminderInterval)||h.reminderInterval<0||h.reminderInterval>1440))throw Error('Choose a valid reminder interval.');
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
   if(isNew){h.origin=preset?'preset':'custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
   const old=s.habits.find(x=>x.id===h.id);if(!old)return s;

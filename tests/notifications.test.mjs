@@ -26,6 +26,7 @@ d.habits[0].paused=false;d.habits[0].reminderInterval=5;
 assert.equal(dueNotices(d,new Date(2026,10,23,9,5))[0].id,iso(now)+':habit:1:1');
 assert.equal(dueNotices(d,new Date(2026,10,23,9,8)).length,0);
 d.records[iso(now)]={[d.habits[0].id]:true};assert.equal(dueNotices(d,new Date(2026,10,23,9,10)).length,0);d.records={};
+d.habits[0].reminderInterval=20;assert.equal(validateState(d),true);assert.equal(dueNotices(d,new Date(2026,10,23,9,20))[0].id,iso(now)+':habit:1:1');assert.equal(dueNotices(d,new Date(2026,10,23,9,25)).length,0);assert.equal(validateState({...d,habits:d.habits.map((h,i)=>i? h:{...h,reminderInterval:1441})}),false);
 assert.equal(normalizeState({...d,settings:{...d.settings,reminderTime:'99:99',summaryTime:''}}).settings.reminderTime,'09:00');
 assert.ok(alertSwipeDismiss(2,-45));assert.ok(!alertSwipeDismiss(90,-35));assert.ok(!alertSwipeDismiss(0,35));assert.ok(!alertSwipeDismiss(0,-8));
 assert.equal(notificationSupport(),false);await assert.rejects(deviceNotification('Test','Body'),/not enabled/);
