@@ -17,6 +17,7 @@ const schedule = item => object(item) && days(item.days) &&
 // Optional preferences are normalized by the app to retain older backups.
 export function validateState(data) {
   return object(data) && object(data.records) && object(data.settings) &&
+    (data.challenges === undefined || (Array.isArray(data.challenges) && data.challenges.every(c => object(c) && typeof c.id === 'string' && Number.isSafeInteger(c.habitId) && c.habitId > 0 && dateKey(c.start) && Number.isInteger(c.days) && c.days >= 1 && c.days <= 365 && Number.isInteger(c.goal) && c.goal >= 1 && c.goal <= c.days))) &&
     Array.isArray(data.habits) && data.habits.every(habit =>
       schedule(habit) && Number.isSafeInteger(habit.id) && habit.id > 0 &&
       typeof habit.name === "string" && habit.name.trim().length > 0 &&

@@ -17,7 +17,8 @@ export interface Settings {
   cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
-export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown> }
+export interface Challenge { id:string; habitId:number; start:string; days:number; goal:number }
+export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown>; challenges?:Challenge[] }
 export type Period = 'week'|'month'|'year';
 export type DayStatus = 'completed'|'missed'|'pending'|'rest';
 export interface Stats { total:number; done:number; rate:number }
