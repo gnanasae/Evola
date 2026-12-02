@@ -86,10 +86,13 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono])[data-card-style=frost]{--glass-surface:color-mix(in srgb,var(--theme-surface) 88%,transparent);--glass-edge:color-mix(in srgb,#fff 18%,var(--theme-line));--glass-sheen:rgba(255,255,255,.10);--glass-shadow:rgba(0,0,0,.20)}
 
 /* The chosen app identity belongs in the Home header as well as the manifest. */
-.home-sprout{display:grid!important;place-items:center;background:center/contain no-repeat}
-.home-sprout>.svg-icon{display:none!important}
-:root[data-app-icon=sprout] .home-sprout{background-image:url('/app-icons/sprout/icon.svg')}
-:root[data-app-icon=sunrise] .home-sprout{background-image:url('/app-icons/sunrise/icon.svg')}
+/* The Home mark follows the same icon-style preference as activity icons. */
+.home-sprout{display:grid!important;place-items:center;width:36px;height:36px;color:var(--theme-accent);background:transparent}
+.home-sprout>.svg-icon{display:flex!important}
+.home-sprout>.svg-icon svg{width:24px;height:24px;stroke:currentColor}
+:root[data-theme][data-icon-style=duotone] .home-sprout{border-radius:11px;background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
+:root[data-theme][data-icon-style=duotone] .home-sprout svg path[d*="z" i]{fill:color-mix(in srgb,var(--theme-accent) 16%,var(--theme-page))}
+:root[data-theme][data-icon-style=outline] .home-sprout{border-radius:0;background:transparent}
 
 /* Keep the Rhythm date centered independently from the optional Today action. */
 .refined-rhythm :is(.rhythm-period-nav,.activity-calendar-card>.calendar-month-nav){position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 56px!important;align-items:center}
@@ -105,6 +108,15 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
    bounce is available even when the list does not naturally overflow. */
 .home-list-viewport{overscroll-behavior-y:auto!important}
 .home-list-viewport::after{content:'';display:block;height:1px;min-height:1px;pointer-events:none}
+
+/* A short routine still needs a real, native scroll range on iOS so a swipe
+   receives boundary feedback rather than feeling inert. This applies only to
+   short lists and adds just two pixels of invisible overscroll room. */
+.home-stream.is-short-routine .home-list-viewport>.today-list:not([hidden]){min-height:calc(100% + 2px)}
+
+/* Home is intentionally line-free above the content; this also neutralises
+   stale card-style borders after a theme is changed. */
+.home-scroll-stage,.home-scroll-stage>.home-stream,.app-fixed-header{border-top:0!important}
 
 /* Notifications read as a focused preference page, not a stack of form boxes. */
 .notification-preferences{padding-top:2px}

@@ -3,7 +3,9 @@ import type { RefObject } from 'react';
 import { homeDropLayout } from './homeDropLayout';
 
 export const HOME_MENU_DELAY=550;
-export const HOME_DRAG_DELAY=1150;
+// Keep the first hold reserved for the action menu, but start reordering soon
+// enough that a deliberate continued hold works reliably on iOS.
+export const HOME_DRAG_DELAY=900;
 type Slot={peer:HTMLElement;rect:{top:number;bottom:number;left:number;right:number}};
 type Press={source:'pointer'|'touch';id:number;x:number;y:number;lastY:number;lastX:number;lastTime:number;velocity:number;scroll:number;slots:Slot[];origin:{top:number;bottom:number;left:number;right:number};phase:'press'|'menu'|'scroll'|'drag';target:number|null;capture:HTMLElement};
 export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,options:{enabled:boolean;onMenu:(open:boolean)=>void;onMove:(target:number)=>void}){
