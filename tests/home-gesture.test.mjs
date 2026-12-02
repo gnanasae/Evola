@@ -12,11 +12,11 @@ let cases=0;
 for(const heights of [[50,50,50,50,50],[50,90,62,110,54]]){
  let top=100;const boxes=heights.map((height,i)=>{const box={id:i+1,top,bottom:top+height,left:0,right:300};top+=height+10;return box});
  for(let from=0;from<boxes.length;from++)for(let to=0;to<boxes.length;to++)for(const scroll of [0,60])for(const grab of [5,heights[from]/2,heights[from]-5]){
-  const center=(boxes[to].top+boxes[to].bottom)/2,pointer=center-heights[from]/2+grab-scroll;
+  const center=(boxes[to].top+boxes[to].bottom)/2,pointer=center-scroll;
   if(pointer+scroll<boxes[0].top||pointer+scroll>boxes.at(-1).bottom)continue;
   const result=homeDropLayout(boxes,boxes[from].id,100,pointer,grab,scroll);
   if(from===to){assert.equal(result,null);continue;}
-  assert.equal(result.targetId,boxes[to].id,'Card center gives same destination for every grab position');
+  assert.equal(result.targetId,boxes[to].id,'Finger position gives the same destination for every grab position');
   const final=[...boxes],active=final.splice(from,1)[0];final.splice(to,0,active);let y=100;
   for(const box of final){if(box===active)assert.equal(result.markerY,y-5-scroll,'Gap always marks the start of the final slot');else assert.equal(result.shifts.find(s=>s.id===box.id).offset,y-box.top,'Live movement matches final order for mixed heights');y+=heights[box.id-1]+10;}
   cases++;

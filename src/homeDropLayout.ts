@@ -6,7 +6,8 @@ export function homeDropLayout(boxes:DragBox[],fromId:number,x:number,pointerY:n
  if(!source||!boxes.length)return null;
  const y=pointerY+scrollDelta,height=source.bottom-source.top;
  if(x<source.left||x>source.right)return null;
- const center=y-grabOffset+height/2;
+ // The finger indicates the desired row regardless of where the card was grabbed.
+ const center=y;
  let to=from,distance=Infinity;
  boxes.forEach((box,i)=>{const delta=Math.abs(center-(box.top+box.bottom)/2);if(delta<distance){distance=delta;to=i;}});
  if(to===from)return null;
