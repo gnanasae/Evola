@@ -186,3 +186,19 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme][data-card-style=frost] .app{background-image:none!important}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{box-shadow:inset 0 1px 0 var(--liquid-reflection)!important}
 .liquid-navigation .nav.active .svg-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
+
+/* Onboarding is a full-screen flow, independent of the app navigation. */
+:root[data-screen] body.welcome-open .app-navigation{display:none!important}
+:root[data-theme] .welcome-flow{z-index:200;display:flex;align-items:stretch;justify-content:center;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;background:var(--theme-page)!important;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+:root[data-theme] .welcome-panel{width:min(100%,480px);min-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(20px,env(safe-area-inset-bottom)));margin:0;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;display:flex;flex-direction:column}
+.welcome-panel-brand{margin:0 0 28px;gap:10px}.welcome-panel-brand>span{display:grid;place-items:center;width:38px;height:38px;color:var(--theme-accent)}.welcome-panel-brand svg{width:30px;height:30px}
+.welcome-intro{text-align:center;align-items:center}.welcome-intro .welcome-panel-brand{align-self:flex-start}.welcome-intro h1{margin:auto 0 10px!important;max-width:340px;font-size:calc(30px * var(--font-scale,1))!important;line-height:1.2!important;letter-spacing:-.8px!important}.welcome-intro>p{margin:0 0 auto!important;color:var(--theme-muted);font-size:var(--text-body);line-height:1.5}.welcome-intro .welcome-primary{margin-top:32px}.welcome-panel .welcome-primary{min-height:52px;border-radius:14px;font-weight:600}.welcome-panel .welcome-secondary{min-height:44px;margin-top:6px}
+.welcome-select h1{font-size:calc(24px * var(--font-scale,1))!important;margin:0 0 6px!important}.welcome-select>p{margin-bottom:12px!important}.welcome-select .starter-categories,.add-library .starter-categories{gap:4px;margin:12px 0 18px}.welcome-select .starter-section-head,.add-library .starter-section-head{margin:0 0 10px}
+:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice){min-height:90px;padding:12px!important;gap:8px!important;border-radius:var(--evola-item-radius,12px)!important}
+:root[data-theme] :is(.welcome-select .welcome-choice,.add-library .library-choice) input{accent-color:var(--theme-accent)}
+.welcome-select .welcome-action-dock{margin-top:auto;padding:12px 0 max(4px,env(safe-area-inset-bottom));border:0;background:var(--theme-page)}.welcome-select .welcome-storage-note{margin:0 0 8px!important;text-align:center}
+.add-library .library-own{min-height:48px;border-radius:12px;margin:0 0 6px}.add-library .library-note{margin:14px 0 0}.add-library .library-catalog{gap:8px}
+@media(max-width:360px){:root[data-theme] .welcome-flow{padding-inline:14px}.welcome-intro h1{font-size:calc(27px * var(--font-scale,1))!important}}
+:root[data-theme] .welcome-panel.welcome-intro h1{font-size:calc(30px * var(--font-scale,1))!important}
+:root[data-theme] .welcome-panel.welcome-select h1{font-size:calc(24px * var(--font-scale,1))!important}
+@media(max-width:360px){:root[data-theme] .welcome-panel.welcome-intro h1{font-size:calc(27px * var(--font-scale,1))!important}}
