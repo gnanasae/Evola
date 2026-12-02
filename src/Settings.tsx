@@ -71,7 +71,7 @@ function NotificationPreferences(){
    <div className="notification-reminder-item"><Switch label="Daily recap" checked={draft.summary} onChange={v=>setDraft(d=>({...d,summary:v}))}/>{draft.summary&&<label className="notification-time"><span>Time</span><input type="time" aria-label="Daily recap time" required value={draft.summaryTime} onChange={e=>{if(e.target.value)setDraft(d=>({...d,summaryTime:e.target.value}));}}/></label>}</div>
   </div>
   <p className="notification-help">Activity reminders can be set when editing an activity.</p>
-  {dirty&&<div className="notification-save"><span>Unsaved changes</span><button type="button" className="btn" onClick={()=>{update(d=>({...d,settings:{...d.settings,...draft}}));announce('Notification preferences saved.');}}>Save changes</button></div>}
+  <div className="strike-save-bar"><button type="button" className="btn fullbtn" disabled={!dirty} onClick={()=>{update(d=>({...d,settings:{...d.settings,...draft}}));announce('Notification preferences saved.');}}>Save changes</button></div>
  </div>;
 }
 export function Settings({onBack,onWelcome,onMainChange,initialPage='main'}:{initialPage?:'main'|'notifications';onBack:()=>void;onWelcome:()=>void;onMainChange?:(ready:boolean)=>void}){
