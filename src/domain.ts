@@ -18,7 +18,7 @@ export interface Settings {
   cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
-export interface Challenge { id:string; habitId:number; start:string; days:number; goal:number }
+export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown>; challenges?:Challenge[] }
 export type Period = 'week'|'month'|'year';
 export type DayStatus = 'completed'|'missed'|'pending'|'rest';
@@ -55,7 +55,8 @@ export function normalizeState(data:AppState):AppState {
   if(!['bloom','vine'].includes(s.botanicalStyle))s.botanicalStyle='vine';
   s.flowerWidth=Math.max(.5,Math.min(3,Number(s.flowerWidth)||.75));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
-  return {...data,settings:s};
+  const challenges=data.challenges?.map(c=>c.name!==undefined&&c.checkins!==undefined?c:{...c,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)});
+  return {...data,settings:s,...(challenges?{challenges}:{})};
 }
 export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice:string}{
   try{const saved=storage.getItem('evola_v1');if(saved===null)return {data:initialState(),notice:''};const parsed:unknown=JSON.parse(saved);if(!validateState(parsed))throw Error();return {data:normalizeState(parsed),notice:''};}

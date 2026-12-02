@@ -42,7 +42,7 @@ export function AppProvider({children}:{children:ReactNode}){
     document.querySelectorAll<HTMLLinkElement>('link[rel="icon"],link[rel="shortcut icon"]').forEach(link=>{link.href=icon.path+'/icon-32.png'+revision;link.type='image/png';});
     const apple=document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');if(apple)apple.href=icon.path+'/icon-180.png'+revision;
     const manifest=document.querySelector<HTMLLinkElement>('link[rel="manifest"]');if(manifest)manifest.href='manifests/'+s.appIcon+'.webmanifest'+revision;
-    const color=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(color)color.content=getComputedStyle(root).getPropertyValue('--theme-page').trim();
+    const color=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');if(color)color.content=root.dataset.challengeMode==='true'?'#181818':getComputedStyle(root).getPropertyValue('--theme-page').trim();
   },[data.settings]);
   return <Context.Provider value={{data,update,today,dayKey:iso(today),notice,message:notification.text,messageSerial:notification.serial,announce}}>{children}</Context.Provider>;
 }

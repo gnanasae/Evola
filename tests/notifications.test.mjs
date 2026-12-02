@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport} from './src/notifications';export {initialState,normalizeState,iso,saveHabit,scheduled} from './src/domain';export {validateState} from './src/backup';export {challengeProgress} from './src/Challenges';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
-const {dueNotices,initialState,normalizeState,iso,saveHabit,scheduled,validateState,challengeProgress,alertSwipeDismiss,notificationSupport,deviceNotification}=await import('../.test-build/notifications.js');
+await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport} from './src/notifications';export {initialState,normalizeState,iso,saveHabit,scheduled} from './src/domain';export {validateState} from './src/backup';export {challengeProgress} from './src/Challenges';export {challengePull} from './src/challenge-pull';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
+const {dueNotices,initialState,normalizeState,iso,saveHabit,scheduled,validateState,challengeProgress,challengePull,alertSwipeDismiss,notificationSupport,deviceNotification}=await import('../.test-build/notifications.js');
+assert.equal(challengePull(0,90),'idle');assert.equal(challengePull(0,150),'pull');assert.equal(challengePull(10,220),'ready');assert.equal(challengePull(100,120),'cancel');assert.equal(challengePull(0,-250),'idle');
 const now=new Date(2026,10,23,9,0),d=initialState(iso(now));
 const oneDate=saveHabit(d,{...d.habits[0],id:0,name:'Dentist',specificDate:'2026-11-25'},true,iso(now));
 assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,25,12)),true);assert.equal(scheduled(oneDate.habits[0],new Date(2026,10,26,12)),false);assert.equal(validateState(oneDate),true);
@@ -14,6 +15,7 @@ const selectedPreset=saveHabit(d,{...d.habits[0],id:0,name:'Meditation',origin:'
 const challenge={id:'challenge-1',habitId:d.habits[0].id,start:'2026-11-23',days:7,goal:5};
 const challengeData={...d,challenges:[challenge],records:{'2026-11-23':{[challenge.habitId]:true},'2026-11-25':{[challenge.habitId]:true}}};
 assert.equal(validateState(challengeData),true);assert.equal(challengeProgress(challenge,challengeData,new Date(2026,10,24,12)).done,1);assert.equal(challengeProgress(challenge,challengeData,new Date(2026,10,26,12)).done,2);assert.equal(challengeProgress(challenge,challengeData,new Date(2026,10,30,12)).finished,true);assert.equal(validateState({...d,challenges:[{...challenge,goal:8}]}),false);
+const migrated=normalizeState(challengeData),independent=migrated.challenges[0];assert.equal(independent.name,d.habits[0].name);assert.deepEqual(independent.checkins,['2026-11-23','2026-11-25']);assert.equal(challengeProgress(independent,{...migrated,records:{}},new Date(2026,10,26,12)).done,2);assert.equal(challengeProgress({...independent,checkins:[]},challengeData,new Date(2026,10,26,12)).done,0);assert.equal(validateState({...d,challenges:[{id:'new',name:'Read',start:'2026-11-23',days:7,goal:5,checkins:['2026-11-23']}]}),true);
 assert.equal(dueNotices(d,now).length,1);
 assert.equal(dueNotices(d,new Date(2026,10,23,8,59)).length,0);
 assert.equal(dueNotices(d,new Date(2026,10,23,9,15)).length,0);
