@@ -304,9 +304,9 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 /* Native vertical scrolling; held drags are owned by the delayed touch sensor. */
 :root[data-theme] .home-stream .home-activity .home-checkin{touch-action:pan-y pinch-zoom!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .home-stream .today-list{position:relative;isolation:isolate;overflow:visible}
-.home-stream .home-dragging{opacity:.68;pointer-events:none}
-.home-stream .home-reordering>.home-activity:not(.home-dragging){transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform}
-@media(prefers-reduced-motion:reduce){.home-stream .home-reordering>.home-activity:not(.home-dragging){transition:none}}
+.home-stream .home-dragging{opacity:.68}
+.home-stream .home-reordering>.home-selectable-row>.home-activity:not(.home-dragging){transition:transform 160ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+@media(prefers-reduced-motion:reduce){.home-stream .home-reordering>.home-selectable-row>.home-activity:not(.home-dragging){transition:none}}
 .home-stream .today-list.home-is-dropping:after{content:'';position:absolute;left:8px;right:8px;top:var(--home-drop-y);height:3px;border-radius:3px;background:var(--theme-accent);box-shadow:0 0 0 2px var(--theme-page);z-index:60;pointer-events:none}
 
 :root[data-font-style] body,:root[data-font-style] :is(button,input,select,textarea,h1,h2,h3,.label,.brand strong){font-family:var(--app-font)!important}
