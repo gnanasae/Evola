@@ -37,20 +37,14 @@ export const themes:Record<string,string> = {
   ocean: 'Ocean',
   lavender: 'Lavender',
   dusk: 'Dusk · Dark',
-  aurora: 'Aurora',
   sorbet: 'Sunset Sorbet',
   ink: 'Midnight Ink',
   glacier: 'Glacier',
-  matcha: 'Matcha',
   rose: 'Rose Quartz',
-  dune: 'Golden Dune',
   orchid: 'Orchid Night',
-  lagoon: 'Deep Lagoon',
   mono: 'Graphite',
   cloud: 'Cloud Slate',
   ember: 'Ember Night',
-  citrus: 'Citrus',
-  forest: 'Forest Night',
 };
 
 

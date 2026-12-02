@@ -731,7 +731,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-error:#ffc3cb; --theme-error-bg:#472937; --theme-error-line:#945e6c;
 }
 :root[data-theme="aurora"] {
-  --theme-page:#eef1ff; --theme-surface:#f9faff; --theme-soft:#e4e9ff; --theme-picked:#d0dbff; --theme-line:#c5d0f0; --theme-text:#202b50; --theme-muted:#4a5a7d; --theme-accent:#345aaf; --theme-light:#d9dcff; --theme-glow:#cef4ed;
+  --theme-page:#f7f7ff; --theme-surface:#f7f7ff; --theme-soft:#f4f1ff; --theme-picked:#ddd8ff; --theme-line:#ddd8ff; --theme-text:#222b50; --theme-muted:#414c73; --theme-accent:#503ea0; --theme-light:#d9dcff; --theme-glow:#cef4ed;
   --theme-on-accent:#fff;
 }
 :root[data-theme="sorbet"] {
@@ -747,7 +747,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-on-accent:#fff;
 }
 :root[data-theme="matcha"] {
-  --theme-page:#f3f4e6; --theme-surface:#fafbf2; --theme-soft:#e9edd4; --theme-picked:#d5dfb6; --theme-line:#cbd5b0; --theme-text:#303b20; --theme-muted:#586348; --theme-accent:#536d29; --theme-light:#d7e9b6; --theme-glow:#e6efd3;
+  --theme-page:#fafaf0; --theme-surface:#fafaf0; --theme-soft:#f0f6e6; --theme-picked:#d2e8bc; --theme-line:#d2e8bc; --theme-text:#253a24; --theme-muted:#445842; --theme-accent:#396432; --theme-light:#d7e9b6; --theme-glow:#e6efd3;
   --theme-on-accent:#fff;
 }
 :root[data-theme="rose"] {
@@ -755,7 +755,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-on-accent:#fff;
 }
 :root[data-theme="dune"] {
-  --theme-page:#fbf1dc; --theme-surface:#fffaf0; --theme-soft:#f4e5c3; --theme-picked:#ebd29a; --theme-line:#e4c990; --theme-text:#48351b; --theme-muted:#705736; --theme-accent:#87530c; --theme-light:#f4d394; --theme-glow:#fce7c9;
+  --theme-page:#fffaef; --theme-surface:#fffaef; --theme-soft:#fff6e4; --theme-picked:#f3dbac; --theme-line:#f3dbac; --theme-text:#45301e; --theme-muted:#63482d; --theme-accent:#835318; --theme-light:#f4d394; --theme-glow:#fce7c9;
   --theme-on-accent:#fff;
 }
 :root[data-theme="orchid"] {
@@ -763,7 +763,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
   --theme-on-accent:#211629; color-scheme:dark;
 }
 :root[data-theme="lagoon"] {
-  --theme-page:#062d2d; --theme-surface:#0c3b3a; --theme-soft:#104b48; --theme-picked:#17645e; --theme-line:#28746d; --theme-text:#e5fff8; --theme-muted:#b2dcd2; --theme-accent:#75e9cc; --theme-light:#1c5365; --theme-glow:#194d4c;
+  --theme-page:#102c33; --theme-surface:#102c33; --theme-soft:#173e45; --theme-picked:#245c64; --theme-line:#245c64; --theme-text:#e6fcff; --theme-muted:#afd5d8; --theme-accent:#77e7dd; --theme-light:#1c5365; --theme-glow:#194d4c;
   --theme-on-accent:#102c33; color-scheme:dark;
 }
 :root[data-theme="mono"] {
@@ -776,9 +776,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 :root[data-theme="ember"] {
   --theme-page:#251b19; --theme-surface:#302320; --theme-soft:#3e2d28; --theme-picked:#594039; --theme-line:#705046; --theme-text:#fff2e9; --theme-muted:#d5bcb0; --theme-accent:#f1b084; --theme-on-accent:#2d1c15; color-scheme:dark;
 }
-:root[data-theme="citrus"] {--theme-page:#f8f6dc;--theme-surface:#fffef0;--theme-soft:#f0edc3;--theme-picked:#e3df92;--theme-line:#d8d38a;--theme-text:#39391b;--theme-muted:#656443;--theme-accent:#6b6900;--theme-on-accent:#fff;color-scheme:light}
-:root[data-theme="forest"] {--theme-page:#101f19;--theme-surface:#192d23;--theme-soft:#223a2d;--theme-picked:#31533b;--theme-line:#42634b;--theme-text:#edfaed;--theme-muted:#b9d0bb;--theme-accent:#b6df88;--theme-on-accent:#1b3018;color-scheme:dark}
-:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"],[data-theme="ember"],[data-theme="forest"]) {
+:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"],[data-theme="ember"]) {
   --theme-error:#ffc3cb; --theme-error-line:#b57c88;
   --theme-warning:#ffd19b; --theme-warning-line:#bc8f52;
   --theme-error-bg:color-mix(in srgb,#df7689 22%,var(--theme-surface));
