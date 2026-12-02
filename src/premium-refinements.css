@@ -126,3 +126,19 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .notification-time{min-height:46px;padding:0 16px 10px!important;color:var(--theme-muted)}
 .notification-time input{width:126px!important;min-height:36px!important;padding:5px 8px!important;border:1px solid color-mix(in srgb,var(--theme-accent) 14%,var(--theme-page))!important;border-radius:9px!important;background:color-mix(in srgb,var(--theme-accent) 5%,var(--theme-page))!important}
 .notification-save{margin:18px 0 6px!important;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--theme-accent) 6%,var(--theme-page))}
+
+/* Notifications use small preference tiles instead of a dense boxed form. */
+.notification-preferences>.section{color:var(--theme-muted)!important;font-size:calc(11px * var(--font-scale,1))!important;letter-spacing:.09em!important;margin:22px 2px 9px!important}
+.notification-availability{padding:2px 2px 4px!important;color:var(--theme-muted)!important}
+.notification-permission-card{border:0!important;border-radius:16px!important;background:linear-gradient(135deg,color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 3%,var(--theme-page)))!important;box-shadow:none!important}
+.notification-permission-row{min-height:76px!important;padding:14px 16px!important}
+.notification-bell{width:40px!important;height:40px!important;border-radius:13px!important;background:color-mix(in srgb,var(--theme-accent) 14%,var(--theme-page))!important}
+.notification-enable{border:1px solid color-mix(in srgb,var(--theme-accent) 15%,var(--theme-page))!important;background:color-mix(in srgb,var(--theme-page) 72%,var(--theme-accent))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 34%,transparent)!important}
+.notification-reminders{display:grid!important;gap:10px!important;overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.notification-preferences .notification-reminder-item{overflow:hidden;border:0!important;border-radius:16px!important;background:color-mix(in srgb,var(--theme-accent) 5%,var(--theme-page));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 9%,var(--theme-page))!important}
+.notification-preferences .notification-reminder-item+.notification-reminder-item{border:0!important}
+.notification-preferences .notification-reminders .setting-row{min-height:64px!important;padding:12px 15px!important}
+.notification-preferences .notification-reminders .setting-row>span{padding-right:8px}
+.notification-time{margin:0 12px 12px!important;min-height:42px!important;padding:0 4px 0 10px!important;border-radius:11px;background:color-mix(in srgb,var(--theme-page) 72%,var(--theme-accent));color:var(--theme-muted)!important}
+.notification-time input{border:0!important;background:transparent!important;min-height:40px!important;color:var(--theme-text)!important}
+.notification-help{margin:13px 4px 0!important;color:var(--theme-muted)!important}
