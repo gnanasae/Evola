@@ -6,6 +6,9 @@ try {
   const theme=retired[settings?.theme]??settings?.theme;
   const root=document.documentElement;
   if(themes.includes(theme))root.dataset.theme=theme;
+  if(['outlined','tonal','porcelain','frost'].includes(settings?.cardStyle))root.dataset.cardStyle=settings.cardStyle;
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.content=getComputedStyle(root).getPropertyValue('--launch-page').trim()||'#f3f8f5';
   const fonts={system:"'Evola Outfit',-apple-system,BlinkMacSystemFont,sans-serif",classic:"Georgia,'Times New Roman',serif",handwritten:"'Segoe Print','Bradley Hand',cursive",mono:"'SFMono-Regular',Consolas,'Courier New',monospace"};
   const scales={small:.94,standard:1,large:1.12,extra:1.24};
   const font=Object.hasOwn(fonts,settings?.fontStyle)?settings.fontStyle:'system';
