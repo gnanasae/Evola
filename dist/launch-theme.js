@@ -4,5 +4,13 @@ try {
   const themes=['mint','ocean','lavender','dusk','aurora','sorbet','ink','glacier','matcha','rose','dune','orchid','lagoon','mono','cloud','ember','lemon','mulberry','noirgold'];
   const retired={matcha:'mint',aurora:'lavender',dune:'sorbet',lagoon:'ink'};
   const theme=retired[settings?.theme]??settings?.theme;
-  if(themes.includes(theme))document.documentElement.dataset.theme=theme;
+  const root=document.documentElement;
+  if(themes.includes(theme))root.dataset.theme=theme;
+  const fonts={system:"'Evola Outfit',-apple-system,BlinkMacSystemFont,sans-serif",classic:"Georgia,'Times New Roman',serif",handwritten:"'Segoe Print','Bradley Hand',cursive",mono:"'SFMono-Regular',Consolas,'Courier New',monospace"};
+  const scales={small:.94,standard:1,large:1.12,extra:1.24};
+  const font=Object.hasOwn(fonts,settings?.fontStyle)?settings.fontStyle:'system';
+  const size=Object.hasOwn(scales,settings?.fontSize)?settings.fontSize:'standard';
+  root.dataset.fontStyle=font;root.dataset.fontSize=size;
+  root.style.setProperty('--app-font',fonts[font]);root.style.setProperty('--font-scale',String(scales[size]));
+  if(font==='system') {const link=document.createElement('link');link.rel='preload';link.as='font';link.type='font/ttf';link.crossOrigin='anonymous';link.href='/fonts/outfit-light.ttf';document.head.appendChild(link);}
 } catch { /* Storage can be unavailable; the default theme remains usable. */ }
