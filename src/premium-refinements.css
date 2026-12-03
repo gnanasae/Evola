@@ -75,7 +75,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Only the pill is glass; the reserved footer remains plain and unobstructed. */
 .liquid-tab-indicator{background:transparent;box-shadow:none}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{box-shadow:inset 0 1px 0 var(--liquid-reflection),0 8px 18px color-mix(in srgb,var(--theme-text) 6%,transparent)!important;border-color:var(--liquid-border)!important}
-:root[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{width:calc(100% - 18px)!important;max-width:none!important;margin-inline:auto!important;justify-self:center}
+:root[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{width:calc(100% - 12px)!important;max-width:none!important;margin-inline:auto!important;justify-self:center}
 :root[data-theme] .liquid-navigation .nav-label{font-size:12px;font-weight:500;line-height:1.15}
 @media(prefers-reduced-motion:reduce){.home-overview .today-track>div{transition:none}}
 
@@ -210,7 +210,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* Glass has an even surface and matching reflections on its top and bottom edges. */
 :root[data-theme]{--evola-glass-fill:color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent));--evola-glass-edge:color-mix(in srgb,var(--theme-text) 24%,transparent);--evola-glass-shine:rgba(255,255,255,.9);--evola-glass-depth:rgba(255,255,255,.9)}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 92%,white);--evola-glass-edge:rgba(199,216,242,.26);--evola-glass-shine:rgba(225,237,255,.36);--evola-glass-depth:rgba(225,237,255,.36)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 96%,white);--evola-glass-edge:rgba(199,216,242,.14);--evola-glass-shine:rgba(225,237,255,.17);--evola-glass-depth:rgba(225,237,255,.14)}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
 :root[data-theme][data-card-style=frost] .app .home-scroll-stage .home-overview,
 :root[data-theme][data-card-style=frost][data-completion-style=strike] .app .home-list-viewport .home-activity.done .home-checkin,
