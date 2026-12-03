@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { homeDropLayout } from './homeDropLayout';
+import { stableDragTarget } from './homeDragStability';
 
 export const HOME_MENU_DELAY=550;
 // Leave the action menu visible long enough to choose Edit or Delete.
@@ -19,7 +20,11 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const stopTimers=()=>{clearTimeout(menuTimer);clearTimeout(dragTimer);};
   const clearMarks=()=>{row.style.transform='';const list=row.closest<HTMLElement>('.today-list');list?.classList.remove('home-is-dropping','home-reordering');list?.style.removeProperty('--home-drop-y');list?.querySelectorAll<HTMLElement>(':scope > .home-selectable-row > [data-activity-id]').forEach(e=>{e.style.transform='';e.classList.remove('home-drop-target');});};
   const clean=()=>{const wasDragging=press.current?.phase==='drag';document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pointerCancel);stopTimers();cancelAnimationFrame(frame);press.current=null;if(wasDragging){clearMarks();setDragging(false);}};
-  const layoutAt=(x:number,y:number)=>{const d=press.current;if(!d)return null;return homeDropLayout(d.slots.map(({peer,rect})=>({id:Number(peer.dataset.activityId),...rect})),Number(row.dataset.activityId),x,y,d.y-d.origin.top,(scroller()?.scrollTop??0)-d.scroll);};
+  const layoutAt=(x:number,y:number)=>{const d=press.current;if(!d)return null;const boxes=d.slots.map(({peer,rect})=>({id:Number(peer.dataset.activityId),...rect})),source=Number(row.dataset.activityId),scroll=(scroller()?.scrollTop??0)-d.scroll;
+   const next=homeDropLayout(boxes,source,x,y,d.y-d.origin.top,scroll);if(!next)return null;
+   const stable=stableDragTarget(boxes,d.target??source,next.targetId,y+scroll);
+   if(stable===next.targetId)return next;const box=boxes.find(b=>b.id===stable);return box?homeDropLayout(boxes,source,x,(box.top+box.bottom)/2-scroll,d.y-d.origin.top,scroll):next;
+  };
   const paint=()=>{const d=press.current;if(!d||d.phase!=='drag')return;const area=scroller(),r=area?.getBoundingClientRect();if(area&&r&&Math.hypot(d.lastX-d.x,d.lastY-d.y)>8){if(d.lastY<r.top+50)area.scrollTop-=7;else if(d.lastY>r.bottom-50)area.scrollTop+=7;}
    row.style.transform=`translateY(${d.lastY-d.y+(area?.scrollTop??0)-d.scroll}px)`;
    const layout=layoutAt(d.lastX,d.lastY);d.target=layout?.targetId??null;
@@ -43,7 +48,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const layout=phase==='drag'?layoutAt(e.clientX,e.clientY):null;const target=layout?.targetId??null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null)callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
+  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'&&e.clientX>=d.origin.left&&e.clientX<=d.origin.right?(d.target??layoutAt(e.clientX,e.clientY)?.targetId??null):null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null&&target!==Number(row.dataset.activityId))callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
   const cancel=()=>{suppress.current=true;clean();callbacks.current.onMenu(false);};
   const up=(e:PointerEvent)=>{if(press.current?.source==='pointer')finish(e);};
   const pointerCancel=()=>{if(press.current?.source==='pointer')cancel();};

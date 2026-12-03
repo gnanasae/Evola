@@ -10,7 +10,6 @@ export function homeDropLayout(boxes:DragBox[],fromId:number,x:number,pointerY:n
  const center=y;
  let to=from,distance=Infinity;
  boxes.forEach((box,i)=>{const delta=Math.abs(center-(box.top+box.bottom)/2);if(delta<distance){distance=delta;to=i;}});
- if(to===from)return null;
  const gaps=boxes.slice(1).map((box,i)=>Math.max(0,box.top-boxes[i].bottom)).sort((a,b)=>a-b);
  const gap=gaps.length?gaps[Math.floor(gaps.length/2)]:0,stride=height+gap;
  const shifts=boxes.map((box,i)=>({id:box.id,offset:i===from?0:to>from&&i>from&&i<=to?-stride:to<from&&i>=to&&i<from?stride:0}));
