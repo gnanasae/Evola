@@ -50,7 +50,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 [data-activity-category=amber]{--activity-color:#9b6b24}
 [data-activity-category=rose]{--activity-color:#ad5d7f}
 [data-activity-category=sky]{--activity-color:#467ea4}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=mulberry],[data-theme=noirgold]) [data-activity-category]{--activity-ink:color-mix(in srgb,var(--activity-color) 42%,var(--theme-text))}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt],[data-theme=moss],[data-theme=oxblood]) [data-activity-category]{--activity-ink:color-mix(in srgb,var(--activity-color) 42%,var(--theme-text))}
 :root[data-theme] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;color:var(--activity-ink)}
 :root[data-theme][data-icon-style=outline] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){background:transparent!important;border-radius:0!important}
 :root[data-theme][data-icon-style=duotone] [data-activity-category] :is(.activity-icon,.library-icon,.starter-icon){border-radius:9px!important;background:color-mix(in srgb,var(--activity-color) 10%,var(--theme-page))!important}
@@ -59,7 +59,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Keep user-selected card surfaces and shapes, while simplifying their depth. */
 :root[data-theme][data-card-style=frost]:not([data-card-style=outlined]) :is(.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.library-choice,.welcome-choice){box-shadow:inset 0 1px 0 var(--glass-reflection),inset 0 0 0 1px var(--glass-edge),0 2px 8px color-mix(in srgb,var(--theme-text) 3%,transparent)!important}
 :root[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.26)}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=mulberry],[data-theme=noirgold])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.08)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt],[data-theme=moss],[data-theme=oxblood])[data-card-style=frost]{--glass-reflection:rgba(255,255,255,.08)}
 :root[data-theme] .settings-link{min-height:52px;line-height:1.4}
 :root[data-theme] :is(.library-choice,.welcome-choice){border-radius:12px!important}
 
@@ -85,7 +85,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-card-style=frost] .app{background-image:none!important}
 :root[data-theme][data-card-style=frost] :is(.home-overview,.home-list-viewport .home-checkin,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.notification-preferences .settings-group,.strike-preview-box,.library-choice,.welcome-choice){background:linear-gradient(145deg,var(--glass-sheen),transparent 38%),var(--glass-surface)!important;border:1px solid var(--glass-edge)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 48%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--theme-text) 5%,transparent),0 5px 16px var(--glass-shadow)!important}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-theme][data-card-style=frost] :is(.home-overview,.progress-dashboard .rhythm-card,.progress-dashboard .activity-calendar-card,.settings-group,.notification-preferences .settings-group,.strike-preview-box){backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%)}}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=mulberry],[data-theme=noirgold])[data-card-style=frost]{--glass-surface:color-mix(in srgb,var(--theme-surface) 88%,transparent);--glass-edge:color-mix(in srgb,#fff 18%,var(--theme-line));--glass-sheen:rgba(255,255,255,.10);--glass-shadow:rgba(0,0,0,.20)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt],[data-theme=moss],[data-theme=oxblood])[data-card-style=frost]{--glass-surface:color-mix(in srgb,var(--theme-surface) 88%,transparent);--glass-edge:color-mix(in srgb,#fff 18%,var(--theme-line));--glass-sheen:rgba(255,255,255,.10);--glass-shadow:rgba(0,0,0,.20)}
 
 /* The chosen app identity belongs in the Home header as well as the manifest. */
 /* The Home mark follows the same icon-style preference as activity icons. */
@@ -195,7 +195,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
  backdrop-filter:blur(24px) saturate(125%);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 9px rgba(0,0,0,.045)!important;
 }
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=mulberry],[data-theme=noirgold])[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt],[data-theme=moss],[data-theme=oxblood])[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{
  border-color:rgba(255,255,255,.08)!important;
  background:color-mix(in srgb,var(--theme-page) 82%,transparent)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 9px rgba(0,0,0,.16)!important;
@@ -210,7 +210,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* Glass has an even surface and matching reflections on its top and bottom edges. */
 :root[data-theme]{--evola-glass-fill:color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent));--evola-glass-edge:color-mix(in srgb,var(--theme-text) 24%,transparent);--evola-glass-shine:rgba(255,255,255,.9);--evola-glass-depth:rgba(255,255,255,.9)}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=ember],[data-theme=mulberry],[data-theme=noirgold]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 92%,white);--evola-glass-edge:rgba(199,216,242,.26);--evola-glass-shine:rgba(225,237,255,.36);--evola-glass-depth:rgba(225,237,255,.36)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt],[data-theme=moss],[data-theme=oxblood]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 92%,white);--evola-glass-edge:rgba(199,216,242,.26);--evola-glass-shine:rgba(225,237,255,.36);--evola-glass-depth:rgba(225,237,255,.36)}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
 :root[data-theme][data-card-style=frost] .app .home-scroll-stage .home-overview,
 :root[data-theme][data-card-style=frost][data-completion-style=strike] .app .home-list-viewport .home-activity.done .home-checkin,

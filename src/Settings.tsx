@@ -12,11 +12,11 @@ import { useApp } from './store';
 import { useBackSwipe } from './hooks';
 import {SettingsSheet} from './SettingsSheet';
 import { ConfirmDialog, Icon, PageHeader, Switch } from './ui';
-const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#365ca3',sorbet:'#a44e2e',ink:'#9ae5ce',glacier:'#08777a',matcha:'#506c2d',rose:'#913d64',dune:'#80520f',orchid:'#f3b5f5',lagoon:'#79e6d4',mono:'#f8f8f8',cloud:'#526778',ember:'#f1b084',lemon:'#686b00',mulberry:'#f2afc6',noirgold:'#ead18a'};
+const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#365ca3',sorbet:'#a44e2e',ink:'#9ae5ce',glacier:'#08777a',matcha:'#506c2d',rose:'#913d64',dune:'#80520f',orchid:'#f3b5f5',lagoon:'#79e6d4',mono:'#f8f8f8',cloud:'#526778',lemon:'#686b00',noirgold:'#ead18a',cobalt:'#a9caff',moss:'#d3e6a0',oxblood:'#ffb7ad'};
 type Choice={value:string;name:string;swatch?:string;font?:string;scale?:number};
 type Sheet={label:string;value:string;options:Choice[];select:(value:string)=>void};
 function ChoiceSheet({sheet,onClose}:{sheet:Sheet;onClose:()=>void}){
- const darkThemes=new Set(['dusk','ink','orchid','lagoon','mono','ember','mulberry','noirgold']);
+ const darkThemes=new Set(['dusk','ink','orchid','lagoon','mono','noirgold','cobalt','moss','oxblood']);
  return <SettingsSheet label={sheet.label} onClose={onClose}>{dismiss=>{
   const choices=(options:Choice[])=><div className={"settings-sheet-options "+(sheet.label==='Icon style'?'icon-style-options':'')} role="group" aria-label={sheet.label}>{options.map(o=><button key={o.value} type="button" aria-pressed={sheet.value===o.value} onClick={()=>{sheet.select(o.value);dismiss();}}>{sheet.label==='Icon style'&&<span className={"icon-style-example "+o.value} aria-hidden="true"><Icon name="💧"/></span>}{sheet.label==='Card style'&&<span className={'card-style-swatch '+o.value} aria-hidden="true"><span/></span>}{sheet.label==='Card shape'&&<span className={'card-shape-swatch '+o.value} aria-hidden="true"/>}{o.swatch&&<span className="theme-choice-swatch" style={{background:o.swatch}} aria-hidden="true"/>}<span className="setting-choice-copy"><span style={o.font?{fontFamily:o.font}:undefined}>{o.name}</span></span><span className="sheet-selected" aria-hidden="true">{sheet.value===o.value&&<Icon name="check"/>}</span></button>)}</div>;
   return sheet.label==='Theme'?<div className="theme-groups">{(['Light','Dark'] as const).map(group=><section key={group} aria-label={group+' themes'}><h3>{group}</h3>{choices(sheet.options.filter(o=>darkThemes.has(o.value)===(group==='Dark')))}</section>)}</div>:choices(sheet.options);

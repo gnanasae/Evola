@@ -44,10 +44,11 @@ export const themes:Record<string,string> = {
   orchid: 'Orchid Night',
   mono: 'Graphite',
   cloud: 'Cloud Slate',
-  ember: 'Ember Night',
   lemon: 'Lemon Zest',
-  mulberry: 'Mulberry Night',
   noirgold: 'Noir Gold',
+  cobalt: 'Cobalt Night',
+  moss: 'Moss Night',
+  oxblood: 'Oxblood Night',
 };
 
 
