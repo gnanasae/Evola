@@ -356,9 +356,3 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* Match the activity editor card width on the notifications page. */
 :root[data-theme] .settings-card[data-settings-page=notifications]{padding-inline:9px}
-/* App-owned time picker shares the centered confirmation card. */
-.time-dialog-fields{display:flex;align-items:end;gap:8px;margin:18px 0 22px}
-.time-dialog-fields label{display:grid;gap:6px;flex:1;min-width:0;color:var(--theme-muted);font-size:var(--text-caption)}
-.time-dialog-fields select{width:100%;min-height:48px;padding:8px;border:1px solid var(--theme-line);border-radius:10px;background:var(--theme-page);color:var(--theme-text);font:inherit;font-size:var(--text-body);text-align:center}
-.time-dialog-fields>span{padding-bottom:12px;color:var(--theme-text)}
-:root[data-theme] .notification-preferences button.notification-time,:root[data-theme] .activity-editor button.editor-time{border-left:0;border-right:0;border-bottom:0;cursor:pointer;font:inherit}
