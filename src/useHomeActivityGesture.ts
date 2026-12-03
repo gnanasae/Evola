@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { RefObject } from 'react';
 import { homeDropLayout } from './homeDropLayout';
 import { stableDragTarget } from './homeDragStability';
@@ -48,7 +49,14 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'&&e.clientX>=d.origin.left&&e.clientX<=d.origin.right?(d.target??layoutAt(e.clientX,e.clientY)?.targetId??null):null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;clean();if(phase==='drag'){if(target!==null&&target!==Number(row.dataset.activityId))callbacks.current.onMove(target);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(()=>{if(!row.isConnected||!row.animate)return;const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});});}if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}};
+  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'&&e.clientX>=d.origin.left&&e.clientX<=d.origin.right?(d.target??layoutAt(e.clientX,e.clientY)?.targetId??null):null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;
+   if(phase==='drag'){
+    // Commit the reordered DOM before measuring its destination. Clearing the
+    // transform and waiting a frame lets the card flash in its old position.
+    flushSync(()=>{clean();if(target!==null&&target!==Number(row.dataset.activityId))callbacks.current.onMove(target);});
+    if(row.isConnected&&row.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const delta=releaseTop-row.getBoundingClientRect().top;if(Math.abs(delta)>1)settling=row.animate([{transform:`translateY(${delta}px)`},{transform:'translateY(0)'}],{duration:180,easing:'cubic-bezier(.2,.8,.2,1)'});}
+   }else {clean();if(phase==='scroll'){const area=scroller();if(area&&!matchMedia('(prefers-reduced-motion: reduce)').matches)area.scrollBy({top:Math.max(-200,Math.min(200,-velocity*90)),behavior:'smooth'});}}
+  };
   const cancel=()=>{suppress.current=true;clean();callbacks.current.onMenu(false);};
   const up=(e:PointerEvent)=>{if(press.current?.source==='pointer')finish(e);};
   const pointerCancel=()=>{if(press.current?.source==='pointer')cancel();};

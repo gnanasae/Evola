@@ -3,10 +3,11 @@ import {build} from 'esbuild';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/gesture-react-dom.mjs',`export function flushSync(fn){fn()}`);
 await writeFile('.test-build/gesture-react.mjs',`export const effects=[];export function useRef(value){return {current:value}}export function useState(value){return [value,()=>{}]}export function useEffect(effect){effects.push(effect)}`);
 // Run the actual hook in a deterministic event/timer harness, without a browser.
 // Expose effect registration through the same bundled shim.
-await build({stdin:{contents:`export {useHomeActivityGesture} from './src/useHomeActivityGesture';export {homeDropLayout} from './src/homeDropLayout';export {effects} from './.test-build/gesture-react.mjs';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-gesture.js',alias:{react:resolve('.test-build/gesture-react.mjs')}});
+await build({stdin:{contents:`export {useHomeActivityGesture} from './src/useHomeActivityGesture';export {homeDropLayout} from './src/homeDropLayout';export {effects} from './.test-build/gesture-react.mjs';`,resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-gesture.js',alias:{react:resolve('.test-build/gesture-react.mjs'),'react-dom':resolve('.test-build/gesture-react-dom.mjs')}});
 const {useHomeActivityGesture,homeDropLayout,effects}=await import('../.test-build/home-gesture.js');
 let cases=0;
 for(const heights of [[50,50,50,50,50],[50,90,62,110,54]]){
@@ -59,6 +60,11 @@ row.emit('pointerdown',event(130));advance(1200);document.emit('pointermove',eve
 row.emit('pointerdown',event(130));let prevented=false;row.emit('touchmove',{touches:[{}],cancelable:true,preventDefault(){prevented=true}});assert.ok(prevented,'Owned touch prevents WebKit native panning');advance(1200);row.emit('touchmove',{touches:[{},{}],cancelable:true,preventDefault(){}});document.emit('pointerup',event(195));assert.deepEqual(moves,[2,2,2],'Second finger safely cancels the drag');assert.ok(!list.classes.has('home-is-dropping'));
 rows.reverse();row.rect={top:170,bottom:230,left:0,right:300};other.rect={top:100,bottom:160,left:0,right:300};row.emit('pointerdown',event(200));advance(1200);document.emit('pointermove',event(130));advance(40);assert.equal(other.style.transform,'translateY(70px)','Moving up pushes the preceding card down');assert.equal(list.style['--home-drop-y'],'95px','Upward drop also uses the leading gap');advance(100);assert.ok(other.classes.has('home-drop-target'),'Upward target stays stable');document.emit('pointerup',event(130));assert.deepEqual(moves,[2,2,2,2]);assert.equal(other.style.transform,'');
 cleanup();
+// Dropping near the first row commits layout and starts the settle animation
+// in the same event, rather than flashing the untransformed old position.
+let settleFrames;row.isConnected=true;row.animate=(keyframes)=>{settleFrames=keyframes;return {cancel(){}}};stage.scrollTop=0;
+useHomeActivityGesture({current:row},{enabled:true,onMenu:()=>{},onMove:target=>{assert.equal(target,2);row.rect={top:100,bottom:160,left:0,right:300};}});const cleanSettle=effects.pop()();
+row.emit('pointerdown',event(200));advance(560);document.emit('pointermove',event(145));advance(20);document.emit('pointerup',event(145));assert.deepEqual(settleFrames,[{transform:'translateY(15px)'},{transform:'translateY(0)'}],'Settle animation starts synchronously from the released position');cleanSettle();delete row.isConnected;delete row.animate;row.rect={top:170,bottom:230,left:0,right:300};
 // Modern mobile browsers use native Touch Events: early motion must stay scrollable.
 globalThis.TouchEvent=class {};
 const touchMoves=[];const touchGesture=useHomeActivityGesture({current:row},{enabled:true,onMenu:v=>menus.push(v),onMove:id=>touchMoves.push(id)});const cleanTouch=effects.pop()();
