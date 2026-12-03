@@ -5,7 +5,10 @@ import './styles.css';
 import './lightweight.css';
 import './liquid-navigation.css';
 import './premium-refinements.css';
+import { waitForStartupFont } from './startup-font.js';
 
 const root=document.getElementById('root');
 if(!root)throw Error('Evola root is missing');
-createRoot(root).render(<ErrorBoundary><AppProvider><App/></AppProvider></ErrorBoundary>);
+const appRoot=createRoot(root);
+// Avoid displaying fallback text and then visibly replacing it on cold launches.
+void waitForStartupFont(document.fonts).then(()=>appRoot.render(<ErrorBoundary><AppProvider><App/></AppProvider></ErrorBoundary>));

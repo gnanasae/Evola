@@ -1042,7 +1042,7 @@ html[data-icon-style="duotone"] .app-navigation .nav.active .ico{background:colo
 :root[data-theme] .app-navigation .nav .activity-svg{stroke:currentColor!important}
 @media(hover:hover) and (pointer:fine){:root[data-theme] .app-navigation .nav:not(.active):hover{background:var(--theme-picked)!important;color:var(--theme-text)!important}}
 /* Approved lightweight brand and underline navigation. */
-@font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/outfit-light.ttf') format('truetype')}
+@font-face{font-family:'Evola Outfit';font-style:normal;font-weight:300;font-display:optional;src:url('/fonts/outfit-light.ttf') format('truetype')}
 :root[data-theme] .brand{gap:3px;align-items:flex-start}
 .brand .sprout{display:grid;place-items:center;width:26px;min-width:26px;height:31px;background:transparent;border-radius:0}
 :root[data-theme] .evola-outline-mark{width:26px;height:26px;stroke:var(--theme-accent);stroke-width:1.5;fill:none;display:block}

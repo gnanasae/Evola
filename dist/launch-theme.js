@@ -12,5 +12,5 @@ try {
   const size=Object.hasOwn(scales,settings?.fontSize)?settings.fontSize:'standard';
   root.dataset.fontStyle=font;root.dataset.fontSize=size;
   root.style.setProperty('--app-font',fonts[font]);root.style.setProperty('--font-scale',String(scales[size]));
-  if(font==='system') {const link=document.createElement('link');link.rel='preload';link.as='font';link.type='font/ttf';link.crossOrigin='anonymous';link.href='/fonts/outfit-light.ttf';document.head.appendChild(link);}
+  {const link=document.createElement('link');link.rel='preload';link.as='font';link.type='font/ttf';link.crossOrigin='anonymous';link.href='/fonts/outfit-light.ttf';document.head.appendChild(link);}
 } catch { /* Storage can be unavailable; the default theme remains usable. */ }
