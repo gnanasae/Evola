@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { App, ErrorBoundary } from './App';
+import { AppLock } from './AppLock';
 import { AppProvider } from './store';
 import './styles.css';
 import './lightweight.css';
@@ -11,4 +12,4 @@ const root=document.getElementById('root');
 if(!root)throw Error('Evola root is missing');
 const appRoot=createRoot(root);
 // Avoid displaying fallback text and then visibly replacing it on cold launches.
-void waitForStartupFont(document.fonts).then(()=>appRoot.render(<ErrorBoundary><AppProvider><App/></AppProvider></ErrorBoundary>));
+void waitForStartupFont(document.fonts).then(()=>appRoot.render(<ErrorBoundary><AppLock><AppProvider><App/></AppProvider></AppLock></ErrorBoundary>));
