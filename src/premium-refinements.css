@@ -333,3 +333,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .activity-editor .editor-reminder-group .editor-option-row{cursor:pointer}
 :root[data-theme] .activity-editor .editor-time-value{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:40px;width:100%;color:var(--theme-muted);font-size:var(--text-label);text-align:right}
 :root[data-theme] .activity-editor .editor-time-value input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+/* Keep the activity field and row groups on the same selected card curve. */
+:root[data-theme][data-card-shape] .activity-editor :is(.editor-name,.editor-schedule-rows,.editor-reminder-group){border-radius:var(--evola-card-radius,14px)!important}
