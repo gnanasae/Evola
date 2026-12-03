@@ -47,8 +47,6 @@ export const themes:Record<string,string> = {
   lemon: 'Lemon Zest',
   noirgold: 'Noir Gold',
   cobalt: 'Cobalt Night',
-  moss: 'Moss Night',
-  oxblood: 'Oxblood Night',
 };
 
 

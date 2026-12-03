@@ -777,9 +777,7 @@ select.field,select{appearance:none!important;-webkit-appearance:none!important;
 :root[data-theme="noirgold"] {--theme-page:#191916;--theme-surface:#26251f;--theme-soft:#35332a;--theme-picked:#504832;--theme-line:#6a6045;--theme-text:#faf5e8;--theme-muted:#d0c8b4;--theme-accent:#ead18a;--theme-on-accent:#262012;color-scheme:dark}
 /* Distinct dark canvases and accents, with readable foregrounds. */
 :root[data-theme="cobalt"] {--theme-page:#0c2048;--theme-surface:#142e5d;--theme-soft:#1c3b73;--theme-picked:#31528d;--theme-line:#5170a0;--theme-text:#f1f6ff;--theme-muted:#c0d1ed;--theme-accent:#a9caff;--theme-on-accent:#0b2047;color-scheme:dark}
-:root[data-theme="moss"] {--theme-page:#20291a;--theme-surface:#2d3824;--theme-soft:#39472e;--theme-picked:#50613e;--theme-line:#697c55;--theme-text:#f3f7e8;--theme-muted:#cad6b7;--theme-accent:#d3e6a0;--theme-on-accent:#253218;color-scheme:dark}
-:root[data-theme="oxblood"] {--theme-page:#351b20;--theme-surface:#49252d;--theme-soft:#5c3039;--theme-picked:#77424a;--theme-line:#985e66;--theme-text:#fff1ef;--theme-muted:#e8c2bf;--theme-accent:#ffb7ad;--theme-on-accent:#42191c;color-scheme:dark}
-:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"],[data-theme="noirgold"],[data-theme="cobalt"],[data-theme="moss"],[data-theme="oxblood"]) {
+:root:is([data-theme="dusk"],[data-theme="ink"],[data-theme="orchid"],[data-theme="lagoon"],[data-theme="mono"],[data-theme="noirgold"],[data-theme="cobalt"]) {
   --theme-error:#ffc3cb; --theme-error-line:#b57c88;
   --theme-warning:#ffd19b; --theme-warning-line:#bc8f52;
   --theme-error-bg:color-mix(in srgb,#df7689 22%,var(--theme-surface));

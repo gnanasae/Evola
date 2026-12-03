@@ -11,8 +11,8 @@ for(const cardStyle of ['outlined','tonal','porcelain','frost']){
  assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
 }
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:'lift'}}).settings.cardStyle,'tonal','Retired Soft Lift migrates to Soft Tonal');
-for(const [oldTheme,replacement] of [['ember','oxblood'],['mulberry','orchid']]){const saved=d.initialState();saved.settings.theme=oldTheme;assert.ok(validateState(saved),'Legacy backup remains valid');assert.equal(d.normalizeState(saved).settings.theme,replacement);assert.equal(d.loadState({getItem:()=>JSON.stringify(saved)}).data.settings.theme,replacement,'Saved theme migrates on launch');}
-for(const theme of ['cobalt','moss','oxblood']){const state=d.initialState();state.settings.theme=theme;assert.ok(validateState(state));assert.equal(d.normalizeState(state).settings.theme,theme);}
+for(const [oldTheme,replacement] of [['ember','noirgold'],['mulberry','orchid'],['moss','noirgold'],['oxblood','orchid']]){const saved=d.initialState();saved.settings.theme=oldTheme;assert.ok(validateState(saved),'Legacy backup remains valid');assert.equal(d.normalizeState(saved).settings.theme,replacement);assert.equal(d.loadState({getItem:()=>JSON.stringify(saved)}).data.settings.theme,replacement,'Saved theme migrates on launch');}
+for(const theme of ['cobalt']){const state=d.initialState();state.settings.theme=theme;assert.ok(validateState(state));assert.equal(d.normalizeState(state).settings.theme,theme);}
 for(const value of [undefined,null,'bad','edge'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:value}}).settings.cardStyle,'outlined','Old and invalid card choices retain Outlined');
 
 for(const size of [.75,1,1.25,1.5]){const state=d.initialState();state.settings.flowerSize=size;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.flowerSize,size);assert.ok(validateState(state));}
