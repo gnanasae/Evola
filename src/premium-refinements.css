@@ -421,3 +421,4 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .welcome-panel.welcome-select .welcome-selected li>span{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal}
 .choice-sheet-actions{position:sticky;bottom:0;padding:14px 0 4px;background:var(--theme-page)}
 .choice-sheet-actions .fullbtn{width:100%;margin:0}
+.settings-icon-save{display:flex;justify-content:flex-end;padding:0 14px 14px}

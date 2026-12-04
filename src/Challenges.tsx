@@ -1,3 +1,4 @@
+import {useLeaveGuard} from './leave-guard';
 import './challenge-form.css';
 import {useEffect,useRef,useState} from 'react';
 import {addDays,dateFrom,iso} from './domain';
@@ -19,6 +20,7 @@ export function Challenges({onExit,active=true}:{onExit:()=>void;active?:boolean
  const {data,update,today,dayKey,announce}=useApp();const [creating,setCreating]=useState(false),[name,setName]=useState(''),[start,setStart]=useState(dayKey),[days,setDays]=useState('7'),[goal,setGoal]=useState('5'),[error,setError]=useState('');
  const [hint,setHint]=useState(()=>{try{return localStorage.getItem('evola-challenge-hint-v1')!=='seen';}catch{return true;}});
  const [deleting,setDeleting]=useState<Challenge|null>(null),[discard,setDiscard]=useState(false),nameInput=useRef<HTMLInputElement>(null),initialStart=useRef(dayKey);
+ const leaveGuard=useLeaveGuard(active&&creating&&!!(name.trim()||start!==initialStart.current||days!=='7'||goal!=='5'));
  const requestDiscard=()=>{if(name.trim()||start!==initialStart.current||days!=='7'||goal!=='5')setDiscard(true);else{setCreating(false);setError('');}};
  useEffect(()=>{const open=()=>{if(creating)return;setName('');setStart(dayKey);initialStart.current=dayKey;setDays('7');setGoal('5');setError('');setCreating(true);};window.addEventListener('evola:new-challenge',open);return()=>window.removeEventListener('evola:new-challenge',open);},[dayKey,creating]);
  useEffect(()=>{if(creating)nameInput.current?.scrollIntoView({block:'nearest'});},[creating]);
@@ -47,6 +49,7 @@ export function Challenges({onExit,active=true}:{onExit:()=>void;active?:boolean
  {!creating&&!!current.length&&hint&&<div className="challenge-once-hint">Tap a challenge to check in <button type="button" onClick={()=>{setHint(false);try{localStorage.setItem('evola-challenge-hint-v1','seen');}catch{/* Hidden for this session. */}}}>Got it</button></div>}
  {!creating&&!!current.length&&<div className="challenge-list">{current.map(card)}</div>}
  {!creating&&!!past.length&&<details className="challenge-past"><summary>Past challenges <span>{past.length}</span></summary><div className="challenge-list">{past.map(card)}</div></details>}
+ {leaveGuard.confirming&&<ConfirmDialog title="Discard challenge?" confirmLabel="Discard" onCancel={leaveGuard.cancel} onConfirm={()=>{setCreating(false);setError('');leaveGuard.discard();}}><p>Your unfinished challenge will be discarded.</p></ConfirmDialog>}
  {discard&&<ConfirmDialog title="Discard challenge?" confirmLabel="Discard" onCancel={()=>setDiscard(false)} onConfirm={()=>{setDiscard(false);setCreating(false);setError('');}}><p>Your unfinished challenge will be discarded.</p></ConfirmDialog>}
  {deleting&&<ConfirmDialog title="Delete challenge?" confirmLabel="Delete challenge" onCancel={()=>setDeleting(null)} onConfirm={()=>{update(d=>({...d,challenges:(d.challenges??[]).filter(c=>c.id!==deleting.id)}));setDeleting(null);announce("Challenge deleted.");}}><p>This removes the challenge and its check-ins from this device.</p></ConfirmDialog>}
  </section>;
