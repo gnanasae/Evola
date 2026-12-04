@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 await mkdir('.test-build',{recursive:true});
@@ -15,5 +15,7 @@ let applied=[],closed=0;const sheet={label:'Icon style',value:'outline',options:
 function nodes(n){if(!n||typeof n!=='object')return [];const c=n.props?.children;return [n,...(Array.isArray(c)?c.flatMap(nodes):nodes(c))]}
 function render(appIcon='sprout'){begin();const root=ChoiceSheet({sheet,appIcon,onClose:()=>closed++});const list=nodes(root);const shell=list.find(x=>x.type==='SettingsSheet');return {root,shell,content:nodes(shell.props.children(()=>{}))};}
 let r=render();assert.equal(r.content.filter(x=>x.type==='Icon'&&x.props.name==='🌱').length,2);assert.equal(render('sunrise').content.filter(x=>x.type==='Icon'&&x.props.name==='🌅').length,2);assert.equal(r.shell.props.beforeClose(),true);let options=r.content.filter(x=>x.type==='button');assert.equal(options.filter(x=>x.props['aria-pressed']===true).length,1);options.find(x=>x.props['aria-pressed']===false).props.onClick();
-r=render();assert.deepEqual(applied,[]);assert.equal(closed,0);assert.equal(r.shell.props.beforeClose(),false);r=render();let confirmation=nodes(r.root).find(x=>x.type==='ConfirmDialog');assert.ok(confirmation);confirmation.props.onCancel();r=render();assert.ok(!nodes(r.root).some(x=>x.type==='ConfirmDialog'));r.content.find(x=>x.type==='button'&&x.props.children==='Save changes').props.onClick();assert.deepEqual(applied,['duotone']);assert.equal(closed,1);r=render();assert.equal(r.shell.props.beforeClose(),false);r=render();nodes(r.root).find(x=>x.type==='ConfirmDialog').props.onConfirm();assert.equal(closed,2);assert.deepEqual(applied,['duotone']);
+r=render();assert.equal(r.content.filter(x=>x.type==='button'&&x.props['aria-pressed']===true).length,1);assert.equal(r.content.filter(x=>x.type==='button'&&x.props['aria-pressed']===false).length,1);assert.deepEqual(applied,[]);assert.equal(closed,0);assert.equal(r.shell.props.beforeClose(),false);r=render();let confirmation=nodes(r.root).find(x=>x.type==='ConfirmDialog');assert.ok(confirmation);confirmation.props.onCancel();r=render();assert.ok(!nodes(r.root).some(x=>x.type==='ConfirmDialog'));r.content.find(x=>x.type==='button'&&x.props.children==='Save changes').props.onClick();assert.deepEqual(applied,['duotone']);assert.equal(closed,1);r=render();assert.equal(r.shell.props.beforeClose(),false);r=render();nodes(r.root).find(x=>x.type==='ConfirmDialog').props.onConfirm();assert.equal(closed,2);assert.deepEqual(applied,['duotone']);
 console.log('Settings selection, unsaved close, discard cancellation and save checks passed');
+
+const css=await readFile('src/premium-refinements.css','utf8');assert.match(css,/settings-sheet-options button\[aria-pressed=true\]\{[^}]*box-shadow:inset/,'Selection border must persist independently of keyboard focus');
