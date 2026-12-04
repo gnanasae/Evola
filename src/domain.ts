@@ -57,7 +57,9 @@ export function normalizeState(data:AppState):AppState {
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
   const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'sorbet',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
   s.theme=retiredThemes[s.theme]??s.theme;
-  const challenges=data.challenges?.map(c=>c.name!==undefined&&c.checkins!==undefined?c:{...c,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)});
+  // Older backups can contain duplicate IDs; each challenge must remain independently editable.
+  const challengeIds=new Set<string>();
+  const challenges=data.challenges?.map((c,index)=>{let id=c.id;if(!id||challengeIds.has(id)){let suffix=index;do{id=`recovered-challenge-${suffix++}`;}while(challengeIds.has(id)||data.challenges?.some(other=>other.id===id));}challengeIds.add(id);return {...c,id,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)};});
   return {...data,settings:s,...(challenges?{challenges}:{})};
 }
 export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice:string}{

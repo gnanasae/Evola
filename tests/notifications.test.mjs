@@ -40,3 +40,5 @@ const received=[];Object.defineProperty(globalThis,'navigator',{value:{serviceWo
 assert.equal(notificationSupport(),true);await deviceNotification('Test','Ready');assert.equal(received[0][0],'Test');assert.equal(received[0][1].body,'Ready');
 Notification.permission='denied';await assert.rejects(deviceNotification('Test','Ready'),/not enabled/);
 console.log('Device delivery passed: supported/granted sends through service worker; denied permission stays blocked.');
+
+const duplicateChallenges=normalizeState({...d,challenges:[{id:'same',name:'First',start:'2026-11-23',days:2,goal:1,checkins:['2026-11-23']},{id:'same',name:'Second',start:'2026-11-23',days:2,goal:1,checkins:[]}]});assert.equal(new Set(duplicateChallenges.challenges.map(c=>c.id)).size,2,'Duplicate legacy IDs are repaired so check-ins stay independent');assert.deepEqual(duplicateChallenges.challenges.map(c=>c.checkins),[['2026-11-23'],[]]);assert.equal(duplicateChallenges.challenges[0].id,'same','The first existing ID is retained');
