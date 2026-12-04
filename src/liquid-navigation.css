@@ -26,3 +26,14 @@
 :root[data-screen] .app:has(.liquid-navigation){padding-bottom:0!important}
 /* Keep the pill close to the bottom while retaining clearance for the home indicator. */
 :root[data-screen] .app-navigation.bottom-navigation.liquid-navigation{padding-bottom:0}
+
+/* iOS standalone can report a viewport shortened by the translucent status
+   bar even though the page extends behind it. Reclaim that top inset while
+   leaving a little room for the home indicator. */
+@supports (-webkit-touch-callout:none){
+ @media (display-mode:standalone) and (orientation:portrait){
+  html,body,#root{overflow:visible}
+  :root[data-screen] .app:has(.liquid-navigation){height:calc(100dvh + env(safe-area-inset-top,0px))}
+  :root[data-screen] .app-navigation.bottom-navigation.liquid-navigation{padding-bottom:min(12px,env(safe-area-inset-bottom,0px))}
+ }
+}
