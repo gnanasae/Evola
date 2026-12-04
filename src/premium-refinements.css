@@ -489,3 +489,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .home-tabs .home-tab[aria-selected=true]::after{content:none}
 :root[data-theme] .home-tabs .home-tab-count{background:transparent;color:var(--theme-muted)}
 :root[data-theme] .home-tabs .home-tab[aria-selected=true] .home-tab-count{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page));color:var(--theme-accent)}
+/* Bottom navigation always uses the clean outline icon treatment. */
+:root[data-icon-style] .liquid-navigation .nav .activity-svg,
+:root[data-icon-style] .liquid-navigation .nav .activity-svg *{fill:none!important}
+:root[data-icon-style] .liquid-navigation .nav .activity-svg{stroke:currentColor!important}
