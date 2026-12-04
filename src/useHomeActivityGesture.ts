@@ -49,7 +49,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'&&e.clientX>=d.origin.left&&e.clientX<=d.origin.right?(d.target??layoutAt(e.clientX,e.clientY)?.targetId??null):null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;
+  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'?layoutAt(e.clientX,e.clientY)?.targetId??null:null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;
    if(phase==='drag'){
     // Commit the reordered DOM before measuring its destination. Clearing the
     // transform and waiting a frame lets the card flash in its old position.
