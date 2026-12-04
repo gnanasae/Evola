@@ -37,7 +37,7 @@ export const themes:Record<string,string> = {
   ocean: 'Ocean',
   lavender: 'Lavender',
   dusk: 'Dusk · Dark',
-  sorbet: 'Sunset Sorbet',
+  paper: 'Paper & Ink',
   ink: 'Midnight Ink',
   glacier: 'Glacier',
   rose: 'Rose Quartz',

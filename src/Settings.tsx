@@ -13,7 +13,7 @@ import { useApp } from './store';
 import { useBackSwipe } from './hooks';
 import {SettingsSheet} from './SettingsSheet';
 import { ConfirmDialog, Icon, PageHeader, Switch } from './ui';
-const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#365ca3',sorbet:'#a44e2e',ink:'#9ae5ce',glacier:'#08777a',matcha:'#506c2d',rose:'#913d64',dune:'#80520f',orchid:'#f3b5f5',lagoon:'#79e6d4',mono:'#f8f8f8',cloud:'#526778',lemon:'#686b00',noirgold:'#ead18a',cobalt:'#a9caff'};
+const swatches:Record<string,string>={mint:'#168451',ocean:'#225e94',lavender:'#694299',dusk:'#a3c7ff',aurora:'#365ca3',paper:'#49443b',ink:'#9ae5ce',glacier:'#08777a',matcha:'#506c2d',rose:'#913d64',dune:'#80520f',orchid:'#f3b5f5',lagoon:'#79e6d4',mono:'#f8f8f8',cloud:'#526778',lemon:'#686b00',noirgold:'#ead18a',cobalt:'#a9caff'};
 type Choice={value:string;name:string;swatch?:string;font?:string;scale?:number};
 type Sheet={label:string;value:string;options:Choice[];select:(value:string)=>void};
 function ChoiceSheet({sheet,onClose}:{sheet:Sheet;onClose:()=>void}){

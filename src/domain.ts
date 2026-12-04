@@ -55,7 +55,7 @@ export function normalizeState(data:AppState):AppState {
   if(!['bloom','vine'].includes(s.botanicalStyle))s.botanicalStyle='vine';
   s.flowerWidth=Math.max(.5,Math.min(3,Number(s.flowerWidth)||.75));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
-  const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'sorbet',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
+  const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'paper',sorbet:'paper',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
   s.theme=retiredThemes[s.theme]??s.theme;
   // Older backups can contain duplicate IDs; each challenge must remain independently editable.
   const challengeIds=new Set<string>();
