@@ -2,12 +2,12 @@ import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
 import {sheetGestureResult} from './sheet-gesture';
 import {Icon} from './ui';
-export function SettingsSheet({label,children,onClose}:{label:string;children:ReactNode|((dismiss:()=>void)=>ReactNode);onClose:()=>void}){
+export function SettingsSheet({label,children,onClose,beforeClose}:{label:string;children:ReactNode|((dismiss:()=>void)=>ReactNode);onClose:()=>void;beforeClose?:()=>boolean}){
  const ref=useRef<HTMLDialogElement>(null),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined),[closing,setClosing]=useState(false),[entered,setEntered]=useState(false),[expanded,setExpanded]=useState(false),drag=useRef<{id:number;y:number;x:number;time:number;height:number;moved:boolean;scroll:number;scrolling:boolean}|null>(null),blocked=useRef(0),naturalHeight=useRef(0);
- const dismiss=()=>{if(closing)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){onClose();return;}setClosing(true);timer.current=setTimeout(onClose,160);};
+ const dismiss=()=>{if(closing||beforeClose?.()===false)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){onClose();return;}setClosing(true);timer.current=setTimeout(onClose,160);};
  const dismissRef=useRef(dismiss);dismissRef.current=dismiss;
  useEffect(()=>{const trigger=document.activeElement as HTMLElement,dialog=ref.current,overflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog?.showModal();dialog?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({preventScroll:true});let outside:{x:number;y:number}|null=null;
- const isOutside=(e:PointerEvent)=>{const r=dialog?.getBoundingClientRect();return !!r&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);};
+ const isOutside=(e:PointerEvent)=>{const other=e.target instanceof Element?e.target.closest('dialog'):null;if(other&&other!==dialog)return false;const r=dialog?.getBoundingClientRect();return !!r&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);};
  const down=(e:PointerEvent)=>{outside=isOutside(e)?{x:e.clientX,y:e.clientY}:null;};const up=(e:PointerEvent)=>{if(outside&&isOutside(e)&&Math.hypot(e.clientX-outside.x,e.clientY-outside.y)<12)dismissRef.current();outside=null;};const cancel=()=>{outside=null;};
  document.addEventListener('pointerdown',down,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',cancel,true);
  return()=>{clearTimeout(timer.current);document.removeEventListener('pointerdown',down,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',cancel,true);document.body.style.overflow=overflow;dialog?.close();trigger?.focus({preventScroll:true});};},[]);
