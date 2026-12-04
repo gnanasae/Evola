@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir} from 'node:fs/promises';
+await mkdir('.test-build',{recursive:true});
+await build({entryPoints:['src/menu-position.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/menu-position.mjs'});
+const {menuPosition}=await import('../.test-build/menu-position.mjs');
+const viewport={left:0,top:0,width:390,height:844},menu={width:180,height:210};
+assert.deepEqual(menuPosition({left:340,right:380,top:100,bottom:144},menu,viewport),{left:198,top:148});
+assert.deepEqual(menuPosition({left:340,right:380,top:760,bottom:804},menu,viewport),{left:198,top:546});
+assert.deepEqual(menuPosition({left:0,right:20,top:2,bottom:42},menu,viewport),{left:12,top:46});
+assert.deepEqual(menuPosition({left:240,right:270,top:370,bottom:410},{width:150,height:120},{left:20,top:40,width:280,height:400}),{left:120,top:246});
+console.log('Action popover placement respects viewport edges, flip and visual viewport offsets');

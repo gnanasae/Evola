@@ -574,3 +574,13 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .advanced-progress .advanced-activity-heading .advanced-activity-count{flex:none;color:var(--theme-muted);font-size:var(--text-caption);white-space:nowrap;font-variant-numeric:tabular-nums}
 .advanced-progress .advanced-activity-track{margin:9px 0 0 34px;height:5px}
 .advanced-progress .advanced-empty{margin-top:16px}
+
+/* Compact action popovers share comfortable touch targets and theme colors. */
+.home-bulk-menu{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+.home-bulk-menu>button:disabled{opacity:.45;cursor:default}
+.challenge-card-menu-popover{max-width:calc(100vw - 24px)}
+.challenge-card-menu.is-above .challenge-card-menu-popover{top:auto;bottom:calc(100% + 4px)}
+.challenge-card-menu-popover button{display:flex;align-items:center;gap:10px}
+.challenge-card-menu-popover button .svg-icon{display:flex;flex:none;width:18px;height:18px;color:var(--theme-accent)}
+.challenge-card-menu-popover button svg{width:18px;height:18px}
+.challenge-card-menu-popover .challenge-menu-delete,.challenge-card-menu-popover .challenge-menu-delete .svg-icon{color:var(--theme-danger,#b84b59)}

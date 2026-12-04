@@ -10,3 +10,18 @@ await writeFile('.test-build/bulk-ui.mjs',`export const Icon='Icon'`);
 const m={react:'bulk-react.mjs','react/jsx-runtime':'bulk-jsx.mjs','./ui':'bulk-ui.mjs'};
 await build({entryPoints:['src/HomeBulkActions.tsx'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/bulk-test.js',plugins:[{name:'stub',setup(b){b.onResolve({filter:/^(react|react\/jsx-runtime|\.\/ui)$/},a=>({path:pathToFileURL(resolve('.test-build',m[a.path])).href,external:true}))}}]});
 const {HomeBulkActions}=await import('../.test-build/bulk-test.js');const {begin,reset}=await import('../.test-build/bulk-react.mjs');function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!=='object')return [];return [n,...nodes(n.props?.children)]}let calls=0;function render(props){begin();return nodes(HomeBulkActions({onAction:()=>calls++,onAdd(){},onSelect(){},onDeleteAll(){},...props}))}let n=render({count:3,actionCount:0});let action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Complete all 0 activities for today');assert.equal(action.props.disabled,true);assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-bulk-delete').props.disabled,false);reset();n=render({count:3,actionCount:2});action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Complete all 2 activities for today');assert.equal(action.props.disabled,false);action.props.onClick();assert.equal(calls,1);reset();n=render({completed:true,count:2,onAdd:undefined,onSelect:undefined,onDeleteAll:undefined});action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Undo all 2 completed activities for today');assert.equal(action.props.disabled,false);console.log('Bulk menu availability and action counts passed');
+
+reset();n=render({count:3,actionCount:1});
+const trigger=n.find(x=>x.type==='button'&&x.props.className==='home-more-action');
+assert.equal(trigger.props['aria-expanded'],false);trigger.props.onClick();n=render({count:3,actionCount:1});
+assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action').props['aria-expanded'],true);
+const dialog=n.find(x=>x.type==='dialog');let focused=-1;
+const buttons=[0,1,2].map(i=>({focus(){focused=i;globalThis.document.activeElement=this;}}));
+globalThis.document={activeElement:null};let prevented=false;
+const event={key:'ArrowDown',currentTarget:{querySelectorAll:()=>buttons},preventDefault(){prevented=true;}};
+dialog.props.onKeyDown(event);assert.equal(focused,0);assert.equal(prevented,true);
+event.key='End';dialog.props.onKeyDown(event);assert.equal(focused,2);
+event.key='ArrowDown';dialog.props.onKeyDown(event);assert.equal(focused,0);
+event.key='ArrowUp';dialog.props.onKeyDown(event);assert.equal(focused,2);
+dialog.props.onCancel({preventDefault(){}});n=render({count:3,actionCount:1});assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action').props['aria-expanded'],false);
+console.log('Action popover opens, closes and supports keyboard navigation');
