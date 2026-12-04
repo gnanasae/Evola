@@ -469,3 +469,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 @media(max-width:360px){.home-tabs{gap:9px}.home-tab{gap:4px!important;font-size:var(--text-label)!important}.home-tab-count{min-width:19px;padding-inline:4px}}
 
 .home-tabs{overflow-x:auto;scrollbar-width:none}.home-tabs::-webkit-scrollbar{display:none}.home-tab{flex:none}.home-tab-count{flex:none}
+
+/* Keep the action menu compact and separate destructive actions. */
+.home-bulk-menu:focus{outline:none}.home-bulk-menu>.home-bulk-delete{border-top:1px solid var(--theme-line);border-radius:0;margin-top:4px;padding-top:12px}

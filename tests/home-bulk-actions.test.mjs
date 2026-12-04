@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/bulk-react.mjs',`let s=[],i=0;export function begin(){i=0}export function reset(){s=[];i=0}export function useState(v){const n=i++;if(!(n in s))s[n]=v;return [s[n],x=>s[n]=typeof x==='function'?x(s[n]):x]}export function useRef(v){const n=i++;if(!(n in s))s[n]={current:v};return s[n]}export function useLayoutEffect(){}`);
+await writeFile('.test-build/bulk-jsx.mjs',`export function jsx(type,props,key){return {type,props:props||{},key}}export const jsxs=jsx;export const Fragment='fragment'`);
+await writeFile('.test-build/bulk-ui.mjs',`export const Icon='Icon'`);
+const m={react:'bulk-react.mjs','react/jsx-runtime':'bulk-jsx.mjs','./ui':'bulk-ui.mjs'};
+await build({entryPoints:['src/HomeBulkActions.tsx'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/bulk-test.js',plugins:[{name:'stub',setup(b){b.onResolve({filter:/^(react|react\/jsx-runtime|\.\/ui)$/},a=>({path:pathToFileURL(resolve('.test-build',m[a.path])).href,external:true}))}}]});
+const {HomeBulkActions}=await import('../.test-build/bulk-test.js');const {begin,reset}=await import('../.test-build/bulk-react.mjs');function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!=='object')return [];return [n,...nodes(n.props?.children)]}let calls=0;function render(props){begin();return nodes(HomeBulkActions({onAction:()=>calls++,onAdd(){},onSelect(){},onDeleteAll(){},...props}))}let n=render({count:3,actionCount:0});let action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Complete all 0 activities for today');assert.equal(action.props.disabled,true);assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-bulk-delete').props.disabled,false);reset();n=render({count:3,actionCount:2});action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Complete all 2 activities for today');assert.equal(action.props.disabled,false);action.props.onClick();assert.equal(calls,1);reset();n=render({completed:true,count:2,onAdd:undefined,onSelect:undefined,onDeleteAll:undefined});action=n.find(x=>x.type==='button'&&x.props['aria-label']==='Undo all 2 completed activities for today');assert.equal(action.props.disabled,false);console.log('Bulk menu availability and action counts passed');
