@@ -400,3 +400,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .welcome-panel.welcome-select .welcome-choice .starter-icon{grid-column:1!important;grid-row:1!important}
 :root[data-theme] .welcome-panel.welcome-select .welcome-choice .starter-name{grid-column:2!important;grid-row:1!important}
 :root[data-theme] .welcome-panel.welcome-select .welcome-choice .welcome-choice-mark{grid-column:3!important;grid-row:1!important}
+/* Active state colors the icon itself, with no additional circular fill. */
+:root[data-theme] .liquid-navigation .nav.active .svg-icon{width:24px!important;height:24px!important;padding:0!important;background:transparent!important;color:var(--liquid-brand)!important;box-shadow:none!important}
+:root[data-theme] .liquid-navigation .nav.active .svg-icon svg{width:24px!important;height:24px!important}
