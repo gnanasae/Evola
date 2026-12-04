@@ -379,3 +379,14 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 .challenge-mode .challenge-delete{display:block;margin:8px 0 0 auto;min-height:36px;padding:4px 6px;border:0;background:transparent;color:var(--theme-muted);font:inherit;font-size:var(--text-caption)}
 .challenge-mode .challenge-form input{max-width:none}.challenge-mode .challenge-form label{border:0;min-height:0;align-items:stretch}.challenge-mode .challenge-form-actions button[type=submit]{margin-top:0}
+/* Welcome selection: simple aligned rows with distinct selected and existing states. */
+:root[data-theme] .welcome-select .starter-catalog,:root[data-theme] .welcome-select .starter-custom-cards{gap:2px}
+:root[data-theme] .welcome-select .starter-section-head:has(.welcome-selection-count){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-theme] .welcome-select .welcome-choice{position:relative;box-sizing:border-box;display:grid!important;grid-template-columns:24px minmax(0,1fr) 28px;align-items:center;gap:12px!important;min-height:50px!important;padding:8px 12px!important;border:1px solid transparent!important;border-radius:var(--evola-item-radius,10px)!important;background:transparent!important;box-shadow:none!important}
+:root[data-theme] .welcome-select .welcome-choice:not(.is-added):has(input:checked){background:var(--theme-soft)!important}
+:root[data-theme] .welcome-select .welcome-choice .starter-icon{display:grid;place-items:center;width:24px;height:24px;background:transparent!important}
+:root[data-theme] .welcome-select .welcome-choice .starter-name{min-width:0;overflow-wrap:anywhere}
+:root[data-theme] .welcome-select .welcome-choice input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+:root[data-theme] .welcome-select .welcome-choice-mark{justify-self:center;color:var(--theme-accent);font-size:20px;line-height:1}
+:root[data-theme] .welcome-select .welcome-choice.is-added .welcome-choice-mark{color:var(--theme-muted);font-size:15px}
+:root[data-theme] .welcome-select .welcome-choice:has(input:focus-visible){outline:2px solid var(--theme-accent);outline-offset:-2px}
