@@ -135,8 +135,8 @@ assert.ok(!markup.includes('completed-undo'),'No extra Undo chrome');
 assert.ok(markup.includes('floating-actions'),'Floating action menus');
 assert.ok(markup.includes('Hold briefly'),'Long press instructions');
 assert.ok(markup.includes('Complete all'),'Bulk complete is available on Home');
-assert.ok(markup.includes('home-left-count'),'Remaining count stays visible');
-assert.ok(markup.includes('home-completed-count'),'Completed count stays visible even at zero');
+assert.ok(markup.includes('home-tab-count'),'Remaining count stays visible');
+assert.ok(markup.includes('home-tab-completed'),'Completed count stays visible even at zero');
 assert.ok(markup.includes('aria-label="Activity actions"'));assert.ok(markup.includes('aria-haspopup="dialog"'));
 assert.ok(!markup.includes('home-undo-all'),'Bulk Undo is inside a popover');
 const bulkDay='2026-11-19',bulk=d.initialState('2026-11-01');bulk.habits[1].paused=true;bulk.habits[2].skips=[bulkDay];bulk.records={'2026-11-18':{'1':true},[bulkDay]:{'2':true,'3':true}};
@@ -191,8 +191,8 @@ assert.ok(!markup.includes("completed-card"),"No separate heavy Completed card")
 const completedFixture=fixture();completedFixture.records[d.iso(d.todayDate())]={'1':true};
 globalThis.localStorage={getItem:key=>key==='evola_v1'?JSON.stringify(completedFixture):'yes'};
 const completedMarkup=renderToStaticMarkup(React.createElement(AppProvider,null,React.createElement(Home,{onEdit(){},onAdd(){}})));
-assert.ok(completedMarkup.includes('class="home-completed-list"'),'Completed dropdown exists when there are completions');
-assert.ok(!completedMarkup.includes('class="home-completed-list" open'),'Completed dropdown starts closed');
+assert.ok(completedMarkup.includes('id="home-tab-completed"'),'Completed tab exists when there are completions');
+assert.match(completedMarkup,/id="home-tab-completed"[^>]*aria-selected="false"/,'Activities is selected initially');
 assert.ok(completedMarkup.includes('Undo completion of Water'),'Completed cards can be restored');
 console.log("Completion preferences: legacy defaults, invalid normalization, fill preference persistence and single-list Home passed.");
 
@@ -257,8 +257,8 @@ assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSetting
 
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardShape:'full'}}).settings.cardShape,'standard','Retired Full curve migrates to Standard curve');
 
-assert.ok(completedMarkup.includes('home-pending-toggle'),'Your activities has a fixed dropdown trigger');
-assert.ok(completedMarkup.includes('id="pendingActivities" hidden'),'Your activities does not expand itself');
+assert.ok(completedMarkup.includes('role="tablist" aria-label="Activity status"'),'Home uses accessible status tabs');
+assert.match(completedMarkup,/id="completedActivities"[^>]*hidden/, 'Completed panel starts hidden');
 assert.ok(completedMarkup.includes('aria-controls="pendingActivities"'));
 assert.ok(completedMarkup.includes('aria-controls="completedActivities"'));
 
