@@ -403,3 +403,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Active state colors the icon itself, with no additional circular fill. */
 :root[data-theme] .liquid-navigation .nav.active .svg-icon{width:24px!important;height:24px!important;padding:0!important;background:transparent!important;color:var(--liquid-brand)!important;box-shadow:none!important}
 :root[data-theme] .liquid-navigation .nav.active .svg-icon svg{width:24px!important;height:24px!important}
+/* Calendar selection and keyboard focus stay aligned to the rounded cell edge. */
+:root[data-theme] .refined-rhythm .cal .date:is(.selected,.range-selected){outline-offset:-2px!important}
+:root[data-theme] .refined-rhythm .cal .date:focus-visible{outline:2px solid var(--theme-accent)!important;outline-offset:-2px!important}
+:root[data-theme] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline-offset:-2px!important}
+/* Calendar cells share their rounded boundary for both selection and focus. */
+:root[data-theme] .refined-rhythm .cal .date:is(.selected,.range-selected,:focus-visible){border-radius:var(--evola-item-radius,10px)!important}
