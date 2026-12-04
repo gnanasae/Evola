@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir} from 'node:fs/promises';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+
+await mkdir('.test-build',{recursive:true});
+await build({entryPoints:['src/AdvancedProgress.tsx'],bundle:true,platform:'node',format:'esm',packages:'external',outfile:'.test-build/advanced-progress.mjs'});
+const {AdvancedProgress}=await import('../.test-build/advanced-progress.mjs');
+const habit={id:1,name:'Morning walk',icon:'footprints',days:[1,1,1,1,1,1,1],paused:false,created:'2026-12-01'};
+const data={habits:[habit],records:{'2026-12-01':{'1':true}},settings:{},skips:{},challenges:[{id:2,name:'Test challenge',goal:5}]};
+const props={data,start:new Date(2026,11,1),end:new Date(2026,11,7),today:new Date(2026,11,2),period:'week',onMove(){},onToday(){},showToday:false};
+const html=renderToStaticMarkup(React.createElement(AdvancedProgress,props));
+assert.match(html,/By activity/);
+assert.match(html,/Morning walk/);
+assert.match(html,/1 \/ 2/);
+assert.match(html,/aria-valuenow="1"/);
+assert.match(html,/aria-valuemax="2"/);
+assert.doesNotMatch(html,/Completion trend|Test challenge|<h2>Challenges/);
+assert.match(html,/Previous week/);
+assert.match(renderToStaticMarkup(React.createElement(AdvancedProgress,{...props,data:{...data,habits:[]}})),/No activities scheduled in this period yet/);
+console.log('Advanced progress shows only the activity breakdown with accessible counts and an empty state');

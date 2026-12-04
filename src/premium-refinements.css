@@ -561,3 +561,16 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-row:first-child{border-radius:var(--evola-card-radius,14px) var(--evola-card-radius,14px) 0 0}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-row:last-child{border-radius:0 0 var(--evola-card-radius,14px) var(--evola-card-radius,14px)}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-row input:focus-visible{outline:none!important}
+
+/* Activity breakdown: compact rows that follow the current theme. */
+.advanced-progress .advanced-chart-card{padding:18px}
+.advanced-progress .advanced-breakdown{gap:0;margin-top:10px}
+.advanced-progress .advanced-activity{padding:14px 0}
+.advanced-progress .advanced-activity+.advanced-activity{border-top:1px solid var(--theme-line)}
+.advanced-progress .advanced-activity-heading{display:flex;align-items:center;gap:10px;font-size:var(--text-body)}
+.advanced-progress .advanced-activity-heading .advanced-activity-icon{display:flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;color:var(--activity-ink,var(--theme-accent))}
+.advanced-progress .advanced-activity-icon svg{width:21px;height:21px}
+.advanced-progress .advanced-activity-heading .advanced-activity-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.advanced-progress .advanced-activity-heading .advanced-activity-count{flex:none;color:var(--theme-muted);font-size:var(--text-caption);white-space:nowrap;font-variant-numeric:tabular-nums}
+.advanced-progress .advanced-activity-track{margin:9px 0 0 34px;height:5px}
+.advanced-progress .advanced-empty{margin-top:16px}
