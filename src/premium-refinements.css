@@ -521,3 +521,14 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .activity-editor .editor-skips>.editor-label{display:block;margin-top:12px}
 .activity-editor .editor-skips>.editor-skip-list{padding-bottom:12px}
 .activity-editor .editor-pause-group{margin-top:12px}
+
+/* Paused activities remain accessible without occupying today's list. */
+.home-paused-link{display:flex;align-items:center;gap:8px;min-height:48px;margin:16px 0 0;padding:0 2px;border:0;background:transparent;color:var(--theme-muted);font:inherit;cursor:pointer}
+.home-paused-link .svg-icon{display:flex;align-items:center}
+.home-paused-link svg{width:16px;height:16px}
+.paused-list{display:grid;gap:8px;margin-top:16px}
+.paused-row{display:flex;align-items:center;min-width:0;gap:8px;padding:0 14px;border:1px solid var(--theme-line);border-radius:var(--evola-card-radius,14px);background:var(--card-role-fill,transparent)}
+.paused-edit{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:56px;padding:8px 0;border:0;background:transparent;color:var(--theme-text);font:inherit;text-align:left}
+.paused-edit>span:last-child{overflow-wrap:anywhere}
+.paused-resume{flex:none;min-height:44px;padding:8px 2px;border:0;background:transparent;color:var(--theme-accent);font:inherit;cursor:pointer}
+.paused-empty{color:var(--theme-muted);margin:12px 2px}
