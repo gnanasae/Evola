@@ -41,7 +41,7 @@
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-name{margin-bottom:20px}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-row{min-height:54px}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-submit{min-height:50px}
-:root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:2px solid var(--theme-accent);outline-offset:1px;border-radius:6px}
+:root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:none;box-shadow:inset 0 0 0 1px var(--theme-accent);border-radius:6px}
 :root[data-theme] .challenge-mode :is(button,summary):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){:root[data-theme] .challenge-mode :is(button,input){transition:none!important}}
 
