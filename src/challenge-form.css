@@ -57,3 +57,11 @@
 .challenge-checkin-done{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:8px;color:var(--theme-muted);font-size:var(--text-label)}.challenge-checkin-done button{min-height:44px;min-width:44px;padding:4px 0 4px 8px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 
 .challenge-create-row .svg-icon,.challenge-create-row .svg-icon svg{width:16px;height:16px;flex:none;color:var(--theme-muted);pointer-events:none}
+/* Compact spacing while preserving full-size touch targets. */
+:root[data-theme] .challenge-mode .challenge-card{padding:12px 14px}
+:root[data-theme] .challenge-mode .challenge-card strong{margin-top:0;font-size:20px}
+:root[data-theme] .challenge-mode .challenge-card p{margin:3px 0 7px}
+:root[data-theme] .challenge-mode .challenge-progress-label{margin:0 0 4px}
+:root[data-theme] .challenge-mode .challenge-track{margin:0}
+:root[data-theme] .challenge-mode .challenge-checkin{margin-top:8px}
+:root[data-theme] .challenge-mode .challenge-checkin-done{margin-top:3px}
