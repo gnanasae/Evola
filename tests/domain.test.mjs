@@ -215,7 +215,8 @@ assert.equal(d.saveHabit(customState,{...customState.habits[0],name:'My revised 
 assert.ok(validateState(editedPreset));
 console.log('Preset name protection and custom name editing passed.');
 
-const {sheetGestureResult}=await import('../.test-build/sheet-gesture.js');
+const {sheetGestureResult,sheetContentGesture}=await import('../.test-build/sheet-gesture.js');
+assert.equal(sheetContentGesture(0,5,0),'wait');assert.equal(sheetContentGesture(2,25,0),'drag');assert.equal(sheetContentGesture(2,25,10),'scroll');assert.equal(sheetContentGesture(25,2,0),'scroll');assert.equal(sheetContentGesture(0,-25,0),'scroll');
 assert.equal(sheetGestureResult(-80,250,false),'expand');
 assert.equal(sheetGestureResult(100,250,false),'dismiss');
 assert.equal(sheetGestureResult(100,250,true),'collapse');

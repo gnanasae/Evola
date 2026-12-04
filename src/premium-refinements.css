@@ -422,3 +422,10 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .choice-sheet-actions{position:sticky;bottom:0;padding:14px 0 4px;background:var(--theme-page)}
 .choice-sheet-actions .fullbtn{width:100%;margin:0}
 .settings-icon-save{display:flex;justify-content:flex-end;padding:0 14px 14px}
+
+/* Sheet options use one rounded, inset focus boundary. */
+:root[data-theme] .settings-sheet-options.icon-style-options{gap:4px}
+:root[data-theme] .settings-sheet-options.icon-style-options button{border:1px solid transparent;border-radius:10px;box-sizing:border-box}
+:root[data-theme] .settings-sheet-options.icon-style-options button:last-child{border-bottom:1px solid transparent}
+:root[data-theme] .settings-sheet-options button:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
+:root[data-theme] .settings-sheet-options.icon-style-options button[aria-pressed=true]:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
