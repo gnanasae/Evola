@@ -17,10 +17,9 @@ function nodes(node){if(!node||typeof node!=='object')return [];const children=n
 function find(tree,predicate){const result=nodes(tree).find(predicate);assert.ok(result,'Required control is present');return result;}
 let tree=render();find(tree,n=>n.type==='button'&&n.props.children==='＋ New').props.onClick();tree=render();
 find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.onChange({target:{value:'Read'}});tree=render();
-find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-row challenge-goal-choice').props.onClick();tree=render();
 find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.onChange({target:{value:''}});tree=render();
 assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.value,'','Clearing duration stays empty');
-assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Goal in days').props.value,'7','Clearing duration does not change the custom goal');
+assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Goal in days').props.value,'5','Clearing duration does not change the goal');
 find(tree,n=>n.type==='form').props.onSubmit({preventDefault(){}});tree=render();assert.match(find(tree,n=>n.props.role==='alert').props.children,/goal within/i);
 find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();
 let confirm=find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?');confirm.props.onCancel();tree=render();

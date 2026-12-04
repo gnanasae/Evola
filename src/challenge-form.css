@@ -41,7 +41,7 @@
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-name{margin-bottom:20px}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-row{min-height:54px}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-submit{min-height:50px}
-:root[data-theme] .challenge-mode .challenge-create .challenge-date-value:focus-within{outline:2px solid var(--theme-accent);outline-offset:1px;border-radius:6px}
+:root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:2px solid var(--theme-accent);outline-offset:1px;border-radius:6px}
 :root[data-theme] .challenge-mode :is(button,summary):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){:root[data-theme] .challenge-mode :is(button,input){transition:none!important}}
 
@@ -74,5 +74,3 @@
 /* Keep one focus indicator around the numeric value rather than two. */
 :root[data-theme] .challenge-mode .challenge-create .challenge-number-value input:focus,
 :root[data-theme] .challenge-mode .challenge-create .challenge-number-value input:focus-visible{outline:none!important;box-shadow:none!important}
-:root[data-theme] .challenge-mode .challenge-create .challenge-goal-choice{width:100%;background:transparent;text-align:left;font:inherit;cursor:pointer}
-:root[data-theme] .challenge-mode .challenge-create .challenge-goal-choice>span:last-child{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--theme-muted);font-size:var(--text-label)}
