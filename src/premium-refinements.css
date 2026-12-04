@@ -432,3 +432,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* The selected option keeps its border after touch focus moves away. */
 :root[data-theme] .settings-sheet-options button[aria-pressed=true]{border-color:var(--theme-accent)!important;box-shadow:inset 0 0 0 1px var(--theme-accent)!important}
 :root[data-theme] .settings-sheet-options.icon-style-options button[aria-pressed=true]{border-color:var(--theme-accent)!important;box-shadow:inset 0 0 0 1px var(--theme-accent)!important}
+/* Selection and focus indicators change instantly throughout the app. */
+:root[data-theme] :is([aria-pressed],[aria-selected],.settings-sheet-options button,.settings-link,.welcome-choice,.library-choice,.refined-rhythm .cal .date,.liquid-navigation .nav,.liquid-navigation .nav .svg-icon){transition:none!important}
+.liquid-tab-indicator,.liquid-tab-indicator::before{transition:none!important}
+:root[data-theme] :is(button,input,select,textarea,summary,[tabindex]):focus-visible{transition:none!important}
