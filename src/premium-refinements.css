@@ -532,3 +532,32 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .paused-edit>span:last-child{overflow-wrap:anywhere}
 .paused-resume{flex:none;min-height:44px;padding:8px 2px;border:0;background:transparent;color:var(--theme-accent);font:inherit;cursor:pointer}
 .paused-empty{color:var(--theme-muted);margin:12px 2px}
+
+/* Native date/time inputs cover their row. Put keyboard focus on that row's
+   edge rather than drawing a rectangular outline over a rounded group. */
+:root[data-theme] .picker-row:focus-within{outline:none}
+:root[data-theme] .picker-row input:is([type=date],[type=time]):focus-visible{outline:none!important}
+:root[data-theme] .picker-row:has(input:is([type=date],[type=time]):focus-visible){outline:none;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
+:root[data-theme] :is(.editor-schedule-rows,.editor-reminder-group,.notification-reminder-item)>.picker-row:first-child{border-radius:var(--evola-card-radius,12px) var(--evola-card-radius,12px) 0 0}
+:root[data-theme] :is(.editor-schedule-rows,.editor-reminder-group,.notification-reminder-item)>.picker-row:last-child{border-radius:0 0 var(--evola-card-radius,12px) var(--evola-card-radius,12px)}
+:root[data-theme] :is(.editor-schedule-rows,.editor-reminder-group,.notification-reminder-item)>.picker-row:only-child{border-radius:var(--evola-card-radius,12px)}
+
+/* One visible focus boundary per control, without a second parent outline. */
+:root[data-theme] .add-library .library-choice:focus-within,
+:root[data-theme] .welcome-panel .welcome-choice:focus-within{outline:none}
+:root[data-theme] .welcome-select .welcome-choice:has(input:focus-visible){outline:none;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
+:root[data-theme] .editor-name:focus-within{outline:none;border-color:var(--theme-accent)!important;box-shadow:inset 0 0 0 1px var(--theme-accent)!important}
+:root[data-theme] .settings-sheet-options button[aria-pressed=true],
+:root[data-theme] .settings-sheet-options.icon-style-options button[aria-pressed=true]{box-shadow:none!important}
+:root[data-theme] .settings-sheet-options button[aria-pressed=true]:focus-visible,
+:root[data-theme] .settings-sheet-options.icon-style-options button[aria-pressed=true]:focus-visible{border-color:transparent!important;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
+:root[data-theme] .settings-group>.settings-link:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
+:root[data-theme] .settings-group>.settings-link:first-child{border-radius:var(--evola-card-radius,12px) var(--evola-card-radius,12px) 0 0}
+:root[data-theme] .settings-group>.settings-link:last-child{border-radius:0 0 var(--evola-card-radius,12px) var(--evola-card-radius,12px)}
+:root[data-theme] .settings-group>.settings-link:only-child{border-radius:var(--evola-card-radius,12px)}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-name:focus-within{box-shadow:inset 0 0 0 1px var(--theme-accent)}
+:root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:none;box-shadow:none}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row:has(input:focus-visible){box-shadow:inset 0 0 0 2px var(--theme-accent)}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row:first-child{border-radius:var(--evola-card-radius,14px) var(--evola-card-radius,14px) 0 0}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row:last-child{border-radius:0 0 var(--evola-card-radius,14px) var(--evola-card-radius,14px)}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row input:focus-visible{outline:none!important}
