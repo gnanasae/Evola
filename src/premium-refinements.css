@@ -111,10 +111,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-list-viewport{overscroll-behavior-y:auto!important}
 .home-list-viewport::after{content:'';display:block;height:1px;min-height:1px;pointer-events:none}
 
-/* A short routine still needs a real, native scroll range on iOS so a swipe
-   receives boundary feedback rather than feeling inert. This applies only to
-   short lists and adds just two pixels of invisible overscroll room. */
-.home-stream.is-short-routine .home-list-viewport>.today-list:not([hidden]){min-height:calc(100% + 2px)}
+/* Let Completed follow short activity lists without an artificial gap. */
+.home-list-viewport .home-empty-add{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;min-height:44px;padding:0;border:0;background:transparent;color:var(--theme-accent);font:inherit;cursor:pointer}
+.home-list-viewport .home-empty-add .svg-icon{width:18px;height:18px}
 
 /* Home is intentionally line-free above the content; this also neutralises
    stale card-style borders after a theme is changed. */
