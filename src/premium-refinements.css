@@ -390,3 +390,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .welcome-select .welcome-choice-mark{justify-self:center;color:var(--theme-accent);font-size:20px;line-height:1}
 :root[data-theme] .welcome-select .welcome-choice.is-added .welcome-choice-mark{color:var(--theme-muted);font-size:15px}
 :root[data-theme] .welcome-select .welcome-choice:has(input:focus-visible){outline:2px solid var(--theme-accent);outline-offset:-2px}
+/* Draw focus against each control's edge while keeping keyboard focus visible. */
+:root[data-theme] :is(button,input,select,textarea,summary,[tabindex]):focus{outline-offset:-2px!important}
+:root[data-theme] :is(.editor-name,.notification-time-value,.challenge-date-value,.challenge-number-value):focus-within{outline-offset:-2px!important}
