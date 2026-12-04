@@ -393,3 +393,10 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 /* Draw focus against each control's edge while keeping keyboard focus visible. */
 :root[data-theme] :is(button,input,select,textarea,summary,[tabindex]):focus{outline-offset:-2px!important}
 :root[data-theme] :is(.editor-name,.notification-time-value,.challenge-date-value,.challenge-number-value):focus-within{outline-offset:-2px!important}
+/* Welcome choices stay aligned and unhighlighted in every card style. */
+:root[data-theme][data-card-style] .welcome-panel.welcome-select .welcome-choice,
+:root[data-theme][data-card-style] .welcome-panel.welcome-select .welcome-choice:has(input:checked),
+:root[data-theme][data-card-style] .welcome-panel.welcome-select .welcome-choice.is-added{grid-template-columns:24px minmax(0,1fr) 28px!important;grid-template-rows:auto!important;align-items:center!important;min-height:50px!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-theme] .welcome-panel.welcome-select .welcome-choice .starter-icon{grid-column:1!important;grid-row:1!important}
+:root[data-theme] .welcome-panel.welcome-select .welcome-choice .starter-name{grid-column:2!important;grid-row:1!important}
+:root[data-theme] .welcome-panel.welcome-select .welcome-choice .welcome-choice-mark{grid-column:3!important;grid-row:1!important}
