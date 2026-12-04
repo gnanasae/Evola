@@ -484,7 +484,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .home-tabs{flex:0 1 auto;max-width:calc(100% - 48px);min-height:46px;gap:0;padding:4px;box-sizing:border-box;border-radius:14px;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page))}
 :root[data-theme] .home-tabs-header>.home-more-action{margin-left:auto}
 :root[data-theme] .home-tabs .home-tab{min-height:38px;padding:6px 10px;border-radius:10px;color:var(--theme-muted)}
-:root[data-theme] .home-tabs .home-tab[aria-selected=true]{background:color-mix(in srgb,var(--theme-surface) 94%,var(--theme-accent));color:var(--theme-accent)}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true]{background:color-mix(in srgb,var(--theme-page) 94%,white);color:var(--theme-accent)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]) .home-tabs .home-tab[aria-selected=true]{background:color-mix(in srgb,var(--theme-page) 80%,var(--theme-text));color:var(--theme-accent)}
 :root[data-theme] .home-tabs .home-tab[aria-selected=true]::after{content:none}
-:root[data-theme] .home-tabs .home-tab-count{background:transparent}
-:root[data-theme] .home-tabs .home-tab[aria-selected=true] .home-tab-count{background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page))}
+:root[data-theme] .home-tabs .home-tab-count{background:transparent;color:var(--theme-muted)}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true] .home-tab-count{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page));color:var(--theme-accent)}
