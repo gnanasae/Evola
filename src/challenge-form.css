@@ -44,3 +44,16 @@
 :root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:2px solid var(--theme-accent);outline-offset:1px;border-radius:6px}
 :root[data-theme] .challenge-mode :is(button,summary):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){:root[data-theme] .challenge-mode :is(button,input){transition:none!important}}
+
+/* Compact card details and a dedicated, accessible options control. */
+:root[data-theme] .challenge-mode .challenge-card{padding:14px 16px;overflow:visible}
+:root[data-theme] .challenge-mode .challenge-card-top{display:flex;align-items:center;gap:8px}
+:root[data-theme] .challenge-mode .challenge-card-top>span:nth-child(2){margin-left:auto}
+:root[data-theme] .challenge-mode .challenge-card h2{margin:6px 0 0}
+:root[data-theme] .challenge-mode .challenge-card p{margin:3px 0 10px}
+:root[data-theme] .challenge-mode .challenge-progress-label{margin-bottom:5px}
+:root[data-theme] .challenge-mode .challenge-checkin{min-height:44px;margin-top:12px}
+.challenge-card-menu{position:relative;flex:none}.challenge-card-menu summary{display:grid;place-items:center;width:44px;height:44px;margin:-8px -8px -8px 0;list-style:none;cursor:pointer;color:var(--theme-muted);border-radius:8px}.challenge-card-menu summary::-webkit-details-marker{display:none}.challenge-card-menu summary .svg-icon,.challenge-card-menu summary svg{width:20px;height:20px}.challenge-card-menu[open]{z-index:4}.challenge-card-menu-popover{position:absolute;right:0;top:calc(100% + 4px);min-width:160px;padding:5px;border:1px solid var(--theme-line);border-radius:12px;background:var(--theme-surface);box-shadow:0 4px 16px #0003}.challenge-card-menu-popover button{min-height:44px;width:100%;padding:8px 10px;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--theme-text);font:inherit;font-size:var(--text-label)}
+.challenge-checkin-done{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:8px;color:var(--theme-muted);font-size:var(--text-label)}.challenge-checkin-done button{min-height:44px;min-width:44px;padding:4px 0 4px 8px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
+
+.challenge-create-row .svg-icon,.challenge-create-row .svg-icon svg{width:16px;height:16px;flex:none;color:var(--theme-muted);pointer-events:none}
