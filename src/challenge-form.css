@@ -20,3 +20,27 @@
 /* Draw the name field focus on its rounded container, not on the clipped input. */
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-name:focus-within{border-color:var(--theme-accent);box-shadow:0 0 0 1px var(--theme-accent)}
 :root[data-theme] .challenge-mode .challenge-create .challenge-create-name input:focus-visible{outline:none!important}
+
+/* Keep Challenge mode compact and consistent with the app's grouped rows. */
+:root[data-theme] .challenge-mode .challenge-heading{margin:12px 0 10px;gap:12px}
+:root[data-theme] .challenge-mode .challenge-heading h2{font-size:var(--text-body);font-weight:500}
+:root[data-theme] .challenge-mode .challenge-heading button{padding:0 2px;font-size:var(--text-label)}
+:root[data-theme] .challenge-mode .challenge-list{gap:10px}
+:root[data-theme] .challenge-mode .challenge-card{padding:16px;border-radius:var(--evola-card-radius,14px);background:var(--theme-surface);border:1px solid var(--theme-line);box-shadow:none}
+:root[data-theme] .challenge-mode .challenge-card-top{gap:8px;letter-spacing:.035em;line-height:1.35}
+:root[data-theme] .challenge-mode .challenge-card-top span:last-child{text-align:right;letter-spacing:0;text-transform:none}
+:root[data-theme] .challenge-mode .challenge-card h2{margin:12px 0 0;line-height:1.4}
+:root[data-theme] .challenge-mode .challenge-card p{line-height:1.45;margin:4px 0 14px}
+:root[data-theme] .challenge-mode .challenge-progress-label{margin-bottom:8px}
+:root[data-theme] .challenge-mode .challenge-track{overflow:hidden;border-radius:999px;height:5px;background:var(--theme-line)}
+:root[data-theme] .challenge-mode .challenge-track span{display:block;height:100%;border-radius:inherit;background:var(--theme-accent)}
+:root[data-theme] .challenge-mode .challenge-checkin{box-sizing:border-box;min-height:48px;margin-top:15px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:var(--theme-soft);color:var(--theme-text);font-size:var(--text-label)}
+:root[data-theme] .challenge-mode .challenge-delete{min-width:44px;min-height:44px;padding:8px 4px;color:var(--theme-muted)}
+:root[data-theme] .challenge-mode .challenge-empty{padding:24px 18px;border-radius:var(--evola-card-radius,14px);text-align:center;background:var(--theme-surface);border:1px solid var(--theme-line)}
+:root[data-theme] .challenge-mode .challenge-empty p{max-width:27ch;margin:8px auto 16px;color:var(--theme-muted);line-height:1.45}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-name{margin-bottom:20px}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row{min-height:54px}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-submit{min-height:50px}
+:root[data-theme] .challenge-mode .challenge-create :is(.challenge-date-value,.challenge-number-value):focus-within{outline:2px solid var(--theme-accent);outline-offset:1px;border-radius:6px}
+:root[data-theme] .challenge-mode :is(button,summary):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){:root[data-theme] .challenge-mode :is(button,input){transition:none!important}}

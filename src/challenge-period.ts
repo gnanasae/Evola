@@ -1,2 +1,4 @@
+import {addDays,dateFrom,iso} from './domain';
 import type {Challenge} from './domain';
-export function challengePeriodRows(challenges:Challenge[],start:string,end:string,today:string){return challenges.map(c=>({id:c.id,name:c.name??'Challenge',count:(c.checkins??[]).filter(d=>d>=start&&d<=end&&d<=today).length})).filter(c=>c.count>0);}
+// Count a check-in at most once per day and only within the challenge's own window.
+export function challengePeriodRows(challenges:Challenge[],start:string,end:string,today:string){return challenges.map(c=>{const challengeEnd=iso(addDays(dateFrom(c.start),c.days-1));const count=new Set((c.checkins??[]).filter(d=>d>=c.start&&d<=challengeEnd&&d>=start&&d<=end&&d<=today)).size;return {id:c.id,name:c.name??'Challenge',count};}).filter(c=>c.count>0);}
