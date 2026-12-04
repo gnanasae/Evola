@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/pin-react.mjs',`let s=[],i=0;export function begin(){i=0}export function reset(){s=[];i=0}export function useState(v){const n=i++;if(!(n in s))s[n]=typeof v==='function'?v():v;return [s[n],x=>s[n]=typeof x==='function'?x(s[n]):x]}export function useRef(v){i++;return {current:v}}export function useEffect(){}`);
+await writeFile('.test-build/pin-jsx.mjs',`export function jsx(type,props,key){return {type,props:props||{},key}}export const jsxs=jsx;export const Fragment='fragment'`);
+await writeFile('.test-build/pin-ui.mjs',`export const Icon='Icon'`);
+const m={react:'pin-react.mjs','react/jsx-runtime':'pin-jsx.mjs','./ui':'pin-ui.mjs'};
+await build({entryPoints:['src/AppLock.tsx'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/pin-settings-test.js',plugins:[{name:'stubs',setup(b){b.onResolve({filter:/^(react|react\/jsx-runtime|\.\/ui)$/},a=>({path:pathToFileURL(resolve('.test-build',m[a.path])).href,external:true}))}}]});
+let saved=null;globalThis.localStorage={getItem:()=>saved};const {LockSettings}=await import('../.test-build/pin-settings-test.js');const {begin,reset}=await import('../.test-build/pin-react.mjs');function nodes(n){if(!n||typeof n!=='object')return [];const c=n.props?.children;return [n,...(Array.isArray(c)?c.flatMap(nodes):nodes(c))]}function render(){begin();return nodes(LockSettings())}
+let n=render(),rows=n.filter(x=>x.type==='button'&&x.props.className==='settings-link');assert.equal(rows.length,1);assert.equal(nodes(rows[0]).find(x=>x.props?.className==='settings-link-value').props.children,'Off');assert.ok(nodes(rows[0]).some(x=>x.props?.className==='svg-icon'));assert.ok(nodes(rows[0]).some(x=>x.type==='svg')); rows[0].props.onClick();n=render();assert.equal(n.find(x=>typeof x.type==='function').props.mode,'setup');reset();saved=JSON.stringify({salt:Array(16).fill(1),hash:Array(32).fill(2),kind:'pin'});n=render();rows=n.filter(x=>x.type==='button'&&x.props.className==='settings-link');assert.equal(rows.length,1);assert.equal(nodes(rows[0]).find(x=>x.props?.className==='settings-link-value').props.children,'On');rows[0].props.onClick();n=render();let form=n.find(x=>typeof x.type==='function');assert.equal(form.props.mode,'change');form.props.onRemove();n=render();assert.equal(n.find(x=>typeof x.type==='function').props.mode,'remove');console.log('App PIN single row, state, setup, change and turn-off navigation passed');
