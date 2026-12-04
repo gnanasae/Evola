@@ -480,3 +480,11 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-selection-box{display:grid;place-items:center;width:25px;height:25px;box-sizing:border-box;border:1px solid var(--theme-control-border);border-radius:7px;background:var(--theme-page);color:transparent}
 .home-multi-select[aria-checked=true] .home-selection-box{border-color:var(--theme-accent);background:var(--theme-accent);color:var(--theme-on-accent)}
 .home-multi-select .home-selection-box .svg-icon{width:16px;height:16px}.home-multi-select:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-3px}
+/* Segmented Home tabs, using the current theme for both surfaces. */
+:root[data-theme] .home-tabs{flex:0 1 auto;max-width:calc(100% - 48px);min-height:46px;gap:0;padding:4px;box-sizing:border-box;border-radius:14px;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page))}
+:root[data-theme] .home-tabs-header>.home-more-action{margin-left:auto}
+:root[data-theme] .home-tabs .home-tab{min-height:38px;padding:6px 10px;border-radius:10px;color:var(--theme-muted)}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true]{background:color-mix(in srgb,var(--theme-surface) 94%,var(--theme-accent));color:var(--theme-accent)}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true]::after{content:none}
+:root[data-theme] .home-tabs .home-tab-count{background:transparent}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true] .home-tab-count{background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page))}
