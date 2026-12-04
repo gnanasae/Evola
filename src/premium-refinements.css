@@ -417,3 +417,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .refined-rhythm .cal .date.future:is(.selected,.range-selected,:focus-visible) .upcoming-outline{visibility:hidden}
 /* A focused selected option uses the same edge for selection and focus. */
 :root[data-theme] .settings-sheet-options button[aria-pressed=true]:focus-visible{border-color:var(--theme-accent)!important;outline:none!important;box-shadow:inset 0 0 0 1px var(--theme-accent)!important}
+/* Keep the remove action content-sized so long activity names retain room. */
+:root[data-theme] .welcome-panel.welcome-select .welcome-selected li button{width:auto!important;max-width:45%;white-space:nowrap}
+:root[data-theme] .welcome-panel.welcome-select .welcome-selected li>span{flex:1 1 auto;min-width:0;overflow-wrap:normal;word-break:normal}
