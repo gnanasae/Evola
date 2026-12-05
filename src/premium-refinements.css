@@ -657,3 +657,12 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .evola-confirm .challenge-manage-error{margin-top:10px;color:var(--theme-error)}
 .challenge-card-menu-popover{max-height:min(70dvh,360px);overflow-y:auto;overscroll-behavior:contain}
 :root[data-theme] .challenge-mode .challenge-compact-top h2{margin:0}
+
+/* Keep progress controls usable at narrow widths and larger text sizes. */
+.progress-page-header{min-width:0}
+.progress-page-header .progress-period-tabs{min-width:0;overflow-x:auto;scrollbar-width:none;flex:1}
+.progress-page-header .progress-period-tabs::-webkit-scrollbar{display:none}
+.progress-page-header .progress-period-tabs button{flex:none;white-space:nowrap}
+.progress-advanced-toggle{flex:none;min-height:44px}
+.calendar-date-entry[hidden]{display:none}
+.progress-upcoming-label{color:var(--theme-muted);font-size:var(--text-small, .875rem)}

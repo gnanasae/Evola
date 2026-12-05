@@ -34,3 +34,27 @@ export function shiftProgressDate(date:Date,period:Period,delta:number){
   target.setDate(Math.min(date.getDate(),new Date(target.getFullYear(),target.getMonth()+1,0,12).getDate()));
   return target;
 }
+
+/** Today controls are independent: moving the calendar must not change the chart. */
+export function progressTodayStates(selected:string,today:string,mode:'day'|'range',offset:number){
+  const rhythm=mode==='range'||selected!==today;
+  return {rhythm,calendar:rhythm||offset!==0};
+}
+
+/** Keep a historical month in view when the date changes at midnight. */
+export function rolloverCalendarOffset(previous:Date,next:Date,offset:number){
+  return offset===0?0:monthOffset(next,calendarMonth(previous,offset));
+}
+
+export function calendarKeyboardDate(date:Date,key:string,weekStart:'monday'|'sunday',shift=false):Date|null{
+  if(key==='ArrowLeft')return addDays(date,-1);
+  if(key==='ArrowRight')return addDays(date,1);
+  if(key==='ArrowUp')return addDays(date,-7);
+  if(key==='ArrowDown')return addDays(date,7);
+  const day=(date.getDay()+(weekStart==='sunday'?0:6))%7;
+  if(key==='Home')return addDays(date,-day);
+  if(key==='End')return addDays(date,6-day);
+  if(key==='PageUp')return shiftProgressDate(date,shift?'year':'month',-1);
+  if(key==='PageDown')return shiftProgressDate(date,shift?'year':'month',1);
+  return null;
+}

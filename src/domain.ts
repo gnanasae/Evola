@@ -81,7 +81,8 @@ export function range(today:Date,period:Period,offset:number,weekStart:Settings[
 }
 export function totalStats(s:AppState,start:Date,end:Date,today:Date){let total=0,done=0;for(let d=new Date(start);d<=end&&d<=today;d=addDays(d,1)){const st=stats(s,d);total+=st.total;done+=st.done;}return {total,done,rate:total?Math.round(done/total*100):null};}
 export function dayStatus(s:AppState,h:Habit,d:Date,today:Date):DayStatus{return !countedActivity(s,h,d)?'rest':completed(s,h,iso(d))?'completed':iso(d)<iso(today)?'missed':'pending';}
-export function calendarStatus(s:AppState,d:Date,today:Date){if(iso(d)>iso(today))return 'future';const st=stats(s,d);return !st.total?'rest':st.done===st.total?'completed':st.done?'partial':iso(d)===iso(today)?'today':'missed';}
+export function calendarStatusFromStats(st:Pick<Stats,'total'|'done'>,key:string,today:string){return key>today?'future':!st.total?'rest':st.done===st.total?'completed':st.done?'partial':key===today?'today':'missed';}
+export function calendarStatus(s:AppState,d:Date,today:Date){const key=iso(d),todayKey=iso(today);return key>todayKey?'future':calendarStatusFromStats(stats(s,d),key,todayKey);}
 export function markComplete(s:AppState,id:number,key:string,value:boolean,today=iso(todayDate())):AppState{
   const h=s.habits.find(x=>x.id===id);if(key>today||!h||!scheduled(h,dateFrom(key)))return s;
   const challenges=s.challenges?.map(c=>!c.archived&&c.linked&&c.syncCompletion&&c.habitId===id&&key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))?{...c,checkins:value?[...new Set([...(c.checkins??[]),key])]:(c.checkins??[]).filter(day=>day!==key)}:c);

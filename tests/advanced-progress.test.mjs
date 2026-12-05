@@ -16,6 +16,8 @@ assert.match(html,/Morning walk/);
 assert.match(html,/1 \/ 2/);
 assert.match(html,/aria-valuenow="1"/);
 assert.match(html,/aria-valuemax="2"/);
+assert.match(html,/aria-valuetext="1 of 2 completed, 50 percent"/);
+assert.match(html,/aria-label="Return Rhythm to today"/);
 assert.doesNotMatch(html,/Completion trend|Test challenge|<h2>Challenges/);
 assert.match(html,/Previous week/);
 assert.match(renderToStaticMarkup(React.createElement(AdvancedProgress,{...props,data:{...data,habits:[]}})),/No activities scheduled in this period yet/);
