@@ -642,14 +642,16 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-selection-actions .home-selection-all{color:var(--theme-accent)}
 .home-selection-actions>button{min-height:44px}
 @media(max-width:360px){:root[data-theme] .home-tabs-header.is-selecting{flex-wrap:wrap}.home-selection-actions{max-width:100%;flex-wrap:wrap;justify-content:flex-end}}
-.home-bulk-menu{padding:6px;border-radius:14px;background:var(--theme-surface);box-shadow:0 8px 24px color-mix(in srgb,var(--theme-text) 12%,transparent)}
-.home-bulk-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 6px;color:var(--theme-muted);font-size:var(--text-caption);line-height:1.3}
-.home-bulk-heading span:first-child{color:var(--theme-text);font-weight:600}
-.home-bulk-menu>button{min-height:48px;gap:10px;text-align:left}
+.home-bulk-menu{width:max-content;padding:2px;border-radius:12px;background:var(--theme-surface);box-shadow:0 7px 22px color-mix(in srgb,var(--theme-text) 12%,transparent)}
+:root[data-theme] .home-bulk-menu:focus{outline:none!important}
+.home-bulk-menu>button{min-height:44px;gap:7px;padding:6px 8px;text-align:left}
+.home-bulk-menu .svg-icon{width:16px;flex:none}
+.home-bulk-menu svg{width:16px;height:16px}
 .home-bulk-menu>button>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
-.home-bulk-menu .home-bulk-count{display:grid;place-items:center;flex:none;min-width:24px;height:24px;padding:0 5px;border-radius:8px;background:var(--theme-soft);color:var(--theme-muted);font-size:var(--text-caption)}
+.home-bulk-menu .home-bulk-count{display:grid;place-items:center;flex:none;min-width:23px;height:22px;padding:0 4px;border-radius:7px;background:var(--theme-soft);color:var(--theme-muted);font-size:calc(11px * var(--font-scale,1));font-variant-numeric:tabular-nums}
 :root[data-theme] .home-bulk-menu>button:focus-visible{outline:0!important;box-shadow:inset 0 0 0 2px var(--theme-accent)!important}
-.home-bulk-menu>.home-bulk-delete .home-bulk-count{color:inherit}
+.home-bulk-menu>.home-bulk-delete{border-radius:0 0 8px 8px;margin-top:1px;padding-top:7px}
+.home-bulk-menu>.home-bulk-delete .home-bulk-count{background:color-mix(in srgb,var(--theme-danger,#b84b59) 10%,var(--theme-surface));color:inherit}
 .challenge-manage-field{display:grid;gap:8px;color:var(--theme-muted);font-size:var(--text-label)}
 .challenge-manage-field input{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:var(--theme-page);color:var(--theme-text);font:inherit}
 .evola-confirm .challenge-manage-error{margin-top:10px;color:var(--theme-error)}

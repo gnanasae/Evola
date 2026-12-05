@@ -31,9 +31,11 @@ assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-bulk-delete'
 
 reset();let selectionKeyboard=null;n=render({count:3,actionCount:1,selectCount:1,onSelect:keyboard=>selectionKeyboard=keyboard});
 assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action').props['aria-controls'],'test-home-menu');
-assert.ok(n.some(x=>x.props?.className==='home-bulk-heading'&&JSON.stringify(x.props.children).includes('Activities')));
+assert.ok(!n.some(x=>x.props?.className==='home-bulk-heading'),'The compact menu does not repeat the tab heading');
 assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']==='Complete all 1 activity for today'),'The action uses singular wording');
 assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']==='Delete all 3 activities'),'The destructive action exposes its full count');
+assert.deepEqual(n.filter(x=>x.props?.className==='home-bulk-count').map(x=>x.props.children),[1,3],'Complete and delete counts have separate badges');
+assert.ok(n.some(x=>x.type==='span'&&x.props.children==='Delete all'),'The visual label stays compact');
 assert.ok(n.some(x=>x.type==='Icon'&&x.props.name==='check-check'));assert.ok(n.some(x=>x.type==='Icon'&&x.props.name==='list-checks'));
 n.find(x=>x.type==='button'&&Array.isArray(x.props.children)&&x.props.children.at(-1)?.props?.children==='Select activities').props.onClick({detail:0});assert.equal(selectionKeyboard,true,'Keyboard selection asks Home to move focus into selection mode');
 
@@ -43,7 +45,7 @@ const firstButton={focus(){focusedFirst++}},fakeDialog={open:false,style:{},offs
 menuTrigger.props.ref.current={getBoundingClientRect:()=>({left:190,right:230,top:70,bottom:114}),focus(){}};menuDialog.props.ref.current=fakeDialog;
 const visualViewport={offsetLeft:10,offsetTop:40,width:240,height:260,addEventListener(){},removeEventListener(){}};
 globalThis.window={visualViewport,addEventListener(){},removeEventListener(){}};globalThis.innerWidth=240;globalThis.innerHeight=260;
-const dispose=effects[0]();assert.equal(fakeDialog.style.maxWidth,'216px');assert.equal(fakeDialog.style.maxHeight,'236px');assert.equal(fakeDialog.style.left,'40px');assert.equal(fakeDialog.style.top,'118px');assert.equal(focusedFirst,1,'Keyboard opening focuses the first enabled action');assert.equal(focusedDialog,0);dispose();
+const dispose=effects[0]();assert.equal(fakeDialog.style.minWidth,'154px');assert.equal(fakeDialog.style.maxWidth,'216px');assert.equal(fakeDialog.style.maxHeight,'236px');assert.equal(fakeDialog.style.left,'40px');assert.equal(fakeDialog.style.top,'118px');assert.equal(focusedFirst,1,'Keyboard opening focuses the first enabled action');assert.equal(focusedDialog,0);dispose();
 
 reset();n=render({count:3,actionCount:2});menuTrigger=n.find(x=>x.type==='button'&&x.props.className==='home-more-action');menuTrigger.props.onClick({detail:1});n=render({count:3,actionCount:2});menuDialog=n.find(x=>x.type==='dialog');
 const target={getBoundingClientRect:()=>({left:100,right:250,top:100,bottom:300})},outside={currentTarget:target,target,clientX:50,clientY:50};menuDialog.props.onPointerDown(outside);menuDialog.props.onPointerCancel();menuDialog.props.onClick(outside);n=render({count:3,actionCount:2});assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action').props['aria-expanded'],true,'A cancelled pointer does not dismiss the menu');
@@ -61,6 +63,14 @@ assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action'
 console.log('Pointer focus remains minimal and empty completed menus close safely');
 const css=await readFile('src/premium-refinements.css','utf8');
 assert.match(css,/\.home-bulk-menu\{[^}]*background:var\(--theme-surface\)/,'Menu surface follows the selected theme');
-assert.match(css,/\.home-bulk-menu>button\{[^}]*min-height:48px/,'Action rows retain comfortable touch targets');
+assert.match(css,/\.home-bulk-menu>button\{[^}]*min-height:44px/,'Action rows retain comfortable touch targets');
+assert.match(css,/\.home-bulk-menu\{width:max-content;padding:2px/,'The menu sizes to its content with compact padding');
+assert.match(css,/:root\[data-theme\] \.home-bulk-menu:focus\{outline:none!important\}/,'The menu itself does not show a second focus outline');
 assert.match(css,/:root\[data-theme\] \.home-bulk-menu>button:focus-visible\{outline:0!important;box-shadow:inset 0 0 0 2px var\(--theme-accent\)!important/,'Keyboard focus follows the row boundary');
 console.log('Home menu theme tokens, touch targets and inset focus styling passed');
+
+reset();n=render({completed:true,count:2,onAdd:undefined,onSelect:undefined,onDeleteAll:undefined});
+assert.ok(!n.some(x=>x.props?.className==='home-bulk-heading'));
+assert.deepEqual(n.filter(x=>x.props?.className==='home-bulk-count').map(x=>x.props.children),[2],'Completed actions use the same compact count badge');
+assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']==='Undo all 2 completed activities for today'));
+console.log('Completed menu shares the compact treatment and accessible count');
