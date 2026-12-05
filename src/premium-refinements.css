@@ -208,8 +208,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 }
 
 /* Glass has an even surface and matching reflections on its top and bottom edges. */
-:root[data-theme]{--evola-glass-fill:color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent));--evola-glass-edge:color-mix(in srgb,var(--theme-text) 24%,transparent);--evola-glass-shine:rgba(255,255,255,.9);--evola-glass-depth:rgba(255,255,255,.9)}
-:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]){--evola-glass-fill:color-mix(in srgb,var(--theme-page) 96%,white);--evola-glass-edge:rgba(199,216,242,.08);--evola-glass-shine:rgba(225,237,255,.17);--evola-glass-depth:rgba(225,237,255,.14)}
+:root[data-theme]{--evola-glass-fill:color-mix(in srgb,color-mix(in srgb,var(--theme-page) 91%,var(--theme-surface)) 92%,transparent);--evola-glass-edge:color-mix(in srgb,var(--theme-text) 14%,transparent);--evola-glass-shine:rgba(255,255,255,.48);--evola-glass-depth:rgba(255,255,255,.18)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]){--evola-glass-fill:color-mix(in srgb,color-mix(in srgb,var(--theme-page) 94%,var(--theme-text)) 94%,transparent);--evola-glass-edge:color-mix(in srgb,var(--theme-text) 11%,transparent);--evola-glass-shine:rgba(255,255,255,.12);--evola-glass-depth:rgba(255,255,255,.04)}
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
 :root[data-theme][data-card-style=frost] .app .home-scroll-stage .home-overview,
 :root[data-theme][data-card-style=frost][data-completion-style=strike] .app .home-list-viewport .home-activity.done .home-checkin,
@@ -496,19 +496,24 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* Navigation glass has its own quieter finish, independent of card style. */
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{
- background:color-mix(in srgb,var(--theme-page) 88%,var(--theme-surface))!important;
- border-color:color-mix(in srgb,var(--theme-text) 12%,transparent)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.38),0 2px 6px rgba(0,0,0,.035)!important;
+ background:color-mix(in srgb,color-mix(in srgb,var(--theme-page) 90%,var(--theme-surface)) 92%,transparent)!important;
+ border-color:color-mix(in srgb,var(--theme-text) 10%,transparent)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.28),0 2px 6px rgba(0,0,0,.035)!important;
 }
 :root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=lagoon],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt])[data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner{
- background:color-mix(in srgb,var(--theme-page) 94%,white)!important;
- border-color:rgba(255,255,255,.10)!important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.12)!important;
+ background:color-mix(in srgb,color-mix(in srgb,var(--theme-page) 95%,var(--theme-text)) 94%,transparent)!important;
+ border-color:color-mix(in srgb,var(--theme-text) 10%,transparent)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.09),0 2px 6px rgba(0,0,0,.12)!important;
 }
 :root[data-challenge-mode=true] .app[data-challenge-mode=true] .app-navigation.bottom-navigation.liquid-navigation .navinner{
  background:#23201e!important;
  border-color:rgba(240,209,184,.14)!important;
  box-shadow:inset 0 1px 0 rgba(255,235,216,.14),inset 0 -1px 0 rgba(255,235,216,.10),0 2px 6px rgba(0,0,0,.12)!important;
+}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme]{--evola-glass-fill:var(--theme-surface)}
+ :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
+ :root[data-challenge-mode=true] .app[data-challenge-mode=true] .app-navigation.bottom-navigation.liquid-navigation .navinner{background:var(--theme-surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
 
 /* Edit-only controls follow the same grouped rows as the activity editor. */
