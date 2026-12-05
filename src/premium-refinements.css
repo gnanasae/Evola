@@ -611,4 +611,18 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .challenge-compact-top .challenge-linked-icon svg{width:19px;height:19px}
 :root[data-theme] .evola-confirm .backup-preview{margin-top:12px}
 .offline-notice{margin:8px 0;padding:10px 12px;border-radius:var(--evola-item-radius,10px);background:var(--theme-soft);color:var(--theme-text);font-size:var(--text-caption)}
+.library-search{display:block;margin:4px 0 12px}
+.library-search input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 14px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:transparent;color:var(--theme-text);font:inherit}
+.library-no-results,.editor-summary{color:var(--theme-muted);font-size:var(--text-caption)}
+.editor-summary{margin:0 2px 4px}
+.editor-day-presets,.challenge-presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.editor-day-presets button,.challenge-presets button{min-height:44px;padding:8px 12px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:transparent;color:var(--theme-text);font:inherit}
+.challenge-presets button[aria-pressed=true]{border-color:var(--theme-accent);background:var(--theme-picked)}
+.challenge-goal-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.challenge-goal-presets button{min-height:44px;padding:8px 10px;border:0;border-radius:var(--evola-item-radius,10px);background:var(--theme-soft);color:var(--theme-text);font:inherit;font-size:var(--text-caption)}
+.challenge-goal-presets button span{color:var(--theme-muted);margin-inline-start:4px}
+.challenge-goal-presets button:disabled{opacity:.5}
+.challenge-meta{margin-top:7px;color:var(--theme-muted);font-size:var(--text-caption)}
+.editor-duplicate{margin:8px 2px 0;color:var(--theme-muted);font-size:var(--text-caption)}
+.editor-duplicate button{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 :root[data-theme] .challenge-mode .challenge-compact-top h2{margin:0}

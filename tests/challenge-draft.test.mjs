@@ -51,3 +51,11 @@ find(tree,n=>n.type==='select'&&n.props.id==='challenge-activity').props.onChang
 find(tree,n=>n.type==='input'&&n.props.type==='checkbox').props.onChange({target:{checked:false}});tree=render();
 find(tree,n=>n.type==='form').props.onSubmit({preventDefault(){}});tree=render();
 assert.equal(app.data.challenges.at(-1).syncCompletion,false,'Independent tracking preference is saved');
+
+assert.ok(nodes(tree).some(n=>n.props?.className==='challenge-meta'),'Challenges describe their link and milestone');
+find(tree,n=>n.type==='button'&&n.props.children==='＋ New').props.onClick();tree=render();
+find(tree,n=>n.type==='button'&&Array.isArray(n.props.children)&&n.props.children.join('')==='14 days').props.onClick();tree=render();
+assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.value,'14');
+const suggestions=nodes(tree).filter(n=>n.type==='button'&&Array.isArray(n.props.children)&&n.props.children[0]==='Steady');assert.equal(suggestions.length,1);
+suggestions[0].props.onClick();tree=render();assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Goal in days').props.value,'11');
+console.log('Challenge duration and suggested goal controls passed');
