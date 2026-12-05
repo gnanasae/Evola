@@ -33,7 +33,7 @@ export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 1
 export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>name.toLocaleLowerCase()===h.name.trim().toLocaleLowerCase()));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
 // Restart history without changing the current routine or future skips.
-export function resetProgress(s:AppState,key:string):AppState{return {...s,records:{},skips:{},habits:s.habits.map(h=>({...h,created:h.created&&h.created>key?h.created:key,scheduleHistory:undefined,skips:(h.skips??[]).filter(day=>day>=key)}))};}
+export function resetProgress(s:AppState,key:string):AppState{return {...s,records:{},skips:{},habits:s.habits.map(h=>({...h,created:h.created&&h.created>key?h.created:key,scheduleHistory:undefined,skips:(h.skips??[]).filter(day=>day>=key)})),...(s.challenges?{challenges:s.challenges.map(c=>({...c,checkins:[]}))}:{})};}
 export function normalizeState(data:AppState):AppState {
   const s={...defaultSettings,...data.settings};
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];

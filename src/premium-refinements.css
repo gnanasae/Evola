@@ -609,4 +609,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .activity-challenge-marker svg{width:14px;height:14px}
 .challenge-compact-top .challenge-linked-icon{display:flex;flex:none;color:var(--theme-accent)}
 .challenge-compact-top .challenge-linked-icon svg{width:19px;height:19px}
+:root[data-theme] .evola-confirm .backup-preview{margin-top:12px}
+.offline-notice{margin:8px 0;padding:10px 12px;border-radius:var(--evola-item-radius,10px);background:var(--theme-soft);color:var(--theme-text);font-size:var(--text-caption)}
 :root[data-theme] .challenge-mode .challenge-compact-top h2{margin:0}

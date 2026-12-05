@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readBackup, validateState } from '../src/backup.js';
+import { readBackup, readBackupDetails, backupSummary, progressCsv, validateState } from '../src/backup.js';
 
 const routine = () => ({
   habits: [{ id:1, name:'Walk', icon:'🚶', days:[1,1,1,1,1,0,0],
@@ -16,6 +16,16 @@ const file = data => ({ size:100, text:async () => JSON.stringify(data) });
 assert.equal(validateState(routine()), true);
 assert.deepEqual(await readBackup(file(routine())), routine(), 'legacy raw-state import');
 assert.deepEqual(await readBackup(file({format:'evola',version:1,data:routine()})), routine(), 'versioned export import');
+const details=await readBackupDetails(file({format:'evola',version:1,exportedAt:'2026-12-05T12:00:00.000Z',data:routine()}));
+assert.equal(details.exportedAt,'2026-12-05T12:00:00.000Z');
+assert.equal(details.version,1);
+assert.deepEqual(backupSummary(details.data),{activities:1,completions:1,challenges:0});
+assert.equal((await readBackupDetails(file(routine()))).exportedAt,null,'Legacy backup has no invented date');
+const spreadsheet=routine();spreadsheet.habits[0].name='=Walk, "today"';
+const csv=progressCsv(spreadsheet);
+assert.match(csv,/"'=Walk, ""today"""/,'CSV escapes quotes and spreadsheet formulas');
+assert.match(csv,/"2026-11-18","'=Walk, ""today""","Yes"/);
+assert.match(csv,/"2026-11-19","'=Walk, ""today""","No"/);
 const legacy = routine();
 delete legacy.habits[0].scheduleHistory;
 delete legacy.habits[0].created;

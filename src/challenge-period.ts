@@ -10,3 +10,11 @@ export function challengePeriodDays(challenge:Challenge,start:string,end:string,
   .filter(date=>date>=start&&date<=end)
   .map(date=>({date,state:completed.has(date)&&date<=today?'done':habit&&!scheduled(habit,dateFrom(date))?'rest':date<today?'missed':date===today?'today':'upcoming'}));
 }
+
+export function challengeOpportunity(challenge:Challenge,today:string,habit?:Habit){
+ const end=iso(addDays(dateFrom(challenge.start),challenge.days-1));
+ const days=challengePeriodDays(challenge,challenge.start,end,today,habit);
+ const done=days.filter(day=>day.state==='done').length;
+ const remaining=days.filter(day=>day.state==='today'||day.state==='upcoming').length;
+ return {done,remaining,atRisk:today<=end&&done+remaining<challenge.goal};
+}

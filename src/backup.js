@@ -35,7 +35,7 @@ export function validateState(data) {
         /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id)) && typeof checked === "boolean"));
 }
 
-export async function readBackup(file) {
+export async function readBackupDetails(file) {
   if (file.size > 20_000_000) throw new Error("This backup is too large.");
   let parsed;
   try {
@@ -46,11 +46,33 @@ export async function readBackup(file) {
 
   const data = parsed?.format === "evola" && parsed.version === 1 ? parsed.data : parsed;
   if (!validateState(data)) throw new Error("This file does not contain a supported Evola backup.");
-  return data;
+  const exportedAt=parsed?.format==='evola'&&typeof parsed.exportedAt==='string'&&Number.isFinite(Date.parse(parsed.exportedAt))?parsed.exportedAt:null;
+  return {data,exportedAt,version:parsed?.format==='evola'?parsed.version:null};
+}
+export async function readBackup(file) { return (await readBackupDetails(file)).data; }
+
+export function backupSummary(data) {
+  const records=Object.values(data.records).reduce((sum,day)=>sum+Object.values(day).filter(Boolean).length,0);
+  return {activities:data.habits.length,completions:records,challenges:(data.challenges??[]).length};
+}
+
+export function progressCsv(data) {
+  const quote=value=>{const text=String(value),safe=/^[\s]*[=+@\-\t\r]/.test(text)?"'"+text:text;return '"'+safe.replaceAll('"','""')+'"';};
+  const names=new Map(data.habits.map(h=>[String(h.id),h.name]));
+  const rows=[['Date','Activity','Completed']];
+  for(const [date,record] of Object.entries(data.records).sort(([a],[b])=>a.localeCompare(b)))
+    for(const [id,done] of Object.entries(record)) if(names.has(id)) rows.push([date,names.get(id),done?'Yes':'No']);
+  return rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+}
+
+export function exportProgress(data) {
+  const file=new Blob(['\ufeff',progressCsv(data)],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(file),link=document.createElement('a');
+  link.href=url;link.download='evola-progress.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 export function exportBackup(data) {
-  const file = new Blob([JSON.stringify({ format: "evola", version: 1, data }, null, 2)],
+  const file = new Blob([JSON.stringify({ format: "evola", version: 1, exportedAt:new Date().toISOString(), data }, null, 2)],
     { type: "application/json" });
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");

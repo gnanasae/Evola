@@ -26,4 +26,8 @@ assert.equal(validateState(removed),true,'Detached history remains valid for bac
 const recovered=d.normalizeState({...state,habits:[]});
 assert.equal(recovered.challenges[0].linked,false,'An orphaned link is detached instead of disabling its challenge');
 assert.deepEqual(recovered.challenges[0].checkins,[day]);
+const reset=d.resetProgress(state,day);
+assert.deepEqual(reset.records,{});
+assert.deepEqual(reset.challenges.map(c=>c.checkins),[[],[]],'Reset progress clears challenge check-ins as well as activity completions');
+assert.equal(reset.challenges[0].habitId,1,'Reset keeps the linked challenge configuration');
 console.log('Linked challenge synchronization, independent mode, pause, bulk and deletion checks passed');

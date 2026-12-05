@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 await build({entryPoints:['src/challenge-period.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/challenge-period.js'});
-const {challengePeriodRows,challengePeriodDays}=await import('../.test-build/challenge-period.js');
+const {challengePeriodRows,challengePeriodDays,challengeOpportunity}=await import('../.test-build/challenge-period.js');
 const cs=[{id:'a',name:'Walk',start:'2026-12-01',days:5,checkins:['2026-11-30','2026-12-01','2026-12-04','2026-12-04','2026-12-08']},{id:'b',name:'Read',start:'2026-12-01',days:5,checkins:[]}];
 assert.deepEqual(challengePeriodRows(cs,'2026-12-01','2026-12-31','2026-12-04'),[{id:'a',name:'Walk',count:2}]);
 assert.deepEqual(challengePeriodRows(cs,'2026-11-01','2026-12-31','2026-12-10'),[{id:'a',name:'Walk',count:2}],'Ignore duplicate and out-of-window check-ins');
@@ -16,4 +16,8 @@ assert.equal(challengePeriodDays(long,'2026-12-10','2026-12-12','2026-12-04')[0]
 const weekdayHabit={id:1,name:'Walk',icon:'footprints',days:[1,1,1,1,1,0,0],paused:false,created:'2026-11-01'};
 const scheduledDays=challengePeriodDays(long,'2026-12-04','2026-12-07','2026-12-04',weekdayHabit);
 assert.deepEqual(scheduledDays.map(x=>x.state),['today','rest','rest','upcoming'],'Unscheduled days are not shown as missed');
+const risk={id:'risk',start:'2026-12-01',days:5,goal:4,checkins:['2026-12-01']};
+assert.deepEqual(challengeOpportunity(risk,'2026-12-04'),{done:1,remaining:2,atRisk:true});
+assert.equal(challengeOpportunity({...risk,goal:3},'2026-12-04').atRisk,false);
+assert.equal(challengeOpportunity(risk,'2026-12-07').atRisk,false,'Ended challenges are not labelled at risk');
 console.log('Challenge-only period checks passed');
