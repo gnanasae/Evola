@@ -630,6 +630,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-archived-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .home-archived-name small{display:block;color:var(--theme-muted);font-size:var(--text-small,12px)}
 .home-archived-completion button{min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
+.add-library .library-add.library-restore{width:auto;min-width:64px;flex:0 0 auto;padding:0 8px;border-radius:10px;font:inherit}
+.add-library .library-status{display:block;color:var(--theme-muted);font-size:var(--text-small,12px);line-height:1.25}
 .challenge-manage-field{display:grid;gap:8px;color:var(--theme-muted);font-size:var(--text-label)}
 .challenge-manage-field input{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:var(--theme-page);color:var(--theme-text);font:inherit}
 .evola-confirm .challenge-manage-error{margin-top:10px;color:var(--theme-error)}

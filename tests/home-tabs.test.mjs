@@ -37,7 +37,7 @@ reset();const libraryProps={session:{category:'Wellbeing',selected:new Set()},on
 function library(){begin();return nodes(ActivityLibrary(libraryProps));}
 let items=library();const search=items.find(x=>x.type==='input'&&x.props.type==='search');assert.ok(search);
 search.props.onChange({target:{value:'study'}});items=library();
-assert.ok(items.some(x=>x.props?.className==='library-name'&&x.props.children==='Study'),'Search finds activities across categories');
+assert.ok(items.some(x=>x.props?.className==='library-name'&&nodes(x).some(y=>y.props?.children?.includes?.('Study'))),'Search finds activities across categories');
 items.find(x=>x.type==='input'&&x.props.type==='search').props.onChange({target:{value:'not-a-real-activity'}});items=library();
 assert.ok(items.some(x=>x.props?.className==='library-no-results'));
 console.log('Activity library searches across categories and shows an empty result');
@@ -74,3 +74,26 @@ assert.equal(n.find(x=>x.type==='HomeBulkActions').props.count,0,'Undo all exclu
 n.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Stretch').props.onClick();
 n=homeArchive();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8&&x.props.complete),'Restoring returns the completed activity to normal controls');
 console.log('Archived completion stays visible and can be restored');
+
+reset();let picked=null;const messages=[];state.announce=message=>messages.push(message);
+state.data.habits=[{id:9,name:'Meditation',icon:'🪷',days:[1,1,1,1,1,1,1],paused:true,archived:true}];state.data.records={9:true};
+const archivedLibraryProps={...libraryProps,onPick:item=>{picked=item.name;}};
+function archivedLibrary(){begin();return nodes(ActivityLibrary(archivedLibraryProps));}
+items=archivedLibrary();let restore=items.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Meditation');
+assert.ok(restore&&!restore.props.disabled,'Archived presets can be restored directly');restore.props.onClick();
+assert.equal(state.data.habits[0].archived,false);assert.equal(state.data.habits[0].paused,true,'Restoring preserves paused state');
+assert.equal(state.data.records[9],true,'Restoring keeps completion history');assert.equal(picked,null,'Restore does not open a duplicate activity');
+assert.match(messages.at(-1),/remains paused/);items=archivedLibrary();
+assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added, paused'&&x.props.disabled));
+assert.ok(items.some(x=>x.props?.className==='library-status'&&x.props.children==='Paused'));
+state.data.habits=[{id:10,name:'Meditation',paused:false,archived:false},{id:11,name:'Meditation',paused:false,archived:true}];items=archivedLibrary();
+assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added'&&x.props.disabled),'An active matching activity takes precedence');
+
+reset();state.data.habits=[{id:12,name:'Yoga',icon:'🧘',days:[1,1,1,1,1,1,1],paused:false,archived:true}];state.data.records={12:true};fields=editor();
+fields.find(x=>x.type==='input'&&x.props.id==='editName').props.onChange({target:{value:' Yoga '}});fields=editor();
+let archivedDuplicate=fields.find(x=>x.props?.className==='editor-duplicate');assert.ok(JSON.stringify(archivedDuplicate).includes('archived'));
+nodes(archivedDuplicate).find(x=>x.type==='button').props.onClick();fields=editor();
+assert.equal(state.data.habits[0].archived,false);assert.equal(state.data.records[12],true);
+assert.equal(fields.find(x=>x.type==='input'&&x.props.id==='editName').props.value,' Yoga ','Restoring does not discard the current draft');
+assert.ok(JSON.stringify(fields.find(x=>x.props?.className==='editor-duplicate')).includes('Open existing'));
+console.log('Archived presets and custom activities can be restored without duplication or lost drafts');
