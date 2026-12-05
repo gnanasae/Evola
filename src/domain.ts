@@ -18,7 +18,7 @@ export interface Settings {
   cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
-export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number; linked?:boolean; syncCompletion?:boolean }
+export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number; linked?:boolean; syncCompletion?:boolean; archived?:boolean }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown>; challenges?:Challenge[] }
 export type Period = 'week'|'month'|'year';
 export type DayStatus = 'completed'|'missed'|'pending'|'rest';
@@ -81,7 +81,7 @@ export function dayStatus(s:AppState,h:Habit,d:Date,today:Date):DayStatus{return
 export function calendarStatus(s:AppState,d:Date,today:Date){if(iso(d)>iso(today))return 'future';const st=stats(s,d);return !st.total?'rest':st.done===st.total?'completed':st.done?'partial':iso(d)===iso(today)?'today':'missed';}
 export function markComplete(s:AppState,id:number,key:string,value:boolean,today=iso(todayDate())):AppState{
   const h=s.habits.find(x=>x.id===id);if(key>today||!h||!scheduled(h,dateFrom(key)))return s;
-  const challenges=s.challenges?.map(c=>c.linked&&c.syncCompletion&&c.habitId===id&&key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))?{...c,checkins:value?[...new Set([...(c.checkins??[]),key])]:(c.checkins??[]).filter(day=>day!==key)}:c);
+  const challenges=s.challenges?.map(c=>!c.archived&&c.linked&&c.syncCompletion&&c.habitId===id&&key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))?{...c,checkins:value?[...new Set([...(c.checkins??[]),key])]:(c.checkins??[]).filter(day=>day!==key)}:c);
   return {...s,records:{...s.records,[key]:{...s.records[key],[id]:value}},...(challenges?{challenges}:{})};
 }
 export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(todayDate())):AppState{
@@ -91,7 +91,7 @@ export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(to
   return eligible.reduce((state,h)=>markComplete(state,h.id,key,value,today),s);
 }
 export function markChallengeComplete(s:AppState,id:string,key:string,value:boolean,today=iso(todayDate())):AppState{
-  const c=s.challenges?.find(item=>item.id===id);if(!c||key>today||key<c.start||key>iso(addDays(dateFrom(c.start),c.days-1)))return s;
+  const c=s.challenges?.find(item=>item.id===id);if(!c||c.archived||key>today||key<c.start||key>iso(addDays(dateFrom(c.start),c.days-1)))return s;
   const habit=c.linked?s.habits.find(h=>h.id===c.habitId):undefined;
   if(c.linked&&(!habit||!scheduled(habit,dateFrom(key))))return s;
   let next=c.linked&&c.syncCompletion&&habit?markComplete(s,habit.id,key,value,today):s;

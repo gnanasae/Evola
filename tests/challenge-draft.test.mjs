@@ -59,3 +59,25 @@ assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in
 const suggestions=nodes(tree).filter(n=>n.type==='button'&&Array.isArray(n.props.children)&&n.props.children[0]==='Steady');assert.equal(suggestions.length,1);
 suggestions[0].props.onClick();tree=render();assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Goal in days').props.value,'11');
 console.log('Challenge duration and suggested goal controls passed');
+
+find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();
+find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
+app.data.challenges.push({id:'past-check',name:'Old reading',start:'2026-11-01',days:7,goal:4,checkins:['2026-11-02']});
+tree=render();let opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');
+assert.ok(opts?.props.onRepeat);opts.props.onArchive();tree=render();
+assert.equal(app.data.challenges.find(c=>c.id==='past-check').archived,true);
+opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');assert.equal(opts.props.archived,true);opts.props.onArchive();tree=render();
+assert.equal(app.data.challenges.find(c=>c.id==='past-check').archived,false);
+opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');opts.props.onRepeat();tree=render();
+assert.equal(find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.value,'Old reading');
+assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.value,'7');
+console.log('Past challenge archive, restore and repeat draft passed');
+
+find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
+opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');opts.props.onRename();tree=render();
+let modal=find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Rename challenge');nodes(modal).find(n=>n.type==='input').props.onChange({target:{value:'Reading'}});tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Rename challenge').props.onConfirm();tree=render();
+assert.equal(app.data.challenges.find(c=>c.id==='past-check').name,'Reading');
+opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Walk');const active=app.data.challenges.filter(c=>c.habitId===9).at(-1);opts.props.onExtend();tree=render();
+modal=find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Extend challenge');nodes(modal).find(n=>n.type==='input').props.onChange({target:{value:'3'}});tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Extend challenge').props.onConfirm();tree=render();assert.equal(app.data.challenges.find(c=>c.id===active.id).days,10);
+opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Walk'&&n.props.onSync);opts.props.onSync();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Completion sync').props.onConfirm();tree=render();assert.equal(app.data.challenges.find(c=>c.id===active.id).syncCompletion,true);
+console.log('Challenge rename, extend and sync dialogs save their changes');
