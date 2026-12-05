@@ -172,3 +172,8 @@ bulk.props.onDeleteAll();n=emptyHome();const allDialog=n.find(x=>x.type==='Confi
 assert.match(JSON.stringify(allDialog.props.children),/paused and archived/);assert.match(JSON.stringify(allDialog.props.children),/Linked challenges/);
 allDialog.props.onCancel();assert.equal(state.data.habits.length,2,'Cancelling delete all keeps every activity');
 console.log('Delete-all messaging includes paused activities, archived activities and linked challenges');
+
+reset();state.data.habits=[{id:51,name:'Walk',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};let frame,selectionFocused=0;
+const oldFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=fn=>{frame=fn;return 1};
+try{n=emptyHome();n.find(x=>x.type==='HomeBulkActions').props.onSelect(true);n=emptyHome();const selectAll=n.find(x=>x.type==='button'&&x.props.className==='home-selection-all');selectAll.props.ref.current={focus(){selectionFocused++}};frame();assert.equal(selectionFocused,1,'Keyboard users land on selection controls after closing the menu');}finally{globalThis.requestAnimationFrame=oldFrame;}
+console.log('Keyboard focus transfers from the action menu to selection controls');
