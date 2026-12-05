@@ -74,3 +74,23 @@ assert.ok(!n.some(x=>x.props?.className==='home-bulk-heading'));
 assert.deepEqual(n.filter(x=>x.props?.className==='home-bulk-count').map(x=>x.props.children),[2],'Completed actions use the same compact count badge');
 assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']==='Undo all 2 completed activities for today'));
 console.log('Completed menu shares the compact treatment and accessible count');
+
+assert.match(css,/\.home-bulk-menu \.home-bulk-count\{[^}]*background:color-mix\(in srgb,var\(--theme-accent\) 18%,var\(--theme-surface\)\);color:var\(--theme-text\)/,'Count badges contrast with themed surfaces');
+assert.match(css,/\.home-bulk-menu>\.home-bulk-delete \.home-bulk-count\{[^}]*18%,var\(--theme-surface\)\);color:var\(--theme-text\)/,'Destructive count stays readable in light and dark themes');
+console.log('Activity and completed menu count badges use visible theme-aware colors');
+
+// Verify count text contrast with the actual light and dark theme palettes.
+const themeCss=await readFile('src/styles.css','utf8');
+const themes=['mint','ocean','lavender','dusk','paper','ink','glacier','rose','orchid','mono','cloud','lemon','noirgold','cobalt'];
+const rgb=hex=>{let h=hex.slice(1);if(h.length===3)h=[...h].map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const luminance=color=>color.map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((sum,c,i)=>sum+c*[.2126,.7152,.0722][i],0);
+const contrast=(a,b)=>{const [low,high]=[luminance(a),luminance(b)].sort((x,y)=>x-y);return (high+.05)/(low+.05)};
+for(const theme of themes){
+ const pattern=theme==='mint'?/:root\s*\{\s*color-scheme:\s*light;([^}]+)\}/:new RegExp(':root\\[data-theme="'+theme+'"\\]\\s*\\{([^}]+)\\}');
+ const block=themeCss.match(pattern)?.[1];assert.ok(block,theme);
+ const color=name=>{const value=block.match(new RegExp('--theme-'+name+':\\s*(#[0-9a-fA-F]{3,6})'))?.[1];assert.ok(value,theme+' '+name);return rgb(value)};
+ const page=color('page'),accent=color('accent'),text=color('text');
+ const surface=page.map((v,i)=>v*.98+accent[i]*.02);
+ for(const tint of [accent,rgb('#b84b59')]){const badge=surface.map((v,i)=>v*.82+tint[i]*.18);assert.ok(contrast(text,badge)>=4.5,theme+' badge text contrast');}
+}
+console.log('Count badge text contrast checked across all 14 theme palettes');

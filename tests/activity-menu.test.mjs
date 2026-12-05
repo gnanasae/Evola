@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 await mkdir('.test-build',{recursive:true});
@@ -31,3 +31,20 @@ tree=render();popup=nodes(tree).find(n=>n.props?.className==='activity-row-actio
 app.data.challenges=[{linked:true,archived:true,habitId:1,start:'2026-12-01',days:10}];tree=render();assert.ok(!nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Archived challenges do not mark activities as active');
 app.data.challenges[0].archived=false;tree=render();assert.ok(nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Active linked challenges remain visible');
 console.log('Activity action menus fit the list, support keyboard/internal scrolling, and show only active challenge markers');
+
+// Every activity action dismisses its menu before invoking the action, including navigation.
+for(const [name,callback] of [['Edit','onEdit'],['Challenge','onChallenge'],['Skip','onSkip'],['Archive','onArchive'],['Delete','onDelete']]){
+ const calls=[];const actionProps={...props,onOpen:value=>calls.push(['open',value]),[callback]:(...args)=>calls.push([callback,...args])};
+ begin();const actionTree=nodes(SwipeActivity(actionProps));
+ const action=actionTree.find(n=>n.type==='button'&&n.props?.['aria-label']?.startsWith(name+' '));
+ assert.ok(action,`${name} action exists`);action.props.onClick();
+ assert.deepEqual(calls[0],['open',false],`${name} closes the menu first`);
+ assert.equal(calls[1][0],callback,`${name} invokes its original action`);
+ if(['Challenge','Skip','Archive'].includes(name))assert.equal(calls[1][1],habit);
+}
+const css=await readFile('src/premium-refinements.css','utf8');
+assert.match(css,/activity-row-actions\.floating-actions\{width:154px[^}]*padding:2px[^}]*var\(--theme-surface\)[^}]*0 7px 22px/);
+assert.match(css,/activity-row-actions\.floating-actions>button\{[^}]*gap:7px[^}]*min-height:44px[^}]*padding:6px 8px/);
+assert.match(css,/activity-row-actions\.floating-actions>button:focus-visible\{outline:0!important;box-shadow:inset 0 0 0 2px var\(--theme-accent\)!important/);
+assert.match(css,/activity-row-actions\.floating-actions>\.row-delete-action\{[^}]*var\(--theme-danger/);
+console.log('Long-press menu uses compact theme-aware styling and closes before every action');
