@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport} from './src/notifications';export {initialState,normalizeState,iso,saveHabit,scheduled} from './src/domain';export {validateState} from './src/backup';export {challengeProgress} from './src/Challenges';export {challengePull} from './src/challenge-pull';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
-const {dueNotices,initialState,normalizeState,iso,saveHabit,scheduled,validateState,challengeProgress,challengePull,alertSwipeDismiss,notificationSupport,deviceNotification}=await import('../.test-build/notifications.js');
+await build({stdin:{contents:"export {dueNotices,deviceNotification,notificationSupport,summarizeNotices} from './src/notifications';export {initialState,normalizeState,iso,saveHabit,scheduled} from './src/domain';export {validateState} from './src/backup';export {challengeProgress} from './src/Challenges';export {challengePull} from './src/challenge-pull';export {alertSwipeDismiss} from './src/StatusToast';",resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',outfile:'.test-build/notifications.js',packages:'external',jsx:'automatic'});
+const {dueNotices,initialState,normalizeState,iso,saveHabit,scheduled,validateState,challengeProgress,challengePull,alertSwipeDismiss,notificationSupport,deviceNotification,summarizeNotices}=await import('../.test-build/notifications.js');
 assert.equal(challengePull(0,90),'idle');assert.equal(challengePull(0,150),'pull');assert.equal(challengePull(10,220),'ready');assert.equal(challengePull(100,120),'cancel');assert.equal(challengePull(0,-250),'idle');
 const now=new Date(2026,10,23,9,0),d=initialState(iso(now));
 const oneDate=saveHabit(d,{...d.habits[0],id:0,name:'Dentist',specificDate:'2026-11-25'},true,iso(now));
@@ -42,3 +42,18 @@ Notification.permission='denied';await assert.rejects(deviceNotification('Test',
 console.log('Device delivery passed: supported/granted sends through service worker; denied permission stays blocked.');
 
 const duplicateChallenges=normalizeState({...d,challenges:[{id:'same',name:'First',start:'2026-11-23',days:2,goal:1,checkins:['2026-11-23']},{id:'same',name:'Second',start:'2026-11-23',days:2,goal:1,checkins:[]}]});assert.equal(new Set(duplicateChallenges.challenges.map(c=>c.id)).size,2,'Duplicate legacy IDs are repaired so check-ins stay independent');assert.deepEqual(duplicateChallenges.challenges.map(c=>c.checkins),[['2026-11-23'],[]]);assert.equal(duplicateChallenges.challenges[0].id,'same','The first existing ID is retained');
+
+const batch=[{id:'a',title:'Walk',body:'Time for your activity.'},{id:'b',title:'Read',body:'Time for your activity.'}];
+assert.equal(summarizeNotices([]),'');assert.equal(summarizeNotices(batch.slice(0,1)),batch[0].body);
+assert.equal(summarizeNotices([{id:'2026-12-05:habit:1',title:'Walk',body:'Time for your activity.'}]),'Walk: Time for your activity.');
+assert.equal(summarizeNotices(batch),'2 reminders: Walk, Read.');
+assert.match(summarizeNotices([...batch,...batch]),/and 1 more/);
+Notification.permission='granted';await deviceNotification('Walk','Ready',{id:'2026-12-05:habit:1',icon:'/app-icons/sunrise/icon-192.png'});
+assert.equal(received.at(-1)[1].tag,'evola-2026-12-05:habit:1');assert.equal(received.at(-1)[1].icon,'/app-icons/sunrise/icon-192.png');
+console.log('Simultaneous reminders are summarized and notifications retain unique IDs and the selected icon');
+let stateHandler,removed=0;const worker={state:'installing',addEventListener(type,fn){assert.equal(type,'statechange');stateHandler=fn;},removeEventListener(type,fn){assert.equal(type,'statechange');assert.equal(fn,stateHandler);removed++;}};
+Object.defineProperty(globalThis,'navigator',{value:{serviceWorker:{register:async()=>({installing:worker,showNotification:async(...args)=>received.push(args)})}},configurable:true});
+const waiting=deviceNotification('Waiting','Ready');await Promise.resolve();worker.state='activated';stateHandler();await waiting;
+assert.equal(removed,1,'The worker listener is removed after activation');assert.equal(received.at(-1)[0],'Waiting');
+worker.state='redundant';await assert.rejects(deviceNotification('Failed','No'),/could not start/);assert.equal(removed,2,'The listener is removed after activation failure');
+console.log('Notification worker activation and failure clean up listeners');

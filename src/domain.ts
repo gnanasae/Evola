@@ -1,3 +1,4 @@
+import {activityNameKey,cleanActivityName} from './activity-names';
 import { starterActivities } from './catalog';
 import { appIcons } from './app-icons.js';
 import { validateState } from './backup.js';
@@ -30,7 +31,7 @@ export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.g
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
 export const defaultSettings:Settings={reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',weekStart:'monday',timeFormat:'12',cardShape:'standard',cardStyle:'outlined',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
-export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>name.toLocaleLowerCase()===h.name.trim().toLocaleLowerCase()));}
+export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>activityNameKey(name)===activityNameKey(h.name)));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
 // Restart history without changing the current routine or future skips.
 export function resetProgress(s:AppState,key:string):AppState{return {...s,records:{},skips:{},habits:s.habits.map(h=>({...h,created:h.created&&h.created>key?h.created:key,scheduleHistory:undefined,skips:(h.skips??[]).filter(day=>day>=key)})),...(s.challenges?{challenges:s.challenges.map(c=>({...c,checkins:[]}))}:{})};}
@@ -67,10 +68,10 @@ export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice
   catch{return {data:initialState(),notice:'Saved activities could not be loaded. Import your Evola backup from Settings to recover them.'};}
 }
 export function scheduleAt(h:Habit,key:string):Schedule {let latest:ScheduleChange|undefined;for(const entry of h.scheduleHistory??[])if(entry.effective<=key&&(!latest||latest.effective<=entry.effective))latest=entry;return latest??h;}
-export function scheduled(h:Habit,d:Date,includeArchived=false){const key=iso(d),rule=scheduleAt(h,key),anchor=rule.startDate??h.created??key;if((h.created&&key<h.created)||key<anchor||rule.paused||(!includeArchived&&rule.archived)||rule.skips?.includes(key))return false;if(rule.specificDate)return rule.specificDate===key;const repeat=rule.repeatRule;if(!repeat||repeat.mode==='days')return !!rule.days[weekday(d)];if(repeat.mode==='daily')return true;const base=dateFrom(anchor),elapsed=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(base.getFullYear(),base.getMonth(),base.getDate()))/86400000),unit=repeat.mode==='weekly'?'weeks':repeat.mode==='monthly'?'months':repeat.unit,interval=repeat.mode==='custom'?repeat.interval??1:1;if(unit==='days')return elapsed%interval===0;if(unit==='weeks')return elapsed%(7*interval)===0;const months=(d.getFullYear()-base.getFullYear())*12+d.getMonth()-base.getMonth(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return months>=0&&months%interval===0&&d.getDate()===Math.min(base.getDate(),last);}
+export function scheduled(h:Habit,d:Date,includeInactive=false){const key=iso(d),rule=scheduleAt(h,key),anchor=rule.startDate??h.created??key;if((h.created&&key<h.created)||key<anchor||(!includeInactive&&(rule.paused||rule.archived))||rule.skips?.includes(key))return false;if(rule.specificDate)return rule.specificDate===key;const repeat=rule.repeatRule;if(!repeat||repeat.mode==='days')return !!rule.days[weekday(d)];if(repeat.mode==='daily')return true;const base=dateFrom(anchor),elapsed=Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(base.getFullYear(),base.getMonth(),base.getDate()))/86400000),unit=repeat.mode==='weekly'?'weeks':repeat.mode==='monthly'?'months':repeat.unit,interval=repeat.mode==='custom'?repeat.interval??1:1;if(unit==='days')return elapsed%interval===0;if(unit==='weeks')return elapsed%(7*interval)===0;const months=(d.getFullYear()-base.getFullYear())*12+d.getMonth()-base.getMonth(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return months>=0&&months%interval===0&&d.getDate()===Math.min(base.getDate(),last);}
 export const completed=(s:AppState,h:Habit,key:string)=>s.records[key]?.[h.id]===true;
-// An archived completion is still history, even though new check-ins are blocked.
-export function countedActivity(s:AppState,h:Habit,d:Date){return scheduled(h,d)||(!!scheduleAt(h,iso(d)).archived&&completed(s,h,iso(d))&&scheduled(h,d,true));}
+// A completion remains history when an activity is paused or archived later that day.
+export function countedActivity(s:AppState,h:Habit,d:Date){const rule=scheduleAt(h,iso(d));return scheduled(h,d)||((!!rule.archived||rule.paused)&&completed(s,h,iso(d))&&scheduled(h,d,true));}
 export function stats(s:AppState,d:Date):Stats {let total=0,done=0;for(const h of s.habits)if(countedActivity(s,h,d)){total++;if(completed(s,h,iso(d)))done++;}return {total,done,rate:total?Math.round(done/total*100):0};}
 export function startWeek(d:Date,weekStart:Settings['weekStart']){return addDays(d,-((d.getDay()+(weekStart==='sunday'?0:6))%7));}
 export function range(today:Date,period:Period,offset:number,weekStart:Settings['weekStart']){
@@ -100,7 +101,7 @@ export function markChallengeComplete(s:AppState,id:string,key:string,value:bool
   return {...next,challenges:next.challenges?.map(item=>item.id===id?{...item,checkins:value?[...new Set([...(item.checkins??[]),key])]:(item.checkins??[]).filter(day=>day!==key)}:item)};
 }
 export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string,preset=false):AppState {
-  const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
+  const h={...draft,name:cleanActivityName(draft.name),days:[...draft.days],skips:[...(draft.skips??[])]};
   if(!h.name||h.name.length>80||(!h.specificDate&&(!h.repeatRule||h.repeatRule.mode==='days')&&!h.days.some(Boolean)))throw Error(!h.name?'Enter an activity name.':h.name.length>80?'Use 80 characters or fewer.':'Choose at least one day.');
   if(h.specificDate&&(!Number.isFinite(dateFrom(h.specificDate).getTime())||iso(dateFrom(h.specificDate))!==h.specificDate))throw Error('Choose a valid date.');
   if(h.startDate&&(!Number.isFinite(dateFrom(h.startDate).getTime())||iso(dateFrom(h.startDate))!==h.startDate))throw Error('Choose a valid start date.');
@@ -123,8 +124,8 @@ export function skipActivityToday(s:AppState,id:number,key:string):AppState {
 }
 export function nextId(habits:Habit[]){const used=new Set(habits.map(h=>h.id));let id=1;while(used.has(id))id++;return id;}
 export function addActivities(s:AppState,items:{name:string;icon:string;origin?:'preset'|'custom'}[],key:string):AppState {
-  const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>h.name.trim().toLocaleLowerCase()));
-  for(const item of items){const name=item.name.trim().replace(/\s+/g,' '),token=name.toLocaleLowerCase();if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,origin:item.origin??(starterActivities.some(a=>a.name.toLocaleLowerCase()===token)?'preset':'custom'),id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
+  const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>activityNameKey(h.name)));
+  for(const item of items){const name=cleanActivityName(item.name),token=activityNameKey(name);if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,origin:item.origin??(starterActivities.some(a=>activityNameKey(a.name)===token)?'preset':'custom'),id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
   return added.length?{...s,habits:[...added,...habits]}:s;
 }
 export function reorder(s:AppState,from:number,to:number){const i=s.habits.findIndex(h=>h.id===from),j=s.habits.findIndex(h=>h.id===to);if(i<0||j<0||i===j)return s;const habits=[...s.habits];const [h]=habits.splice(i,1);habits.splice(j,0,h);return {...s,habits};}

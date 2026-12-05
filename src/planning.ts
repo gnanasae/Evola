@@ -8,7 +8,7 @@ export function scheduleSummary(habit:Habit){
  const rule=habit.repeatRule;
  if(rule?.mode==='weekly')return 'Every week from '+label;
  if(rule?.mode==='monthly')return 'Every month from '+label;
- if(rule?.mode==='custom')return 'Every '+rule.interval+' '+rule.unit+' from '+label;
+ if(rule?.mode==='custom')return 'Every '+rule.interval+' '+(rule.interval===1?rule.unit?.replace(/s$/,''):rule.unit)+' from '+label;
  if(rule?.mode==='daily'||(!rule&&habit.days.every(Boolean)))return 'Every day from '+label;
  const days=habit.days.map((selected,index)=>selected?['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][index]:'').filter(Boolean);
  if(days.length===5&&habit.days.slice(0,5).every(Boolean)&&habit.days.slice(5).every(x=>!x))return 'Weekdays from '+label;
@@ -27,6 +27,11 @@ export function nextActivityReminder(habit:Habit,now:Date,isCompleted:(key:strin
   if(i===0&&interval>0){const next=new Date(first.getTime()+Math.ceil((now.getTime()-first.getTime())/(interval*60000))*interval*60000);if(iso(next)===iso(day)&&next>=now)return next;}
  }
  return null;
+}
+
+// Editor drafts have not yet been recorded in schedule history.
+export function nextDraftReminder(habit:Habit,now:Date,isCompleted:(key:string)=>boolean=()=>false){
+ return nextActivityReminder({...habit,scheduleHistory:undefined},now,isCompleted);
 }
 
 export function challengeGoalPreset(days:number,level:'gentle'|'steady'|'daily',opportunities=days){

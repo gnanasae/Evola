@@ -71,6 +71,10 @@ const changed=d.saveHabit(saved,{...saved.habits[0],paused:true},false,'2026-11-
 const changedTwice=d.saveHabit(changed,{...changed.habits[0],paused:false,days:[1,0,1,0,1,0,0]},false,'2026-11-19');assert.equal(changedTwice.habits[0].scheduleHistory.filter(h=>h.effective==='2026-11-19').length,1,'same-day edits replace that history entry');
 next=d.addActivities(saved,[{name:'Water',icon:'💧'},{name:' New habit ',icon:'✨'},{name:'new habit',icon:'✨'}],'2026-11-19');assert.equal(next.habits.length,saved.habits.length+1);assert.equal(next.habits[0].name,'New habit');assert.deepEqual(next.records,saved.records);assert.deepEqual(next.settings,saved.settings);
 assert.equal(d.addActivities(saved,[{name:'WATER',icon:'💧'}],'2026-11-19'),saved,'catalog duplicate is ignored');
+const spaced={...saved,habits:[{...saved.habits[0],name:'Morning   Walk'}]};
+assert.equal(d.addActivities(spaced,[{name:'  morning walk ',icon:'🚶'}],'2026-11-19'),spaced,'Duplicate comparison ignores spacing and case');
+const unicode={...saved,habits:[{...saved.habits[0],name:'Café'}]};
+assert.equal(d.addActivities(unicode,[{name:'Cafe\u0301',icon:'☕'}],'2026-11-19'),unicode,'Equivalent Unicode names do not create duplicates');
 next=d.reorder(saved,1,3);assert.deepEqual(next.habits.map(h=>h.id),[2,3,1,4]);assert.deepEqual(next.records,saved.records);assert.equal(d.reorder(saved,99,1),saved);
 next=d.removeHabit(saved,1);assert.equal(next.habits.some(h=>h.id===1),false);assert.equal(next.records['2026-11-19']['1'],undefined);assert.equal(saved.records['2026-11-19']['1'],true);
 const storage=text=>({getItem:()=>text});assert.deepEqual(d.loadState(storage(JSON.stringify(saved))).data,saved);assert.ok(d.loadState(storage('{bad')).notice);assert.ok(d.loadState({getItem:()=>{throw Error();}}).notice);
@@ -142,9 +146,9 @@ assert.ok(!markup.includes('home-undo-all'),'Bulk Undo is inside a popover');
 const bulkDay='2026-11-19',bulk=d.initialState('2026-11-01');bulk.habits[1].paused=true;bulk.habits[2].skips=[bulkDay];bulk.records={'2026-11-18':{'1':true},[bulkDay]:{'2':true,'3':true}};
 const beforeBulk=JSON.stringify(bulk),allDone=d.markAllComplete(bulk,bulkDay,true,bulkDay);
 assert.equal(JSON.stringify(bulk),beforeBulk,'Bulk action is immutable');assert.deepEqual(allDone.records['2026-11-18'],bulk.records['2026-11-18']);
-assert.equal(d.stats(allDone,d.dateFrom(bulkDay)).done,6);assert.equal(allDone.records[bulkDay]['2'],true);assert.equal(allDone.records[bulkDay]['3'],true);
+assert.equal(d.stats(allDone,d.dateFrom(bulkDay)).done,7,'A paused activity retains its prior completion');assert.equal(allDone.records[bulkDay]['2'],true);assert.equal(allDone.records[bulkDay]['3'],true);
 assert.equal(d.markAllComplete(allDone,bulkDay,true,bulkDay),allDone,'Repeated complete is a no-op');
-const allUndone=d.markAllComplete(allDone,bulkDay,false,bulkDay);assert.equal(d.stats(allUndone,d.dateFrom(bulkDay)).done,0);assert.equal(allUndone.records[bulkDay]['2'],true);assert.equal(allUndone.records[bulkDay]['3'],true);
+const allUndone=d.markAllComplete(allDone,bulkDay,false,bulkDay);assert.equal(d.stats(allUndone,d.dateFrom(bulkDay)).done,1,'Bulk undo leaves the paused completion intact');assert.equal(allUndone.records[bulkDay]['2'],true);assert.equal(allUndone.records[bulkDay]['3'],true);
 assert.equal(d.markAllComplete(bulk,'2026-11-18',true,bulkDay),bulk);assert.equal(d.markAllComplete(bulk,'2026-11-20',true,bulkDay),bulk);
 console.log('Refined Home rendering checks passed.');
 

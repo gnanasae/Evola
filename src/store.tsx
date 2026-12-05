@@ -6,7 +6,7 @@ import { appIcons } from './app-icons.js';
 import { themes } from './catalog';
 import { useToday } from './hooks';
 import { validateState } from './backup.js';
-import {dueNotices,deviceNotification,notificationSupport} from './notifications';
+import {dueNotices,deviceNotification,notificationSupport,summarizeNotices} from './notifications';
 import {fontChoices,fontScales} from './typography';
 
 interface AppStore {data:AppState;update:Dispatch<SetStateAction<AppState>>;today:Date;dayKey:string;notice:string;message:string;messageSerial:number;announce:(text:string)=>void}
@@ -24,8 +24,8 @@ export function AppProvider({children}:{children:ReactNode}){
     const check=()=>{if(document.visibilityState==='hidden')return;let delivered:string[]=[];try{delivered=JSON.parse(localStorage.getItem('evola-reminder-delivered')??'[]');if(!Array.isArray(delivered))delivered=[];}catch{delivered=[];}
       const items=dueNotices(data,new Date()).filter(item=>!delivered.includes(item.id)&&!sent.has(item.id));if(!items.length)return;items.forEach(i=>sent.add(i.id));
       try{localStorage.setItem('evola-reminder-delivered',JSON.stringify([...delivered.filter(id=>id.startsWith(iso(new Date()))),...items.map(i=>i.id)]));}catch{/* In-memory delivery tracking remains available. */}
-      const last=items[items.length-1];announce(last.body);
-      if(notificationSupport()&&Notification.permission==='granted')void deviceNotification(last.title,last.body).catch(()=>{});
+      announce(summarizeNotices(items));
+      if(notificationSupport()&&Notification.permission==='granted'){const icon=(appIcons[data.settings.appIcon]??appIcons.sprout).path+'/icon-192.png';for(const item of items)void deviceNotification(item.title,item.body,{id:item.id,icon}).catch(()=>{});}
     };check();const timer=setInterval(check,30000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);return()=>{clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',check);};
   },[data]);
   useLayoutEffect(()=>{

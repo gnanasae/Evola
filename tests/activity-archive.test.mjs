@@ -34,4 +34,11 @@ assert.equal(d.markComplete(doneState,1,'2026-12-05',false,'2026-12-05'),doneSta
 doneState=d.saveHabit(doneState,{...doneState.habits[0],archived:false},false,'2026-12-07');
 assert.deepEqual(d.stats(doneState,archiveDay),{total:1,done:1,rate:100},'Restore preserves archive-day history');
 assert.equal(validateState(doneState),true);
+let pausedDone={...d.initialState('2026-12-01'),habits:[h],records:{'2026-12-05':{'1':true}}};
+pausedDone=d.saveHabit(pausedDone,{...h,paused:true},false,'2026-12-05');
+assert.deepEqual(d.stats(pausedDone,archiveDay),{total:1,done:1,rate:100},'Pausing after completion preserves today’s progress');
+assert.deepEqual(d.stats(pausedDone,nextDay),{total:0,done:0,rate:0},'Paused days without a completion remain excluded');
+assert.equal(d.dayStatus(pausedDone,pausedDone.habits[0],archiveDay,nextDay),'completed');
+pausedDone=d.saveHabit(pausedDone,{...pausedDone.habits[0],paused:false},false,'2026-12-07');
+assert.deepEqual(d.stats(pausedDone,archiveDay),{total:1,done:1,rate:100},'Resuming preserves the completion on the paused day');
 console.log('Activity archive, restore, schedule history, linked challenge and backup checks passed');

@@ -12,7 +12,7 @@ import {flowerForActivity} from './botanical-models';
 // Keep the rapid-tap guard when Undo moves a row to the other list.
 const recentActivityTaps=new Map<number,number>();
 
-export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDelete,onMove,onChallenge,onArchive,selecting=false,selected=false}:{onArchive?:(habit:Habit)=>void;onChallenge?:(habit:Habit)=>void;habit:Habit;complete:boolean;open:boolean;selecting?:boolean;selected?:boolean;onOpen:(value:boolean)=>void;onToggle:()=>void;onEdit:()=>void;onDelete:()=>void;onMove:(target:number)=>void}){
+export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDelete,onMove,onChallenge,onArchive,onSkip,selecting=false,selected=false}:{onSkip?:(habit:Habit)=>void;onArchive?:(habit:Habit)=>void;onChallenge?:(habit:Habit)=>void;habit:Habit;complete:boolean;open:boolean;selecting?:boolean;selected?:boolean;onOpen:(value:boolean)=>void;onToggle:()=>void;onEdit:()=>void;onDelete:()=>void;onMove:(target:number)=>void}){
   const {data,dayKey}=useApp();
   const hasChallenge=data.challenges?.some(c=>c.linked&&c.habitId===habit.id&&c.start<=dayKey&&iso(addDays(dateFrom(c.start),c.days-1))>=dayKey)??false;
   const completionTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -21,7 +21,7 @@ export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDele
   useEffect(()=>{setFinishing(false);},[complete]);
   useEffect(()=>()=>{clearTimeout(completionTimer.current);},[]);
   useEffect(()=>{const cancel=()=>{clearTimeout(completionTimer.current);suppress.current=true;setFinishing(false);};window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',cancel);return()=>{window.removeEventListener('blur',cancel);document.removeEventListener('visibilitychange',cancel);};},[]);
-  useLayoutEffect(()=>{if(open){const rect=root.current?.getBoundingClientRect();setAbove(!!rect&&rect.top+102+(onChallenge?44:0)+(onArchive?44:0)>window.innerHeight-12);if(keyboard.current){edit.current?.focus({preventScroll:true});keyboard.current=false;}}},[open]);
+  useLayoutEffect(()=>{if(open){const rect=root.current?.getBoundingClientRect();setAbove(!!rect&&rect.top+102+(onChallenge?44:0)+(onArchive?44:0)+(onSkip?44:0)>window.innerHeight-12);if(keyboard.current){edit.current?.focus({preventScroll:true});keyboard.current=false;}}},[open]);
   useEffect(()=>{if(!open)return;const close=()=>onOpen(false);window.addEventListener('scroll',close,true);window.addEventListener('resize',close);return()=>{window.removeEventListener('scroll',close,true);window.removeEventListener('resize',close);};},[open,onOpen]);
   const actionsId='activity-actions-'+habit.id;
   return <div ref={root} className={`activity home-activity swipe-activity ${complete?'done':''} ${open?'actions-open':''} ${finishing?'completion-transition':''} ${dragging?'home-dragging':''}`} data-activity-id={habit.id} data-activity-category={activityCategory(habit.name)} style={{'--row-reveal':'0px'} as CSSProperties}
@@ -29,6 +29,7 @@ export function SwipeActivity({habit,complete,open,onOpen,onToggle,onEdit,onDele
     <div className={'activity-row-actions floating-actions '+(above?'float-above':'')} id={actionsId} role="group" aria-label={'Actions for '+habit.name} aria-hidden={!open} inert={!open}>
       <button ref={edit} type="button" disabled={!open} aria-label={'Edit '+habit.name} onClick={onEdit}><Icon name="pencil"/><span>Edit</span></button>
       {onChallenge&&<button type="button" disabled={!open} aria-label={'Challenge '+habit.name} onClick={()=>onChallenge(habit)}><Icon name="sparkles"/><span>Challenge</span></button>}
+      {onSkip&&<button type="button" disabled={!open} aria-label={'Skip '+habit.name+' today'} onClick={()=>onSkip(habit)}><Icon name="calendar-x"/><span>Skip today</span></button>}
       {onArchive&&<button type="button" disabled={!open} aria-label={'Archive '+habit.name} onClick={()=>onArchive(habit)}><Icon name="archive"/><span>Archive</span></button>}
       <button type="button" disabled={!open} className="row-delete-action" aria-label={'Delete '+habit.name} onClick={onDelete}><Icon name="trash-2"/><span>Delete</span></button>
     </div>
