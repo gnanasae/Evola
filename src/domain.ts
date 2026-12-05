@@ -108,7 +108,7 @@ export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string,preset
   if(h.repeatRule&&(!['daily','weekly','days','monthly','custom'].includes(h.repeatRule.mode)||(h.repeatRule.mode==='custom'&&(!Number.isInteger(h.repeatRule.interval)||h.repeatRule.interval!<1||h.repeatRule.interval!>365||!['days','weeks','months'].includes(h.repeatRule.unit??'')))))throw Error('Choose a valid repeat interval.');
   if(h.reminderInterval!==undefined&&(!Number.isInteger(h.reminderInterval)||h.reminderInterval<0||h.reminderInterval>1440))throw Error('Choose a valid reminder interval.');
   if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(h.time??'')){if(h.reminder)throw Error('Choose a valid reminder time.');h.time='07:00';}
-  if(isNew){h.origin=preset?'preset':'custom';h.id=nextId(s.habits);h.created=key;return {...s,habits:[h,...s.habits]};}
+  if(isNew){h.origin=preset?'preset':'custom';h.id=nextId(s.habits,s.records,s.challenges);h.created=key;return {...s,habits:[h,...s.habits]};}
   const old=s.habits.find(x=>x.id===h.id);if(!old)return s;
   h.origin=isPresetHabit(old)?'preset':'custom';if(isPresetHabit(old))h.name=old.name;
   if(JSON.stringify([old.days,old.skips,old.paused,old.archived,old.specificDate,old.startDate,old.repeatRule])!==JSON.stringify([h.days,h.skips,h.paused,h.archived,h.specificDate,h.startDate,h.repeatRule])){
@@ -122,10 +122,10 @@ export function skipActivityToday(s:AppState,id:number,key:string):AppState {
   if(!h||!Number.isFinite(date.getTime())||iso(date)!==key||!scheduled(h,date)||completed(s,h,key))return s;
   return saveHabit(s,{...h,skips:[...new Set([...(h.skips??[]),key])]},false,key);
 }
-export function nextId(habits:Habit[]){const used=new Set(habits.map(h=>h.id));let id=1;while(used.has(id))id++;return id;}
+export function nextId(habits:Habit[],records:AppState['records']={},challenges:Challenge[]=[]){const used=new Set(habits.map(h=>h.id));for(const record of Object.values(records))for(const id of Object.keys(record))used.add(Number(id));for(const challenge of challenges)if(challenge.habitId!==undefined)used.add(challenge.habitId);let id=1;while(used.has(id))id++;return id;}
 export function addActivities(s:AppState,items:{name:string;icon:string;origin?:'preset'|'custom'}[],key:string):AppState {
   const habits=[...s.habits],added:Habit[]=[],names=new Set(habits.map(h=>activityNameKey(h.name)));
-  for(const item of items){const name=cleanActivityName(item.name),token=activityNameKey(name);if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,origin:item.origin??(starterActivities.some(a=>activityNameKey(a.name)===token)?'preset':'custom'),id:nextId([...habits,...added]),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
+  for(const item of items){const name=cleanActivityName(item.name),token=activityNameKey(name);if(!name||name.length>80||names.has(token))continue;names.add(token);added.push({name,icon:item.icon,origin:item.origin??(starterActivities.some(a=>activityNameKey(a.name)===token)?'preset':'custom'),id:nextId([...habits,...added],s.records,s.challenges),days:[1,1,1,1,1,1,1],paused:false,created:key,reminder:false,time:'07:00',skips:[]});}
   return added.length?{...s,habits:[...added,...habits]}:s;
 }
 export function reorder(s:AppState,from:number,to:number){const i=s.habits.findIndex(h=>h.id===from),j=s.habits.findIndex(h=>h.id===to);if(i<0||j<0||i===j)return s;const habits=[...s.habits];const [h]=habits.splice(i,1);habits.splice(j,0,h);return {...s,habits};}

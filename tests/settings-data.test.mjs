@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+await mkdir('.test-build',{recursive:true});
+await writeFile('.test-build/data-react.mjs',`let s=[],i=0;export function begin(){i=0}export function reset(){s=[];i=0}export function useState(v){const n=i++;if(!(n in s))s[n]=typeof v==='function'?v():v;return [s[n],x=>s[n]=typeof x==='function'?x(s[n]):x]}export function useRef(v){i++;return {current:v}}export function useEffect(){}export function useLayoutEffect(){}`);
+await writeFile('.test-build/data-jsx.mjs',`export function jsx(type,props,key){return {type,props:props||{},key}}export const jsxs=jsx;export const Fragment='fragment'`);
+await writeFile('.test-build/data-store.mjs',`export const app={data:{habits:[],records:{},settings:{appIcon:'sprout'},challenges:[]},dayKey:'2026-12-05',announce(){},update(value){app.data=typeof value==='function'?value(app.data):value}};export function useApp(){return app}`);
+await writeFile('.test-build/data-backup.mjs',`export let downloads=[],fail=false;export function setFailure(value){fail=value}export const validateState=()=>true;export const exportBackup=()=>{if(fail)throw Error('download blocked');downloads.push('backup')},exportProgress=()=>downloads.push('activities'),exportChallengeProgress=()=>downloads.push('challenges');export const readBackupDetails=async()=>({data:{habits:[{id:1,name:'Walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:true}],records:{'2026-12-05':{'9':true}},settings:{}},version:1,exportedAt:null});export const backupDescription=d=>d.habits.length+' activity';export const orphanedCompletions=d=>d.records['2026-12-05']?.['9']?1:0;export const backupActivityStatus=d=>({paused:d.habits.filter(h=>h.paused&&!h.archived).length,archived:d.habits.filter(h=>h.archived).length});`);
+await writeFile('.test-build/data-ui.mjs',`export const ConfirmDialog='ConfirmDialog',Icon='Icon',PageHeader='PageHeader',Switch='Switch'`);
+await writeFile('.test-build/data-hooks.mjs',`export function useBackSwipe(){}`);
+await writeFile('.test-build/data-notifications.mjs',`export const sent=[];export function notificationSupport(){return true}export async function deviceNotification(...args){sent.push(args)}`);
+await writeFile('.test-build/data-guard.mjs',`export function requestLeave(fn){fn()}export function useLeaveGuard(){return {}}`);
+const map={react:'data-react.mjs','react/jsx-runtime':'data-jsx.mjs','./store':'data-store.mjs','./backup.js':'data-backup.mjs','./ui':'data-ui.mjs','./hooks':'data-hooks.mjs','./notifications':'data-notifications.mjs','./leave-guard':'data-guard.mjs'};
+await build({entryPoints:['src/Settings.tsx'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/data-settings.js',plugins:[{name:'stubs',setup(b){b.onResolve({filter:/^(react|react\/jsx-runtime|\.\/store|\.\/backup\.js|\.\/ui|\.\/hooks|\.\/notifications|\.\/leave-guard)$/},a=>({path:pathToFileURL(resolve('.test-build',map[a.path])).href,external:true}))}}]});
+const {Settings}=await import('../.test-build/data-settings.js'),{begin,reset}=await import('../.test-build/data-react.mjs'),{downloads,setFailure}=await import('../.test-build/data-backup.mjs'),{app}=await import('../.test-build/data-store.mjs');
+function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!=='object')return [];return [n,...nodes(n.props?.children)]}
+function render(){begin();return nodes(Settings({initialPage:'data',onBack(){},onWelcome(){}}))}
+let tree=render();
+tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();
+tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();
+tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export Challenge CSV').props.onClick();
+assert.deepEqual(downloads,['backup','activities','challenges'],'Each export row launches the corresponding download');
+setFailure(true);tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();tree=render();assert.match(tree.find(n=>n.props?.role==='status').props.children,/Could not start backup download/);setFailure(false);
+app.data.records={'2026-12-05':{'9':true}};tree=render();tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();tree=render();
+assert.match(tree.find(n=>n.props?.role==='status').props.children,/not included in the CSV/,'Users are warned when orphaned completions cannot be placed in the activity CSV');
+app.data.records={};
+const input=tree.find(n=>n.type==='input'&&n.props['aria-label']==='Import activity backup');await input.props.onChange({target:{files:[{}],value:'file'}});tree=render();
+const dialog=tree.find(n=>n.type==='ConfirmDialog'&&n.props.title==='Import backup?');assert.ok(dialog);
+function textContent(n){return Array.isArray(n)?n.map(textContent).join(''):n&&typeof n==='object'?textContent(n.props?.children):String(n??'')}
+const copy=textContent(dialog.props.children);assert.match(copy,/1 paused/);assert.match(copy,/1 completion has/);assert.match(copy,/records will be retained/);
+dialog.props.onCancel();tree=render();assert.ok(!tree.some(n=>n.type==='ConfirmDialog'&&n.props.title==='Import backup?'),'Cancelling import leaves the preview');
+console.log('Data settings exports and import warnings are accessible without replacing data');
+
+reset();app.data.settings={appIcon:'sunrise',reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',timeFormat:'12'};globalThis.Notification={permission:'granted'};
+begin();let notificationPage=nodes(Settings({initialPage:'notifications',onBack(){},onWelcome(){}}));
+const component=notificationPage.find(n=>typeof n.type==='function'&&n.type.name==='NotificationPreferences');assert.ok(component);
+reset();begin();const controls=nodes(component.type(component.props));const testButton=controls.find(n=>n.type==='button'&&n.props.children==='Test');assert.ok(testButton);await testButton.props.onClick();
+const {sent}=await import('../.test-build/data-notifications.mjs');assert.equal(sent.at(-1)[2].icon,'app-icons/sunrise/icon-192.png','Test notifications use the selected app icon');
+console.log('Settings test notifications use the selected app icon');

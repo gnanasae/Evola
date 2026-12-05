@@ -44,7 +44,8 @@ export async function readBackupDetails(file) {
     throw new Error("Choose a valid Evola JSON backup.");
   }
 
-  const data = parsed?.format === "evola" && parsed.version === 1 ? parsed.data : parsed;
+  if(parsed?.format==='evola'&&parsed.version!==1)throw new Error('This file does not contain a supported Evola backup.');
+  const data = parsed?.format === "evola" ? parsed.data : parsed;
   if (!validateState(data)) throw new Error("This file does not contain a supported Evola backup.");
   const exportedAt=parsed?.format==='evola'&&typeof parsed.exportedAt==='string'&&Number.isFinite(Date.parse(parsed.exportedAt))?parsed.exportedAt:null;
   return {data,exportedAt,version:parsed?.format==='evola'?parsed.version:null};
@@ -55,29 +56,52 @@ export function backupSummary(data) {
   const records=Object.values(data.records).reduce((sum,day)=>sum+Object.values(day).filter(Boolean).length,0);
   return {activities:data.habits.length,completions:records,challenges:(data.challenges??[]).length};
 }
+export function orphanedCompletions(data) {
+  const ids=new Set(data.habits.map(h=>String(h.id)));
+  return Object.values(data.records).reduce((total,day)=>total+Object.entries(day).filter(([id,done])=>done&&!ids.has(id)).length,0);
+}
+export function backupActivityStatus(data) {
+  return {paused:data.habits.filter(h=>h.paused&&!h.archived).length,archived:data.habits.filter(h=>h.archived).length};
+}
+export function backupDescription(data) {
+  const {activities,completions,challenges}=backupSummary(data);
+  const part=(count,singular,plural)=>`${count} ${count===1?singular:plural}`;
+  return [part(activities,'activity','activities'),part(completions,'completion','completions'),part(challenges,'challenge','challenges')].join(', ');
+}
 
+const csvCell=value=>{const text=String(value),safe=/^[\s]*[=+@\-\t\r]/.test(text)?"'"+text:text;return '"'+safe.replaceAll('"','""')+'"';};
+const csvRows=rows=>rows.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
 export function progressCsv(data) {
-  const quote=value=>{const text=String(value),safe=/^[\s]*[=+@\-\t\r]/.test(text)?"'"+text:text;return '"'+safe.replaceAll('"','""')+'"';};
   const names=new Map(data.habits.map(h=>[String(h.id),h.name]));
   const rows=[['Date','Activity','Completed']];
   for(const [date,record] of Object.entries(data.records).sort(([a],[b])=>a.localeCompare(b)))
     for(const [id,done] of Object.entries(record)) if(names.has(id)) rows.push([date,names.get(id),done?'Yes':'No']);
-  return rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+  return csvRows(rows);
 }
 
-export function exportProgress(data) {
-  const file=new Blob(['\ufeff',progressCsv(data)],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(file),link=document.createElement('a');
-  link.href=url;link.download='evola-progress.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+export function challengeProgressCsv(data) {
+  const names=new Map(data.habits.map(h=>[h.id,h.name])),entries=[];
+  for(const challenge of data.challenges??[]){
+    const end=new Date(challenge.start+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+challenge.days-1);
+    const endKey=end.toISOString().slice(0,10),activity=challenge.linked?names.get(challenge.habitId)??'':'';
+    const name=activity||challenge.name||'Challenge';
+    for(const date of new Set(challenge.checkins??[]))if(date>=challenge.start&&date<=endKey)entries.push([date,name,activity,challenge.start,challenge.archived?'Yes':'No']);
+  }
+  entries.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[3].localeCompare(b[3])||a[2].localeCompare(b[2]));
+  return csvRows([['Date','Challenge','Linked activity','Challenge starts','Archived'],...entries]);
 }
+
+function downloadFile(file,filename) {
+  const url=URL.createObjectURL(file),link=document.createElement('a');
+  link.href=url;link.download=filename;link.hidden=true;
+  try{document.body.appendChild(link);link.click();}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+}
+function downloadCsv(csv,filename) {downloadFile(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),filename);}
+export function exportProgress(data) {downloadCsv(progressCsv(data),'evola-progress.csv');}
+export function exportChallengeProgress(data) {downloadCsv(challengeProgressCsv(data),'evola-challenges.csv');}
 
 export function exportBackup(data) {
   const file = new Blob([JSON.stringify({ format: "evola", version: 1, exportedAt:new Date().toISOString(), data }, null, 2)],
     { type: "application/json" });
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "evola-backup.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadFile(file,"evola-backup.json");
 }
