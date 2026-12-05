@@ -596,3 +596,12 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .challenge-progress-nav>span{min-width:0;overflow-wrap:anywhere}
 .challenge-progress-nav button{min-width:44px}
 .challenge-progress-list summary:focus-visible,.challenge-past summary:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:var(--evola-item-radius,10px)}
+.challenge-mode .challenge-create .challenge-activity-select{box-sizing:border-box;width:100%;min-height:52px;margin:0 0 18px;padding:10px 14px;border:1px solid var(--theme-line);border-radius:var(--evola-card-radius,14px);background:var(--theme-surface);color:var(--theme-text);font:inherit}
+.challenge-mode .challenge-create .challenge-sync{display:flex;align-items:center;gap:10px;min-height:44px;margin:-8px 0 14px;color:var(--theme-text);font-size:var(--text-label)}
+.challenge-mode .challenge-create .challenge-sync input{width:20px;min-height:20px;accent-color:var(--theme-accent)}
+.challenge-day-bar.rest{border-color:transparent;background:color-mix(in srgb,var(--theme-muted) 22%,transparent)}
+.activity-challenge-marker{display:inline-flex;vertical-align:middle;margin-inline-start:7px;color:var(--theme-accent)}
+.activity-challenge-marker svg{width:14px;height:14px}
+.challenge-compact-top .challenge-linked-icon{display:flex;flex:none;color:var(--theme-accent)}
+.challenge-compact-top .challenge-linked-icon svg{width:19px;height:19px}
+:root[data-theme] .challenge-mode .challenge-compact-top h2{margin:0}

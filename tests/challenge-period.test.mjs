@@ -13,4 +13,7 @@ assert.deepEqual(challengePeriodDays(long,'2026-12-01','2026-12-07','2026-12-04'
 ]);
 assert.deepEqual(challengePeriodDays(long,'2026-11-01','2026-11-28','2026-12-04'),[]);
 assert.equal(challengePeriodDays(long,'2026-12-10','2026-12-12','2026-12-04')[0].state,'upcoming','A future check-in is not shown as completed');
+const weekdayHabit={id:1,name:'Walk',icon:'footprints',days:[1,1,1,1,1,0,0],paused:false,created:'2026-11-01'};
+const scheduledDays=challengePeriodDays(long,'2026-12-04','2026-12-07','2026-12-04',weekdayHabit);
+assert.deepEqual(scheduledDays.map(x=>x.state),['today','rest','rest','upcoming'],'Unscheduled days are not shown as missed');
 console.log('Challenge-only period checks passed');

@@ -18,7 +18,7 @@ export interface Settings {
   cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
-export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number }
+export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number; linked?:boolean; syncCompletion?:boolean }
 export interface AppState { habits:Habit[]; records:Record<string,Record<string,boolean>>; settings:Settings; skips?:Record<string,unknown>; challenges?:Challenge[] }
 export type Period = 'week'|'month'|'year';
 export type DayStatus = 'completed'|'missed'|'pending'|'rest';
@@ -59,7 +59,7 @@ export function normalizeState(data:AppState):AppState {
   s.theme=retiredThemes[s.theme]??s.theme;
   // Older backups can contain duplicate IDs; each challenge must remain independently editable.
   const challengeIds=new Set<string>();
-  const challenges=data.challenges?.map((c,index)=>{let id=c.id;if(!id||challengeIds.has(id)){let suffix=index;do{id=`recovered-challenge-${suffix++}`;}while(challengeIds.has(id)||data.challenges?.some(other=>other.id===id));}challengeIds.add(id);return {...c,id,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)};});
+  const challenges=data.challenges?.map((c,index)=>{let id=c.id;if(!id||challengeIds.has(id)){let suffix=index;do{id=`recovered-challenge-${suffix++}`;}while(challengeIds.has(id)||data.challenges?.some(other=>other.id===id));}challengeIds.add(id);return {...c,...(c.linked&&!data.habits.some(h=>h.id===c.habitId)?{linked:false,habitId:undefined,syncCompletion:false}:{}),id,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)};});
   return {...data,settings:s,...(challenges?{challenges}:{})};
 }
 export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice:string}{
@@ -81,14 +81,21 @@ export function dayStatus(s:AppState,h:Habit,d:Date,today:Date):DayStatus{return
 export function calendarStatus(s:AppState,d:Date,today:Date){if(iso(d)>iso(today))return 'future';const st=stats(s,d);return !st.total?'rest':st.done===st.total?'completed':st.done?'partial':iso(d)===iso(today)?'today':'missed';}
 export function markComplete(s:AppState,id:number,key:string,value:boolean,today=iso(todayDate())):AppState{
   const h=s.habits.find(x=>x.id===id);if(key>today||!h||!scheduled(h,dateFrom(key)))return s;
-  return {...s,records:{...s.records,[key]:{...s.records[key],[id]:value}}};
+  const challenges=s.challenges?.map(c=>c.linked&&c.syncCompletion&&c.habitId===id&&key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))?{...c,checkins:value?[...new Set([...(c.checkins??[]),key])]:(c.checkins??[]).filter(day=>day!==key)}:c);
+  return {...s,records:{...s.records,[key]:{...s.records[key],[id]:value}},...(challenges?{challenges}:{})};
 }
 export function markAllComplete(s:AppState,key:string,value:boolean,today=iso(todayDate())):AppState{
   if(key!==today)return s;
   const eligible=s.habits.filter(h=>scheduled(h,dateFrom(key))&&completed(s,h,key)!==value);
   if(!eligible.length)return s;
-  const day={...s.records[key]};for(const h of eligible)day[h.id]=value;
-  return {...s,records:{...s.records,[key]:day}};
+  return eligible.reduce((state,h)=>markComplete(state,h.id,key,value,today),s);
+}
+export function markChallengeComplete(s:AppState,id:string,key:string,value:boolean,today=iso(todayDate())):AppState{
+  const c=s.challenges?.find(item=>item.id===id);if(!c||key>today||key<c.start||key>iso(addDays(dateFrom(c.start),c.days-1)))return s;
+  const habit=c.linked?s.habits.find(h=>h.id===c.habitId):undefined;
+  if(c.linked&&(!habit||!scheduled(habit,dateFrom(key))))return s;
+  let next=c.linked&&c.syncCompletion&&habit?markComplete(s,habit.id,key,value,today):s;
+  return {...next,challenges:next.challenges?.map(item=>item.id===id?{...item,checkins:value?[...new Set([...(item.checkins??[]),key])]:(item.checkins??[]).filter(day=>day!==key)}:item)};
 }
 export function saveHabit(s:AppState,draft:Habit,isNew:boolean,key:string,preset=false):AppState {
   const h={...draft,name:draft.name.trim(),days:[...draft.days],skips:[...(draft.skips??[])]};
@@ -119,7 +126,7 @@ export function addActivities(s:AppState,items:{name:string;icon:string;origin?:
   return added.length?{...s,habits:[...added,...habits]}:s;
 }
 export function reorder(s:AppState,from:number,to:number){const i=s.habits.findIndex(h=>h.id===from),j=s.habits.findIndex(h=>h.id===to);if(i<0||j<0||i===j)return s;const habits=[...s.habits];const [h]=habits.splice(i,1);habits.splice(j,0,h);return {...s,habits};}
-export function removeHabit(s:AppState,id:number){return {...s,habits:s.habits.filter(h=>h.id!==id),records:Object.fromEntries(Object.entries(s.records).map(([key,value])=>{const record={...value};delete record[id];return [key,record];}))};}
+export function removeHabit(s:AppState,id:number){const h=s.habits.find(item=>item.id===id);return {...s,habits:s.habits.filter(h=>h.id!==id),records:Object.fromEntries(Object.entries(s.records).map(([key,value])=>{const record={...value};delete record[id];return [key,record];})),...(s.challenges?{challenges:s.challenges.map(c=>c.linked&&c.habitId===id?{...c,name:h?.name??c.name,habitId:undefined,linked:false,syncCompletion:false}:c)}:{})};}
 export const longDate=(d:Date)=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 export const shortDate=(d:Date)=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 export function weekRangeLabel(start:Date,end:Date){
