@@ -638,6 +638,10 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-skipped-row{display:flex;align-items:center;gap:12px;min-height:44px;padding-left:4px}
 .home-skipped-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .home-skipped-row button{min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--theme-accent);font:inherit}
+.home-empty-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+.home-selection-actions .home-selection-all{color:var(--theme-accent)}
+.home-selection-actions>button{min-height:44px}
+@media(max-width:360px){:root[data-theme] .home-tabs-header.is-selecting{flex-wrap:wrap}.home-selection-actions{max-width:100%;flex-wrap:wrap;justify-content:flex-end}}
 .challenge-manage-field{display:grid;gap:8px;color:var(--theme-muted);font-size:var(--text-label)}
 .challenge-manage-field input{box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--theme-line);border-radius:var(--evola-item-radius,10px);background:var(--theme-page);color:var(--theme-text);font:inherit}
 .evola-confirm .challenge-manage-error{margin-top:10px;color:var(--theme-error)}

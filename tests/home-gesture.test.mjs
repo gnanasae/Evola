@@ -66,6 +66,14 @@ row.emit('pointerdown',event(200));advance(560);document.emit('pointermove',even
 for(const y of [128,132,129,131,130]){document.emit('pointermove',event(y));advance(20);assert.ok(other.classes.has('home-drop-target'),'Top target stays stable while the finger jitters');assert.equal(list.style['--home-drop-y'],'95px');}
 document.emit('pointerup',event(130));assert.deepEqual(moves,[2,2,2,2,2,2]);
 cleanup();
+// A selection or page change can disable gestures while a hold is in progress.
+const guardedMenus=[],guardedMoves=[],guardedOptions={enabled:true,onMenu:value=>guardedMenus.push(value),onMove:target=>guardedMoves.push(target)};
+useHomeActivityGesture({current:row},guardedOptions);const cleanGuarded=effects.pop()();
+row.emit('pointerdown',event(200));guardedOptions.enabled=false;advance(600);
+assert.ok(!guardedMenus.includes(true),'Disabling a hold prevents its action menu from opening');
+guardedOptions.enabled=true;row.emit('pointerdown',event(200));advance(560);assert.equal(guardedMenus.at(-1),true);
+guardedOptions.enabled=false;document.emit('pointermove',event(130));document.emit('pointerup',event(130));
+assert.deepEqual(guardedMoves,[],'Disabling after a menu hold prevents accidental dragging');cleanGuarded();
 // Dropping near the first row commits layout and starts the settle animation
 // in the same event, rather than flashing the untransformed old position.
 let settleFrames;row.isConnected=true;row.animate=(keyframes)=>{settleFrames=keyframes;return {cancel(){}}};stage.scrollTop=0;

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir} from 'node:fs/promises';
+await mkdir('.test-build',{recursive:true});
+await build({entryPoints:['src/home-empty.ts'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/home-empty.mjs'});
+const {homeEmptyCopy}=await import('../.test-build/home-empty.mjs');
+const state={totalActivities:0,paused:0,archived:0,skipped:0,completed:0};
+assert.equal(homeEmptyCopy(state).title,'Start your routine');
+assert.equal(homeEmptyCopy({...state,totalActivities:2}).title,'No activities scheduled today');
+assert.equal(homeEmptyCopy({...state,totalActivities:2,paused:2}).title,'Your activities are paused');
+assert.equal(homeEmptyCopy({...state,totalActivities:2,archived:2}).title,'No active activities');
+assert.equal(homeEmptyCopy({...state,totalActivities:2,paused:1,archived:1}).title,'Your activities are paused');
+assert.equal(homeEmptyCopy({...state,totalActivities:2,skipped:2}).title,'Skipped for today');
+assert.equal(homeEmptyCopy({...state,totalActivities:2,completed:2}).title,'You’re done for today');
+assert.match(homeEmptyCopy({...state,totalActivities:2,completed:1,skipped:1}).detail,/skipped/);
+console.log('Home empty messages distinguish new, future, paused, archived, skipped and completed routines');

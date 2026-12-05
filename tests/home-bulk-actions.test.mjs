@@ -25,3 +25,6 @@ event.key='ArrowDown';dialog.props.onKeyDown(event);assert.equal(focused,0);
 event.key='ArrowUp';dialog.props.onKeyDown(event);assert.equal(focused,2);
 dialog.props.onCancel({preventDefault(){}});n=render({count:3,actionCount:1});assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-more-action').props['aria-expanded'],false);
 console.log('Action popover opens, closes and supports keyboard navigation');
+reset();n=render({count:3,actionCount:0,selectCount:0});
+assert.equal(n.find(x=>x.type==='button'&&Array.isArray(x.props.children)&&x.props.children.at(-1)?.props?.children==='Select activities').props.disabled,true,'Selection is disabled when no pending activities exist');
+assert.equal(n.find(x=>x.type==='button'&&x.props.className==='home-bulk-delete').props.disabled,false,'Delete all remains available for paused or archived activities');

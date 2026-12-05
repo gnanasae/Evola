@@ -33,23 +33,23 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
    const list=row.closest<HTMLElement>('.today-list');list?.classList.toggle('home-is-dropping',!!layout);if(list&&layout)list.style.setProperty('--home-drop-y',`${layout.markerY-list.getBoundingClientRect().top}px`);
    frame=requestAnimationFrame(paint);
   };
-  const beginDrag=(d:Press)=>{stopTimers();const rect=row.getBoundingClientRect();d.origin={top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right};d.scroll=scroller()?.scrollTop??0;d.slots=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > .home-selectable-row > [data-activity-id]')??[]].map(peer=>{const r=peer.getBoundingClientRect();return {peer,rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};});d.phase='drag';suppress.current=true;callbacks.current.onMenu(false);row.closest('.today-list')?.classList.add('home-reordering');setDragging(true);frame=requestAnimationFrame(paint);};
+  const beginDrag=(d:Press)=>{if(!callbacks.current.enabled){cancel();return;}stopTimers();const rect=row.getBoundingClientRect();d.origin={top:rect.top,bottom:rect.bottom,left:rect.left,right:rect.right};d.scroll=scroller()?.scrollTop??0;d.slots=[...row.closest('.today-list')?.querySelectorAll<HTMLElement>(':scope > .home-selectable-row > [data-activity-id]')??[]].map(peer=>{const r=peer.getBoundingClientRect();return {peer,rect:{top:r.top,bottom:r.bottom,left:r.left,right:r.right}};});d.phase='drag';suppress.current=true;callbacks.current.onMenu(false);row.closest('.today-list')?.classList.add('home-reordering');setDragging(true);frame=requestAnimationFrame(paint);};
   const start=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'|'target'>,source:'pointer'|'touch')=>{if(!callbacks.current.enabled||!(e.target instanceof Element)||e.target.closest('.activity-row-actions,.completion-undo'))return;
    settling?.cancel();clean();suppress.current=false;const capture=e.target.closest<HTMLElement>('.home-checkin');if(!capture)return;
    const d:Press={source,id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,lastX:e.clientX,lastTime:Date.now(),velocity:0,scroll:0,slots:[],origin:{top:0,bottom:0,left:0,right:0},phase:'press',target:null,capture};press.current=d;
    if(source==='pointer'){document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pointerCancel);}
    if(source==='pointer')try{capture.setPointerCapture(e.pointerId);}catch{/* Native cancellation still cleans the row. */}
-   menuTimer=setTimeout(()=>{if(press.current!==d)return;d.phase='menu';suppress.current=true;callbacks.current.onMenu(true);},HOME_MENU_DELAY);
+   menuTimer=setTimeout(()=>{if(press.current!==d)return;if(!callbacks.current.enabled){cancel();return;}d.phase='menu';suppress.current=true;callbacks.current.onMenu(true);},HOME_MENU_DELAY);
    dragTimer=setTimeout(()=>{if(press.current!==d||d.phase!=='menu')return;beginDrag(d);},HOME_DRAG_DELAY);
   };
   const down=(e:PointerEvent)=>{if(nativeTouch&&e.pointerType==='touch')return;if(e.isPrimary===false){suppress.current=true;clean();return;}if(e.button===0)start(e,'pointer');};
-  const move=(e:PointerEvent)=>{const d=press.current;if(!d||d.source!=='pointer'||d.id!==e.pointerId)return;const now=Date.now(),dy=e.clientY-d.y,dx=e.clientX-d.x;d.velocity=(e.clientY-d.lastY)/Math.max(1,now-d.lastTime);d.lastY=e.clientY;d.lastX=e.clientX;d.lastTime=now;
+  const move=(e:PointerEvent)=>{const d=press.current;if(!d||d.source!=='pointer'||d.id!==e.pointerId)return;if(!callbacks.current.enabled){cancel();return;}const now=Date.now(),dy=e.clientY-d.y,dx=e.clientX-d.x;d.velocity=(e.clientY-d.lastY)/Math.max(1,now-d.lastTime);d.lastY=e.clientY;d.lastX=e.clientX;d.lastTime=now;
    if(d.phase==='drag'){e.preventDefault();return;}
    if(d.phase==='menu'&&Math.hypot(dx,dy)>8){beginDrag(d);e.preventDefault();return;}
    if(d.phase==='scroll'){e.preventDefault();const area=scroller();if(area)area.scrollTop=d.scroll-dy;return;}
    if(Math.hypot(dx,dy)>10){stopTimers();suppress.current=true;if(Math.abs(dy)>Math.abs(dx)&&e.pointerType!=='mouse'){d.phase='scroll';callbacks.current.onMenu(false);const area=scroller();if(area)area.scrollTop=d.scroll-dy;e.preventDefault();}else clean();}
   };
-  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;const {phase,velocity}=d;const target=phase==='drag'?layoutAt(e.clientX,e.clientY)?.targetId??null:null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;
+  const finish=(e:Pick<PointerEvent,'pointerId'|'clientX'|'clientY'>)=>{const d=press.current;if(!d||d.id!==e.pointerId)return;if(!callbacks.current.enabled){cancel();return;}const {phase,velocity}=d;const target=phase==='drag'?layoutAt(e.clientX,e.clientY)?.targetId??null:null,releaseTop=row.getBoundingClientRect().top;if(phase!=='press')suppress.current=true;
    if(phase==='drag'){
     // Commit the reordered DOM before measuring its destination. Clearing the
     // transform and waiting a frame lets the card flash in its old position.
@@ -62,7 +62,7 @@ export function useHomeActivityGesture(root:RefObject<HTMLDivElement|null>,optio
   const pointerCancel=()=>{if(press.current?.source==='pointer')cancel();};
   // Native touch scrolling keeps its momentum. Only an already-held touch is owned.
   const touchStart=(e:TouchEvent)=>{if(e.touches.length!==1){cancel();return;}const t=e.touches[0];start({pointerId:t.identifier,clientX:t.clientX,clientY:t.clientY,target:e.target},'touch');if(press.current?.source==='touch')row.classList.add('home-touch-contact');};
-  const touchMove=(e:TouchEvent)=>{const d=press.current;if(!d)return;if(e.touches.length!==1){cancel();return;}if(d.source!=='touch'){if(!nativeTouch&&e.cancelable)e.preventDefault();return;}const t=[...e.touches].find(t=>t.identifier===d.id);if(!t)return;d.lastX=t.clientX;d.lastY=t.clientY;const distance=Math.hypot(t.clientX-d.x,t.clientY-d.y);if(d.phase==='press'){if(distance>10)cancel();return;}if(d.phase==='menu'&&distance>8)beginDrag(d);
+  const touchMove=(e:TouchEvent)=>{const d=press.current;if(!d)return;if(!callbacks.current.enabled){cancel();return;}if(e.touches.length!==1){cancel();return;}if(d.source!=='touch'){if(!nativeTouch&&e.cancelable)e.preventDefault();return;}const t=[...e.touches].find(t=>t.identifier===d.id);if(!t)return;d.lastX=t.clientX;d.lastY=t.clientY;const distance=Math.hypot(t.clientX-d.x,t.clientY-d.y);if(d.phase==='press'){if(distance>10)cancel();return;}if(d.phase==='menu'&&distance>8)beginDrag(d);
    // This listener is non-passive from touch start, so WebKit permits a
    // deliberate hold to become drag. It never blocks ordinary scroll motion.
    if((d.phase==='menu'||d.phase==='drag')&&e.cancelable)e.preventDefault();};
