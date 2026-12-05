@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 await mkdir('.test-build',{recursive:true});
 await writeFile('.test-build/tabs-react.mjs',`let s=[],i=0;export function begin(){i=0}export function reset(){s=[];i=0}export function useState(v){const n=i++;if(!(n in s))s[n]=typeof v==='function'?v():v;return [s[n],x=>s[n]=typeof x==='function'?x(s[n]):x]}export function useRef(v){const n=i++;if(!(n in s))s[n]={current:v};return s[n]}export function useEffect(){}`);
 await writeFile('.test-build/tabs-jsx.mjs',`export function jsx(type,props,key){return {type,props:props||{},key}}export const jsxs=jsx;export const Fragment='fragment'`);
-await writeFile('.test-build/tabs-domain.mjs',`export const dateFrom=x=>new Date(x),addDays=(d,n)=>new Date(d.getTime()+n*86400000),iso=d=>d.toISOString().slice(0,10),isPresetHabit=()=>false,longDate=()=>'';export const scheduled=h=>!h.paused;export const completed=(d,h)=>!!d.records[h.id];export const stats=d=>({done:Object.values(d.records).filter(Boolean).length,total:d.habits.length,rate:0});export const markComplete=(d,id,k,v)=>({...d,records:{...d.records,[id]:v}});export const markAllComplete=(d,k,v)=>({...d,records:Object.fromEntries(d.habits.map(h=>[h.id,v]))});export const removeHabit=(d,id)=>({...d,habits:d.habits.filter(h=>h.id!==id)});export const reorder=d=>d,saveHabit=(d,h)=>({...d,habits:d.habits.map(item=>item.id===h.id?h:item)})`);
+await writeFile('.test-build/tabs-domain.mjs',`export const dateFrom=x=>new Date(x),addDays=(d,n)=>new Date(d.getTime()+n*86400000),iso=d=>d.toISOString().slice(0,10),isPresetHabit=()=>false,longDate=()=>'';export const scheduled=h=>!h.paused&&!h.archived;export const completed=(d,h)=>!!d.records[h.id];export const stats=d=>({done:Object.values(d.records).filter(Boolean).length,total:d.habits.length,rate:0});export const markComplete=(d,id,k,v)=>({...d,records:{...d.records,[id]:v}});export const markAllComplete=(d,k,v)=>({...d,records:Object.fromEntries(d.habits.map(h=>[h.id,v]))});export const removeHabit=(d,id)=>({...d,habits:d.habits.filter(h=>h.id!==id)});export const reorder=d=>d,saveHabit=(d,h)=>({...d,habits:d.habits.map(item=>item.id===h.id?h:item)})`);
 await writeFile('.test-build/tabs-store.mjs',`export const state={data:{settings:{appIcon:'sprout'},habits:[{id:1,name:'Water'},{id:2,name:'Walk'}],records:{2:true}},today:new Date(),dayKey:'2026-12-04',announce(){},update(fn){state.data=fn(state.data)}};export function useApp(){return state}`);
 await writeFile('.test-build/tabs-ui.mjs',`export const ConfirmDialog='ConfirmDialog',FixedPageHeader='FixedPageHeader',Icon='Icon',PageHeader='PageHeader',Switch='Switch'`);
 await writeFile('.test-build/tabs-actions.mjs',`export const HomeBulkActions='HomeBulkActions'`);
@@ -26,7 +26,7 @@ const link=n.find(x=>x.props?.className==='home-paused-link');assert.ok(link,'Pa
 assert.equal(n.filter(x=>x.type==='SwipeActivity'&&x.props.habit.id===3).length,0);
 let edited=null;begin();let page=nodes(PausedActivities({onBack(){},onEdit(h){edited=h.id}}));
 page.find(x=>x.props?.className==='paused-edit').props.onClick();assert.equal(edited,3);
-page.find(x=>x.props?.className==='paused-resume').props.onClick();
+page.find(x=>x.props?.['aria-label']==='Resume Yoga').props.onClick();
 assert.equal(state.data.habits.find(h=>h.id===3).paused,false);
 n=render();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===3));
 assert.ok(!n.some(x=>x.props?.className==='home-paused-link'));
@@ -58,3 +58,11 @@ fields=editor();sheet=fields.find(x=>x.type==='SettingsSheet');
 assert.equal(sheet.props.label,'Days');choices=nodes(sheet.props.children(()=>sheet.props.onClose()));assert.ok(choices.some(x=>x.type==='button'&&x.props.children==='Weekdays'));assert.ok(choices.some(x=>x.type==='button'&&x.props.children==='Weekends'));
 choices.find(x=>x.type==='button'&&x.props.children==='Weekdays').props.onClick();fields=editor();sheet=fields.find(x=>x.type==='SettingsSheet');choices=nodes(sheet.props.children(()=>sheet.props.onClose()));choices.find(x=>x.type==='button'&&x.props.children==='Done').props.onClick();fields=editor();assert.ok(JSON.stringify(fields).includes('5 selected'),'Weekday preset updates the draft after Done');
 console.log('Weekday and weekend schedule presets are available');
+
+reset();state.data.habits=[{id:8,name:'Stretch',icon:'sparkles',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};
+let openedArchived=0;function homeArchive(){begin();return nodes(Home({onAdd(){},onEdit(){},onPaused(){},onArchived(){openedArchived++}}));}
+n=homeArchive();n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===8).props.onArchive(state.data.habits[0]);n=homeArchive();
+assert.equal(state.data.habits[0].archived,true);const archiveLink=n.find(x=>x.props?.className==='home-paused-link home-archived-link');assert.ok(archiveLink);archiveLink.props.onClick();assert.equal(openedArchived,1);
+begin();page=nodes(PausedActivities({archived:true,onBack(){},onEdit(){}}));page.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Stretch').props.onClick();
+assert.equal(state.data.habits[0].archived,false);n=homeArchive();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8));
+console.log('Home archive entry and restore interaction passed');
