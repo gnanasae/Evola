@@ -23,4 +23,15 @@ const paused=d.saveHabit(state,{...state.habits[0],paused:true},false,'2026-12-0
 const archived=d.saveHabit(paused,{...paused.habits[0],archived:true},false,'2026-12-08');
 const restored=d.saveHabit(archived,{...archived.habits[0],archived:false},false,'2026-12-09');
 assert.equal(restored.habits[0].paused,true,'Restoring an archived paused activity keeps it paused');
+let doneState={...d.initialState('2026-12-01'),habits:[h],records:{'2026-12-05':{'1':true}},challenges:[c]};
+doneState=d.saveHabit(doneState,{...h,archived:true},false,'2026-12-05');
+const archiveDay=d.dateFrom('2026-12-05'),nextDay=d.dateFrom('2026-12-06');
+assert.equal(d.scheduled(doneState.habits[0],archiveDay),false,'Archived activity cannot receive another check-in');
+assert.deepEqual(d.stats(doneState,archiveDay),{total:1,done:1,rate:100},'Completed archive day stays in totals');
+assert.equal(d.dayStatus(doneState,doneState.habits[0],archiveDay,nextDay),'completed');
+assert.deepEqual(d.stats(doneState,nextDay),{total:0,done:0,rate:0},'Archived days without completions stay excluded');
+assert.equal(d.markComplete(doneState,1,'2026-12-05',false,'2026-12-05'),doneState,'Archived completion cannot be changed until restore');
+doneState=d.saveHabit(doneState,{...doneState.habits[0],archived:false},false,'2026-12-07');
+assert.deepEqual(d.stats(doneState,archiveDay),{total:1,done:1,rate:100},'Restore preserves archive-day history');
+assert.equal(validateState(doneState),true);
 console.log('Activity archive, restore, schedule history, linked challenge and backup checks passed');
