@@ -584,3 +584,15 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .challenge-card-menu-popover button .svg-icon{display:flex;flex:none;width:18px;height:18px;color:var(--theme-accent)}
 .challenge-card-menu-popover button svg{width:18px;height:18px}
 .challenge-card-menu-popover .challenge-menu-delete,.challenge-card-menu-popover .challenge-menu-delete .svg-icon{color:var(--theme-danger,#b84b59)}
+
+/* Challenge form controls use the same aligned rows and focus boundary as the editor. */
+:root[data-theme] .challenge-mode .challenge-create .challenge-date-row{position:relative;cursor:pointer}
+:root[data-theme] .challenge-mode .challenge-create .challenge-date-row .challenge-date-value{position:static}
+:root[data-theme] .challenge-mode .challenge-create .challenge-date-row input{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row{min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,155px)}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+:root[data-theme] .challenge-mode .challenge-create .challenge-create-name:focus-within{border-color:var(--theme-accent);box-shadow:inset 0 0 0 1px var(--theme-accent)}
+.challenge-progress-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:4px;align-items:center}
+.challenge-progress-nav>span{min-width:0;overflow-wrap:anywhere}
+.challenge-progress-nav button{min-width:44px}
+.challenge-progress-list summary:focus-visible,.challenge-past summary:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:var(--evola-item-radius,10px)}

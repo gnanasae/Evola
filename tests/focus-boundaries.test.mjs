@@ -19,5 +19,7 @@ assert.match(css,/\.settings-group>\.settings-link:focus-visible\{outline:none!i
 assert.match(css,/settings-sheet-options\.icon-style-options button\[aria-pressed=true\]:focus-visible\{border-color:transparent!important;box-shadow:inset/);
 assert.match(challenge,/challenge-create-row/);
 assert.match(css,/challenge-create-row:has\(input:focus-visible\)\{box-shadow:inset/);
+assert.match(challenge,/challenge-create-row challenge-date-row/,'The challenge date row is a visible picker target');
+assert.match(css,/challenge-create \.challenge-date-row input\{position:absolute;inset:0;width:100%;height:100%/,'Challenge date input covers its row');
 assert.match(css,/\.editor-name:focus-within\{outline:none;border-color:var\(--theme-accent\)!important/);
 console.log('Focus boundary rules cover picker rows, grouped settings, selection sheets, editor and challenge fields');

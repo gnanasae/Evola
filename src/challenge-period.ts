@@ -2,3 +2,11 @@ import {addDays,dateFrom,iso} from './domain';
 import type {Challenge} from './domain';
 // Count a check-in at most once per day and only within the challenge's own window.
 export function challengePeriodRows(challenges:Challenge[],start:string,end:string,today:string){return challenges.map(c=>{const challengeEnd=iso(addDays(dateFrom(c.start),c.days-1));const count=new Set((c.checkins??[]).filter(d=>d>=c.start&&d<=challengeEnd&&d>=start&&d<=end&&d<=today)).size;return {id:c.id,name:c.name??'Challenge',count};}).filter(c=>c.count>0);}
+
+// Show only days that fall in both the challenge and the selected period.
+export function challengePeriodDays(challenge:Challenge,start:string,end:string,today:string){
+ const first=dateFrom(challenge.start),completed=new Set(challenge.checkins??[]);
+ return Array.from({length:challenge.days},(_,i)=>iso(addDays(first,i)))
+  .filter(date=>date>=start&&date<=end)
+  .map(date=>({date,state:completed.has(date)&&date<=today?'done':date<today?'missed':date===today?'today':'upcoming'}));
+}
