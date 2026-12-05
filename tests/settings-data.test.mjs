@@ -20,7 +20,7 @@ function render(){begin();return nodes(Settings({initialPage:'data',onBack(){},o
 let tree=render();
 tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();
 tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();
-tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export Challenge CSV').props.onClick();
+tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export challenge CSV').props.onClick();
 assert.deepEqual(downloads,['backup','activities','challenges'],'Each export row launches the corresponding download');
 setFailure(true);tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();tree=render();assert.match(tree.find(n=>n.props?.role==='status').props.children,/Could not start backup download/);setFailure(false);
 app.data.records={'2026-12-05':{'9':true}};tree=render();tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();tree=render();
