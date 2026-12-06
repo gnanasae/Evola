@@ -15,7 +15,7 @@ const {begin}=await import('../.test-build/challenge-react.mjs');
 function render(){begin();return Challenges({active:true,onExit(){}})}
 function nodes(node){if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object')return [];const children=node.props?.children;return [node,...(Array.isArray(children)?children.flatMap(nodes):nodes(children))]}
 function find(tree,predicate){const result=nodes(tree).find(predicate);assert.ok(result,'Required control is present');return result;}
-let tree=render();find(tree,n=>n.type==='button'&&n.props.children==='＋ New').props.onClick();tree=render();
+let tree=render();assert.equal(nodes(tree).filter(n=>n.type==='button'&&['＋ New','Create challenge'].includes(n.props.children)).length,1,'The empty state has one create action');find(tree,n=>n.type==='button'&&n.props.children==='Create challenge').props.onClick();tree=render();
 find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.onChange({target:{value:'Read'}});tree=render();
 find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.onChange({target:{value:''}});tree=render();
 assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.value,'','Clearing duration stays empty');
@@ -30,7 +30,7 @@ console.log('Challenge draft editing and discard checks passed');
 
 const {app}=await import('../.test-build/challenge-store.mjs');
 app.data.habits=[{id:9,name:'Walk',icon:'footprints',days:[1,1,1,1,1,1,1],paused:false,created:'2026-12-01'}];
-find(tree,n=>n.type==='button'&&n.props.children==='＋ New').props.onClick();tree=render();
+find(tree,n=>n.type==='button'&&n.props.children==='Create challenge').props.onClick();tree=render();
 find(tree,n=>n.type==='select'&&n.props.id==='challenge-activity').props.onChange({target:{value:'9'}});tree=render();
 assert.equal(find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.value,'Walk');
 assert.equal(find(tree,n=>n.type==='input'&&n.props.type==='checkbox').props.checked,true);
