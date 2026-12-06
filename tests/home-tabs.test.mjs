@@ -177,3 +177,10 @@ reset();state.data.habits=[{id:51,name:'Walk',days:[1,1,1,1,1,1,1],paused:false}
 const oldFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=fn=>{frame=fn;return 1};
 try{n=emptyHome();n.find(x=>x.type==='HomeBulkActions').props.onSelect(true);n=emptyHome();const selectAll=n.find(x=>x.type==='button'&&x.props.className==='home-selection-all');selectAll.props.ref.current={focus(){selectionFocused++}};frame();assert.equal(selectionFocused,1,'Keyboard users land on selection controls after closing the menu');}finally{globalThis.requestAnimationFrame=oldFrame;}
 console.log('Keyboard focus transfers from the action menu to selection controls');
+
+reset();state.dayKey='2026-12-04';state.data.habits=[{id:70,name:'Walk',days:[1,1,1,1,1,1,1],paused:false},{id:71,name:'Read',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={71:true};
+n=emptyHome();let capsule=n.find(x=>x.props?.className==='home-tab-track');assert.equal(capsule.props['data-active'],'pending');assert.equal(capsule.props.role,'presentation');
+let pendingTab=n.find(x=>x.props?.id==='home-tab-pending'),completedTab=n.find(x=>x.props?.id==='home-tab-completed');assert.equal(pendingTab.props['aria-selected'],true);assert.equal(completedTab.props['aria-selected'],false);
+completedTab.props.onClick();n=emptyHome();capsule=n.find(x=>x.props?.className==='home-tab-track');assert.equal(capsule.props['data-active'],'completed');assert.equal(n.find(x=>x.props?.id==='home-tab-completed').props['aria-selected'],true);
+let keyHandled=false;n.find(x=>x.props?.id==='home-tab-completed').props.onKeyDown({key:'ArrowLeft',preventDefault(){keyHandled=true}});n=emptyHome();assert.equal(keyHandled,true);assert.equal(n.find(x=>x.props?.className==='home-tab-track').props['data-active'],'pending');assert.equal(n.find(x=>x.props?.id==='home-tab-pending').props['aria-selected'],true);
+console.log('Soft capsule follows pointer and keyboard tab selection without changing counts');

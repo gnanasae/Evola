@@ -683,3 +683,13 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .settings-link>.settings-link-value{min-width:0;max-width:min(42vw,13rem);white-space:normal;text-align:right;overflow-wrap:break-word}
 :root[data-theme] .settings-link:disabled{opacity:.6;cursor:default}
 .settings-sheet .setting-choice-copy{min-width:0;overflow-wrap:anywhere}
+
+/* Soft capsule: the selected surface slides with the active tab. */
+:root[data-theme] .home-tabs{padding:0;background:transparent;min-height:0}
+.home-tab-track{position:relative;display:grid;grid-template-columns:repeat(2,1fr);width:max-content;min-width:max-content;padding:4px;box-sizing:border-box;border-radius:17px;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page));isolation:isolate}
+.home-tab-track::before{content:'';position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/2);border-radius:12px;background:color-mix(in srgb,var(--theme-page) 94%,white);pointer-events:none;transition:transform 220ms ease}
+.home-tab-track[data-active=completed]::before{transform:translateX(100%)}
+:root:is([data-theme=dusk],[data-theme=ink],[data-theme=orchid],[data-theme=mono],[data-theme=noirgold],[data-theme=cobalt]) .home-tab-track::before{background:color-mix(in srgb,var(--theme-page) 80%,var(--theme-text))}
+:root[data-theme] .home-tabs .home-tab{z-index:1;justify-content:center;min-height:44px;padding:0 11px;border-radius:12px}
+:root[data-theme] .home-tabs .home-tab[aria-selected=true]{background:transparent}
+@media(prefers-reduced-motion:reduce){.home-tab-track::before{transition:none}}
