@@ -786,6 +786,12 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .challenge-mode .challenge-card.challenge-compact{border-radius:var(--evola-card-radius,14px);background:var(--theme-surface)}
 :root[data-theme] .challenge-mode .challenge-card-action:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--theme-accent)}
 
+/* Keep PIN dialogs as restrained and theme-aware as the settings rows. */
+:root[data-theme] :is(.app-lock-dialog,.pin-options){border-radius:var(--evola-card-radius,14px);background:var(--theme-surface);color:var(--theme-text)}
+:root[data-theme] .app-lock-dialog .lock-field input{background:var(--theme-page);border-color:var(--theme-line);color:var(--theme-text)}
+:root[data-theme] .app-lock-dialog .lock-error{color:var(--theme-error)}
+:root[data-theme] .app-lock-dialog .lock-actions .btn.outline{border:1px solid var(--theme-line);background:transparent;color:var(--theme-text)}
+
 /* PIN settings share the compact, theme-aware card and input treatment. */
 .app-lock-dialog .lock-header h2:focus{outline:none;box-shadow:none}
 :root[data-theme] .app-lock-dialog .lock-header h2:focus-visible{outline:none!important;box-shadow:none!important}
