@@ -1,21 +1,12 @@
 import {useEffect,useRef,useState} from 'react';
 
 import type {ReactNode} from 'react';
-import {appIcons} from './app-icons.js';
 
 const KEY='evola-local-lock-v1';
 
 type Lock={salt:number[];hash:number[];kind?:'pin'};
 
 function readLock():Lock|null {const text=localStorage.getItem(KEY);if(!text)return null;const v=JSON.parse(text);if(!Array.isArray(v.salt)||v.salt.length!==16||!Array.isArray(v.hash)||v.hash.length!==32)throw Error('Lock data is invalid.');return v;}
-
-function unlockIcon(){
- try {
-  const requested=new URLSearchParams(location.search).get('appIcon');
-  const saved=JSON.parse(localStorage.getItem('evola_v1')||'null')?.settings?.appIcon;
-  return requested==='sunrise'||(requested!=='sprout'&&saved==='sunrise')?appIcons.sunrise:appIcons.sprout;
- } catch {return appIcons.sprout;}
-}
 
 export async function derive(password:string,salt:Uint8Array){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt as Uint8Array<ArrayBuffer>,iterations:210000,hash:'SHA-256'},key,256));}
 
@@ -50,9 +41,8 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const digits=(value:string)=>value.replace(/\D/g,'').slice(0,4);
  const cancel=()=>{if(!working.current)onCancel?.();};
  if(mode==='unlock')return <dialog ref={dialog} className="evola-unlock-screen" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>e.preventDefault()}><form className="unlock-content" onSubmit={submit} aria-busy={busy}>
-  <span className="unlock-mark" aria-hidden="true" dangerouslySetInnerHTML={{__html:unlockIcon().headerSvg}}/>
   <h1 id="lock-title">Unlock Evola</h1><p id="lock-description">Enter your 4-digit PIN</p>
-  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" autoFocus value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
+  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
   {error&&<p id="lock-error" className="unlock-error" role="alert">{error.message}</p>}
   <button type="submit" className="unlock-submit" disabled={busy}>{busy?'Please wait…':'Unlock'}</button>
  </form></dialog>;
