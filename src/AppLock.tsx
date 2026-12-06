@@ -18,7 +18,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState('');
  const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();if(mode!=='unlock')heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
  const existing=mode==='unlock'||mode==='change'||mode==='remove'||mode==='enable',creating=mode==='setup'||mode==='change'||mode==='migrate';
  const fail=(field:'current'|'pin'|'confirm'|'form',message:string)=>setError({field,message});
  useEffect(()=>{if(!error||busy)return;const input=error.field==='current'?currentInput:error.field==='pin'?pinInput:error.field==='confirm'?confirmInput:null;input?.current?.focus({preventScroll:true});},[error,busy]);
@@ -41,7 +41,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const digits=(value:string)=>value.replace(/\D/g,'').slice(0,4);
  const cancel=()=>{if(!working.current)onCancel?.();};
  if(mode==='unlock')return <dialog ref={dialog} className="evola-unlock-screen" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>e.preventDefault()}><form className="unlock-content" onSubmit={submit} aria-busy={busy}>
-  <h1 id="lock-title">Unlock Evola</h1><p id="lock-description">Enter your 4-digit PIN</p>
+  <h1 id="lock-title" ref={heading} tabIndex={-1}>Unlock Evola</h1><p id="lock-description">Enter your 4-digit PIN</p>
   <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
   {error&&<p id="lock-error" className="unlock-error" role="alert">{error.message}</p>}
   <button type="submit" className="unlock-submit" disabled={busy}>{busy?'Please wait…':'Unlock'}</button>

@@ -727,6 +727,11 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .evola-unlock-screen .unlock-submit{box-sizing:border-box;width:100%;min-height:46px;margin-top:18px;padding:10px 16px;border:0;border-radius:12px;background:var(--theme-accent,#168451);color:var(--theme-on-accent,#fff);font:inherit;font-weight:500}
 .evola-unlock-screen .unlock-submit:focus-visible{outline:2px solid var(--theme-accent,#168451);outline-offset:3px}
 .evola-unlock-screen .unlock-submit:disabled{opacity:.6}
+.evola-unlock-screen .unlock-content{width:min(100%,310px);padding:25px 22px;border-radius:var(--evola-card-radius,18px)}
+.evola-unlock-screen h1:focus{outline:none;box-shadow:none}
+:root[data-theme] .evola-unlock-screen h1:focus-visible{outline:none!important;box-shadow:none!important}
+.evola-unlock-screen .unlock-entry{height:48px;margin-top:14px;border-radius:var(--evola-item-radius,10px)}
+.evola-unlock-screen .unlock-submit{margin-top:14px;border-radius:var(--evola-item-radius,10px)}
 
 /* Keep the welcome editor and its actions aligned with the app's settings rows. */
 .welcome-select .starter-custom-editor{margin:16px 0 0}
