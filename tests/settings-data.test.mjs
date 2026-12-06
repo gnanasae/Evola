@@ -30,11 +30,12 @@ const copy=textContent(dialog.props.children);assert.match(copy,/1 paused/);asse
 dialog.props.onCancel();tree=render();assert.ok(!tree.some(n=>n.type==='ConfirmDialog'&&n.props.title==='Import backup?'),'Cancelling import leaves the preview');
 console.log('Data settings exports and import warnings are accessible without replacing data');
 
-reset();app.data.settings={appIcon:'sunrise',reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',timeFormat:'12'};globalThis.Notification={permission:'granted'};
+reset();app.data.habits=[{name:'Rest',paused:true},{name:'Morning walk',paused:false}];app.data.settings={appIcon:'sunrise',reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',timeFormat:'12'};globalThis.Notification={permission:'granted'};
 begin();let notificationPage=nodes(Settings({initialPage:'notifications',onBack(){},onWelcome(){}}));
 const component=notificationPage.find(n=>typeof n.type==='function'&&n.type.name==='NotificationPreferences');assert.ok(component);
 reset();begin();const controls=nodes(component.type(component.props));const testButton=controls.find(n=>n.type==='button'&&n.props.children==='Test');assert.ok(testButton);await testButton.props.onClick();
-const {sent}=await import('../.test-build/data-notifications.mjs');assert.equal(sent.at(-1)[0],'Test notification');assert.equal(sent.at(-1)[1],'');assert.equal(sent.at(-1)[2].icon,'app-icons/sunrise/icon-192.png','Test notifications use the selected app icon');
+const {sent}=await import('../.test-build/data-notifications.mjs');assert.equal(sent.at(-1)[0],'Morning walk');assert.equal(sent.at(-1)[1],'');assert.equal(sent.at(-1)[2].icon,'app-icons/sunrise/icon-192.png','Test notifications use the selected app icon');
+app.data.habits=[];reset();begin();const fallbackControls=nodes(component.type(component.props));await fallbackControls.find(n=>n.type==='button'&&n.props.children==='Test').props.onClick();assert.equal(sent.at(-1)[0],'Drink water','A sample is available when there are no activities');assert.equal(sent.at(-1)[1],'');
 console.log('Settings test notifications use the selected app icon');
 
 reset();app.data={habits:[],records:{},settings:{appIcon:'sprout'},challenges:[]};const oldBackup={data:{habits:[{id:5,name:'Old walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:false,archived:true}],records:{'2026-12-05':{'5':true}},settings:{appIcon:'sunrise'},challenges:[{id:'old',name:'Previous goal',start:'2026-11-01',days:5,goal:1,checkins:['2026-11-01'],archived:true}]},version:1,exportedAt:null};
