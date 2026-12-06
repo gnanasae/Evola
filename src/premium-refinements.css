@@ -778,6 +778,14 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .challenge-progress .challenge-history summary{gap:12px}
 .challenge-progress .challenge-history summary span:last-child{flex:none;color:var(--theme-muted);font-size:var(--text-caption)}
 
+/* Use the native mobile selector indicator, and make expandable history clear. */
+:root[data-theme] .challenge-mode .challenge-create .challenge-activity-select{appearance:auto;-webkit-appearance:menulist;padding-right:14px}
+.challenge-progress .challenge-history-count{display:flex;align-items:center;gap:8px}
+.challenge-progress .challenge-history-count .svg-icon,.challenge-progress .challenge-history-count svg{width:16px;height:16px}
+.challenge-progress .challenge-history[open] .challenge-history-count svg{transform:rotate(180deg)}
+:root[data-theme] .challenge-mode .challenge-card.challenge-compact{border-radius:var(--evola-card-radius,14px);background:var(--theme-surface)}
+:root[data-theme] .challenge-mode .challenge-card-action:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--theme-accent)}
+
 /* PIN settings share the compact, theme-aware card and input treatment. */
 .app-lock-dialog .lock-header h2:focus{outline:none;box-shadow:none}
 :root[data-theme] .app-lock-dialog .lock-header h2:focus-visible{outline:none!important;box-shadow:none!important}
