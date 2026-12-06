@@ -11,6 +11,8 @@ for(const cardStyle of ['outlined','tonal','porcelain','frost']){
  assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.cardStyle,cardStyle,'Card style survives saved state and backup round trips');
 }
 assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:'lift'}}).settings.cardStyle,'tonal','Retired Soft Lift migrates to Soft Tonal');
+for(const style of ['soft','solid']){const state=d.initialState();state.settings.highlightStyle=style;assert.equal(d.normalizeState(JSON.parse(JSON.stringify(state))).settings.highlightStyle,style);assert.ok(validateState(state));}
+assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,highlightStyle:'invalid'}}).settings.highlightStyle,'soft');
 for(const [oldTheme,replacement] of [['sorbet','paper'],['dune','paper'],['ember','noirgold'],['mulberry','orchid'],['moss','noirgold'],['oxblood','orchid']]){const saved=d.initialState();saved.settings.theme=oldTheme;assert.ok(validateState(saved),'Legacy backup remains valid');assert.equal(d.normalizeState(saved).settings.theme,replacement);assert.equal(d.loadState({getItem:()=>JSON.stringify(saved)}).data.settings.theme,replacement,'Saved theme migrates on launch');}
 for(const theme of ['cobalt']){const state=d.initialState();state.settings.theme=theme;assert.ok(validateState(state));assert.equal(d.normalizeState(state).settings.theme,theme);}
 for(const value of [undefined,null,'bad','edge'])assert.equal(d.normalizeState({...d.initialState(),settings:{...d.defaultSettings,cardStyle:value}}).settings.cardStyle,'outlined','Old and invalid card choices retain Outlined');

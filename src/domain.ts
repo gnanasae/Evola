@@ -16,7 +16,7 @@ export interface Habit extends Schedule {
 }
 export interface Settings {
   reminders: boolean; summary: boolean; reminderTime:string; summaryTime:string; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
-  cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
+  highlightStyle:'soft'|'solid';cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
 export interface Challenge { id:string; habitId?:number; name?:string; checkins?:string[]; start:string; days:number; goal:number; linked?:boolean; syncCompletion?:boolean; archived?:boolean }
@@ -29,7 +29,7 @@ export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
 export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
 export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
-export const defaultSettings:Settings={reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',weekStart:'monday',timeFormat:'12',cardShape:'standard',cardStyle:'outlined',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
+export const defaultSettings:Settings={reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',weekStart:'monday',timeFormat:'12',highlightStyle:'soft',cardShape:'standard',cardStyle:'outlined',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>activityNameKey(name)===activityNameKey(h.name)));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
@@ -41,6 +41,7 @@ export function normalizeState(data:AppState):AppState {
   for(const key of ['reminderTime','summaryTime'] as const)if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s[key]))s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
   if(!['12','24'].includes(s.timeFormat))s.timeFormat='12';
+  if(!['soft','solid'].includes(s.highlightStyle))s.highlightStyle='soft';
   if(!['standard','soft'].includes(s.cardShape))s.cardShape='standard';
   if((s.cardStyle as string)==='lift')s.cardStyle='tonal';
   if(['satin','contrast'].includes(s.cardStyle as string))s.cardStyle='frost';

@@ -15,3 +15,9 @@ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{\.home-tab-track::bef
 assert.match(css,/data-theme=cobalt\]\) \.home-tab-track::before\{background:color-mix/,'Dark themes retain a visible selected surface');
 assert.match(css,/\.home-tabs \.home-tab\[aria-selected=true\]\{background:transparent\}/,'The moving surface remains visible under the selected tab');
 console.log('Soft capsule sizes, theme surfaces and reduced-motion behavior passed');
+
+// Solid surfaces must use each theme's contrasting text color.
+function luminance(v){return v.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0)}
+for(const theme of themes){const pattern=theme==='mint'?/:root\s*\{\s*color-scheme:\s*light;([^}]+)\}/:new RegExp(':root\\[data-theme="'+theme+'"\\]\\s*\\{([^}]+)\\}');const block=styles.match(pattern)?.[1];const read=name=>rgb(block.match(new RegExp('--theme-'+name+':\\s*(#[0-9a-fA-F]{3,6})'))[1]);const a=luminance(read('accent')),b=luminance(read('on-accent'));assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,theme+' solid contrast');}
+assert.match(css,/data-highlight-style=solid/);
+console.log('Solid highlight contrast checked across all theme palettes');

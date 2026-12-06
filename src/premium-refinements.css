@@ -804,6 +804,23 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .library-own-dock .library-own:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
 :root[data-theme] .library-own-dock .library-own svg{width:20px;height:20px}
 
+/* Solid highlights use the current theme accent without changing page surfaces. */
+:root[data-theme][data-highlight-style=solid] .app .home-scroll-stage .home-overview{background:var(--theme-accent)!important;border-color:var(--theme-accent)!important;box-shadow:none!important;color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .home-overview :is(.today-count,.home-fraction,.home-fraction>span,.home-complete-caption,.home-rate,.home-rate small){color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .home-overview .today-track{background:color-mix(in srgb,var(--theme-on-accent) 25%,var(--theme-accent))!important}
+:root[data-theme][data-highlight-style=solid] .home-overview .today-track>div{background:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .home-tab-track::before{background:var(--theme-accent)!important}
+:root[data-theme][data-highlight-style=solid] .home-tabs .home-tab[aria-selected=true]{color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .home-tabs .home-tab[aria-selected=true] .home-tab-count{background:color-mix(in srgb,var(--theme-on-accent) 20%,var(--theme-accent))!important;color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .liquid-tab-indicator::before{background:var(--theme-accent)!important}
+:root[data-theme][data-highlight-style=solid] .liquid-navigation .nav.active .svg-icon{color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .settings-sheet-options button[aria-pressed=true]{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;border-color:var(--theme-accent)!important}
+:root[data-theme][data-highlight-style=solid] .settings-sheet-options button[aria-pressed=true] :is(small,.svg-icon){color:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .settings-sheet-options button[aria-pressed=true] svg{stroke:var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] .settings-sheet-options button[aria-pressed=true]:focus-visible{box-shadow:inset 0 0 0 2px var(--theme-on-accent)!important}
+:root[data-theme][data-highlight-style=solid] :is(.editor-sheet-days,.challenge-presets) button[aria-pressed=true]{background:var(--theme-accent)!important;color:var(--theme-on-accent)!important;border-color:var(--theme-accent)!important}
+:root[data-theme][data-highlight-style=solid] .library-own-dock .library-own{background:var(--theme-accent);color:var(--theme-on-accent)}
+
 /* PIN settings share the compact, theme-aware card and input treatment. */
 .app-lock-dialog .lock-header h2:focus{outline:none;box-shadow:none}
 :root[data-theme] .app-lock-dialog .lock-header h2:focus-visible{outline:none!important;box-shadow:none!important}
