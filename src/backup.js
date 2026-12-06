@@ -61,7 +61,7 @@ export function orphanedCompletions(data) {
   return Object.values(data.records).reduce((total,day)=>total+Object.entries(day).filter(([id,done])=>done&&!ids.has(id)).length,0);
 }
 export function backupActivityStatus(data) {
-  return {paused:data.habits.filter(h=>h.paused&&!h.archived).length,archived:data.habits.filter(h=>h.archived).length};
+  return {paused:data.habits.filter(h=>h.paused||h.archived).length};
 }
 export function backupDescription(data) {
   const {activities,completions,challenges}=backupSummary(data);
@@ -85,10 +85,10 @@ export function challengeProgressCsv(data) {
     const end=new Date(challenge.start+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+challenge.days-1);
     const endKey=end.toISOString().slice(0,10),activity=challenge.linked?names.get(challenge.habitId)??'':'';
     const name=activity||challenge.name||'Challenge';
-    for(const date of new Set(challenge.checkins??[]))if(date>=challenge.start&&date<=endKey)entries.push([date,name,activity,challenge.start,challenge.archived?'Yes':'No']);
+    for(const date of new Set(challenge.checkins??[]))if(date>=challenge.start&&date<=endKey)entries.push([date,name,activity,challenge.start]);
   }
   entries.sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1])||a[3].localeCompare(b[3])||a[2].localeCompare(b[2]));
-  return csvRows([['Date','Challenge','Linked activity','Challenge starts','Archived'],...entries]);
+  return csvRows([['Date','Challenge','Linked activity','Challenge starts'],...entries]);
 }
 
 function downloadFile(file,filename) {

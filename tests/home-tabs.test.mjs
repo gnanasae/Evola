@@ -60,77 +60,57 @@ choices.find(x=>x.type==='button'&&x.props.children==='Weekdays').props.onClick(
 console.log('Weekday and weekend schedule presets are available');
 
 reset();state.data.habits=[{id:8,name:'Stretch',icon:'sparkles',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};
-let openedArchived=0;function homeArchive(){begin();return nodes(Home({onAdd(){},onEdit(){},onPaused(){},onArchived(){openedArchived++}}));}
-n=homeArchive();n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===8).props.onArchive(state.data.habits[0]);n=homeArchive();
-assert.equal(state.data.habits[0].archived,true);const archiveLink=n.find(x=>x.props?.className==='home-paused-link home-archived-link');assert.ok(archiveLink);archiveLink.props.onClick();assert.equal(openedArchived,1);
-begin();page=nodes(PausedActivities({archived:true,onBack(){},onEdit(){}}));page.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Stretch').props.onClick();
-assert.equal(state.data.habits[0].archived,false);n=homeArchive();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8));
-console.log('Home archive entry and restore interaction passed');
+let openedPaused=0;function homeView(){begin();return nodes(Home({onAdd(){},onEdit(){},onPaused(){openedPaused++}}));}
+n=homeView();const pauseAction=n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===8).props.onPause;assert.ok(pauseAction);pauseAction(state.data.habits[0]);n=homeView();
+assert.equal(state.data.habits[0].paused,true);const pausedLink=n.find(x=>x.props?.className==='home-paused-link');assert.ok(pausedLink);pausedLink.props.onClick();assert.equal(openedPaused,1);
+begin();page=nodes(PausedActivities({onBack(){},onEdit(){}}));assert.ok(!page.some(x=>x.type==='button'&&nodes(x).some(y=>y.props?.children==='Archive')));page.find(x=>x.type==='button'&&x.props['aria-label']==='Resume Stretch').props.onClick();
+assert.equal(state.data.habits[0].paused,false);n=homeView();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8));
+console.log('Home pause action, paused list and resume passed');
 
-state.data.records={8:true};n=homeArchive();n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===8).props.onArchive(state.data.habits[0]);n=homeArchive();
-n.find(x=>x.props?.id==='home-tab-completed').props.onClick();n=homeArchive();
-assert.ok(n.some(x=>x.props?.className==='home-archived-completion'),'Archived completion remains visible in Completed today');
-assert.equal(n.find(x=>x.type==='HomeBulkActions').props.count,0,'Undo all excludes archived activities');
-n.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Stretch').props.onClick();
-n=homeArchive();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8&&x.props.complete),'Restoring returns the completed activity to normal controls');
-console.log('Archived completion stays visible and can be restored');
+state.data.records={8:true};n=homeView();n.find(x=>x.props?.id==='home-tab-completed').props.onClick();n=homeView();n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===8).props.onPause(state.data.habits[0]);n=homeView();
+assert.ok(n.some(x=>x.props?.className==='home-inactive-completion'),'Paused completion remains visible in Completed today');assert.equal(n.find(x=>x.type==='HomeBulkActions').props.count,0,'Undo all excludes paused activities');n.find(x=>x.type==='button'&&x.props['aria-label']==='Resume Stretch').props.onClick();n=homeView();assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===8&&x.props.complete));
+console.log('Pausing a completed activity preserves progress and allows resume');
 
 reset();let picked=null;const messages=[];state.announce=message=>messages.push(message);
-state.data.habits=[{id:9,name:'Meditation',icon:'🪷',days:[1,1,1,1,1,1,1],paused:true,archived:true}];state.data.records={9:true};
-const archivedLibraryProps={...libraryProps,onPick:item=>{picked=item.name;}};
-function archivedLibrary(){begin();return nodes(ActivityLibrary(archivedLibraryProps));}
-items=archivedLibrary();let restore=items.find(x=>x.type==='button'&&x.props['aria-label']==='Restore Meditation');
-assert.ok(restore&&!restore.props.disabled,'Archived presets can be restored directly');restore.props.onClick();
-assert.equal(state.data.habits[0].archived,false);assert.equal(state.data.habits[0].paused,true,'Restoring preserves paused state');
-assert.equal(state.data.records[9],true,'Restoring keeps completion history');assert.equal(picked,null,'Restore does not open a duplicate activity');
-assert.match(messages.at(-1),/remains paused/);items=archivedLibrary();
-assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added, paused'&&x.props.disabled));
-assert.ok(items.some(x=>x.props?.className==='library-status'&&x.props.children==='Paused'));
-state.data.habits=[{id:10,name:'Meditation',paused:false,archived:false},{id:11,name:'Meditation',paused:false,archived:true}];items=archivedLibrary();
-assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added'&&x.props.disabled),'An active matching activity takes precedence');
-
-reset();state.data.habits=[{id:12,name:'Yoga',icon:'🧘',days:[1,1,1,1,1,1,1],paused:false,archived:true}];state.data.records={12:true};fields=editor();
-fields.find(x=>x.type==='input'&&x.props.id==='editName').props.onChange({target:{value:' Yoga '}});fields=editor();
-let archivedDuplicate=fields.find(x=>x.props?.className==='editor-duplicate');assert.ok(JSON.stringify(archivedDuplicate).includes('archived'));
-nodes(archivedDuplicate).find(x=>x.type==='button').props.onClick();fields=editor();
-assert.equal(state.data.habits[0].archived,false);assert.equal(state.data.records[12],true);
-assert.equal(fields.find(x=>x.type==='input'&&x.props.id==='editName').props.value,' Yoga ','Restoring does not discard the current draft');
-assert.ok(JSON.stringify(fields.find(x=>x.props?.className==='editor-duplicate')).includes('Open existing'));
-console.log('Archived presets and custom activities can be restored without duplication or lost drafts');
+state.data.habits=[{id:9,name:'Meditation',icon:'🪷',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={9:true};
+const pausedLibraryProps={...libraryProps,onPick:item=>{picked=item.name;}};function pausedLibrary(){begin();return nodes(ActivityLibrary(pausedLibraryProps));}
+items=pausedLibrary();assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added, paused'&&x.props.disabled));assert.ok(items.some(x=>x.props?.className==='library-status'&&x.props.children==='Paused'));assert.equal(picked,null);assert.equal(state.data.records[9],true);
+state.data.habits=[{id:10,name:'Meditation',paused:true},{id:11,name:'Meditation',paused:false}];items=pausedLibrary();assert.ok(items.some(x=>x.type==='button'&&x.props['aria-label']==='Meditation already added'&&x.props.disabled),'An active duplicate takes priority over a paused one');
+reset();state.data.habits=[{id:12,name:'Yoga',icon:'🧘',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={12:true};fields=editor();fields.find(x=>x.type==='input'&&x.props.id==='editName').props.onChange({target:{value:' Yoga '}});fields=editor();
+const pausedDuplicate=fields.find(x=>x.props?.className==='editor-duplicate');assert.ok(JSON.stringify(pausedDuplicate).includes('Open existing'));nodes(pausedDuplicate).find(x=>x.type==='button').props.onClick();assert.equal(opened,12);assert.equal(state.data.records[12],true);assert.equal(fields.find(x=>x.type==='input'&&x.props.id==='editName').props.value,' Yoga ');
+console.log('Paused activities remain discoverable without creating duplicates');
 
 reset();state.data.habits=[{id:15,name:'Read',icon:'📖',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={15:true};
-n=homeArchive();n.find(x=>x.props?.id==='home-tab-completed').props.onClick();n=homeArchive();
-assert.ok(n.some(x=>x.props?.className==='home-archived-completion'),'A completion remains visible when its activity is paused');
+n=homeView();n.find(x=>x.props?.id==='home-tab-completed').props.onClick();n=homeView();
+assert.ok(n.some(x=>x.props?.className==='home-inactive-completion'),'A completion remains visible when its activity is paused');
 const resumePaused=n.find(x=>x.type==='button'&&x.props['aria-label']==='Resume Read');assert.ok(resumePaused);resumePaused.props.onClick();
-n=homeArchive();assert.equal(state.data.habits[0].paused,false);assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===15&&x.props.complete));
+n=homeView();assert.equal(state.data.habits[0].paused,false);assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===15&&x.props.complete));
 console.log('Paused completions remain visible and can be resumed');
 
 reset();state.data.habits=[{id:16,name:'Walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:false,skips:[]}];state.data.records={};
-n=homeArchive();let walk=n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===16);assert.ok(walk.props.onSkip);
-walk.props.onSkip(state.data.habits[0]);n=homeArchive();assert.deepEqual(state.data.habits[0].skips,['2026-12-04']);
+n=homeView();let walk=n.find(x=>x.type==='SwipeActivity'&&x.props.habit.id===16);assert.ok(walk.props.onSkip);
+walk.props.onSkip(state.data.habits[0]);n=homeView();assert.deepEqual(state.data.habits[0].skips,['2026-12-04']);
 assert.ok(!n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===16),'Skipped activities leave the active list');
 const undoSkip=n.find(x=>x.type==='button'&&x.props['aria-label']==='Undo skipping Walk');assert.ok(undoSkip,'The skipped item offers a visible undo');undoSkip.props.onClick();
-n=homeArchive();assert.deepEqual(state.data.habits[0].skips,[]);assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===16));
+n=homeView();assert.deepEqual(state.data.habits[0].skips,[]);assert.ok(n.some(x=>x.type==='SwipeActivity'&&x.props.habit.id===16));
 assert.deepEqual(state.data.records,{},'Skipping and undoing do not mark the activity complete');
 console.log('Skip today and undo preserve the activity and its completion state');
 
-reset();state.data.habits=[{id:20,name:'Weekly walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:true,created:'2026-12-01',repeatRule:{mode:'weekly'}},{id:21,name:'One-off',icon:'✨',days:[1,1,1,1,1,1,1],paused:false,archived:true,created:'2026-12-01',specificDate:'2026-12-10'}];
+reset();state.data.habits=[{id:20,name:'Weekly walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:true,created:'2026-12-01',repeatRule:{mode:'weekly'}},{id:21,name:'One-off',icon:'✨',days:[1,1,1,1,1,1,1],paused:false,created:'2026-12-01',specificDate:'2026-12-10'}];
 begin();const manageRows=nodes(Manage({onBack(){},onAdd(){},onEdit(){}}));const labels=manageRows.filter(x=>x.props?.className==='manage-frequency').map(x=>x.props.children);
-assert.match(labels[0],/Paused · Every week from/);assert.match(labels[1],/Archived · Once on/);
-state.data.habits[1].paused=true;begin();page=nodes(PausedActivities({archived:true,onBack(){},onEdit(){}}));
-assert.ok(page.some(x=>x.props?.className==='paused-status'&&x.props.children==='Paused after restore'),'Archived rows explain the paused state');
-page.find(x=>x.type==='button'&&x.props['aria-label']==='Restore One-off').props.onClick();assert.match(messages.at(-1),/remains paused/);
-console.log('Management labels reflect the actual schedule and archived paused state');
+assert.match(labels[0],/Paused · Every week from/);assert.match(labels[1],/Once on/);
+state.data.habits[1].paused=true;begin();page=nodes(PausedActivities({onBack(){},onEdit(){}}));page.find(x=>x.type==='button'&&x.props['aria-label']==='Resume One-off').props.onClick();assert.match(messages.at(-1),/resumed/);
+console.log('Management labels and paused activity resumption reflect their schedule');
 
 reset();state.data.habits=[{id:30,name:'Walk',days:[1,1,1,1,1,1,1],paused:false},{id:31,name:'Read',days:[1,1,1,1,1,1,1],paused:false},{id:32,name:'Paused',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={};
-n=homeArchive();n.find(x=>x.type==='HomeBulkActions').props.onSelect();n=homeArchive();
-n.find(x=>x.type==='button'&&x.props.children==='Select all').props.onClick();n=homeArchive();
+n=homeView();n.find(x=>x.type==='HomeBulkActions').props.onSelect();n=homeView();
+n.find(x=>x.type==='button'&&x.props.children==='Select all').props.onClick();n=homeView();
 assert.ok(n.some(x=>x.props?.className==='home-selection-label'&&x.props.children[0]===2),'Select all selects visible pending activities');
 assert.equal(n.filter(x=>x.props?.role==='checkbox'&&x.props['aria-checked']).length,2);
-n.find(x=>x.type==='button'&&x.props.children==='Clear').props.onClick();n=homeArchive();assert.equal(n.filter(x=>x.props?.role==='checkbox'&&x.props['aria-checked']).length,0);
-n.find(x=>x.type==='button'&&x.props.children==='Select all').props.onClick();n=homeArchive();state.data.habits[1].paused=true;n=homeArchive();
+n.find(x=>x.type==='button'&&x.props.children==='Clear').props.onClick();n=homeView();assert.equal(n.filter(x=>x.props?.role==='checkbox'&&x.props['aria-checked']).length,0);
+n.find(x=>x.type==='button'&&x.props.children==='Select all').props.onClick();n=homeView();state.data.habits[1].paused=true;n=homeView();
 assert.ok(n.some(x=>x.props?.className==='home-selection-label'&&x.props.children[0]===1),'Hidden selections are not counted');
-n.find(x=>x.props?.className==='home-selection-delete').props.onClick();n=homeArchive();
+n.find(x=>x.props?.className==='home-selection-delete').props.onClick();n=homeView();
 const selectedDialog=n.find(x=>x.type==='ConfirmDialog'&&x.props.title==='Delete selected activities?');assert.ok(selectedDialog);selectedDialog.props.onConfirm();
 assert.ok(!state.data.habits.some(h=>h.id===30));assert.ok(state.data.habits.some(h=>h.id===31),'A newly paused activity is not deleted as a stale selection');
 console.log('Selection supports select all, clear and safe deletion of currently visible activities');
@@ -166,12 +146,12 @@ state.dayKey='2026-12-05';n=emptyHome();const rollover=effects.find(effect=>effe
 assert.ok(!n.some(x=>x.props?.className==='home-selection-label'),'A new day clears selection');assert.ok(!n.some(x=>x.type==='ConfirmDialog'&&x.props.title==='Delete selected activities?'),'A new day dismisses stale confirmations');
 state.dayKey='2026-12-04';console.log('Day rollover clears Home selection and pending confirmations');
 
-reset();state.data.habits=[{id:45,name:'Paused',days:[1,1,1,1,1,1,1],paused:true},{id:46,name:'Archived',days:[1,1,1,1,1,1,1],paused:false,archived:true}];state.data.records={};
+reset();state.data.habits=[{id:45,name:'Paused',days:[1,1,1,1,1,1,1],paused:true},{id:46,name:'Paused too',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={};
 n=emptyHome();let bulk=n.find(x=>x.type==='HomeBulkActions');assert.equal(bulk.props.selectCount,0,'Select is unavailable when there are no pending activities');
 bulk.props.onDeleteAll();n=emptyHome();const allDialog=n.find(x=>x.type==='ConfirmDialog'&&x.props.title==='Delete all activities?');
-assert.match(JSON.stringify(allDialog.props.children),/paused and archived/);assert.match(JSON.stringify(allDialog.props.children),/Linked challenges/);
+assert.match(JSON.stringify(allDialog.props.children),/including paused activities/);assert.match(JSON.stringify(allDialog.props.children),/Linked challenges/);
 allDialog.props.onCancel();assert.equal(state.data.habits.length,2,'Cancelling delete all keeps every activity');
-console.log('Delete-all messaging includes paused activities, archived activities and linked challenges');
+console.log('Delete-all messaging includes paused activities and linked challenges');
 
 reset();state.data.habits=[{id:51,name:'Walk',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};let frame,selectionFocused=0;
 const oldFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=fn=>{frame=fn;return 1};
@@ -184,3 +164,6 @@ let pendingTab=n.find(x=>x.props?.id==='home-tab-pending'),completedTab=n.find(x
 completedTab.props.onClick();n=emptyHome();capsule=n.find(x=>x.props?.className==='home-tab-track');assert.equal(capsule.props['data-active'],'completed');assert.equal(n.find(x=>x.props?.id==='home-tab-completed').props['aria-selected'],true);
 let keyHandled=false;n.find(x=>x.props?.id==='home-tab-completed').props.onKeyDown({key:'ArrowLeft',preventDefault(){keyHandled=true}});n=emptyHome();assert.equal(keyHandled,true);assert.equal(n.find(x=>x.props?.className==='home-tab-track').props['data-active'],'pending');assert.equal(n.find(x=>x.props?.id==='home-tab-pending').props['aria-selected'],true);
 console.log('Soft capsule follows pointer and keyboard tab selection without changing counts');
+
+reset();state.data.habits=[{id:72,name:'Focus walk',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};let pauseFrame,tabFocused=false;const oldPauseFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=fn=>{pauseFrame=fn;return 1};try{n=homeView();n.find(x=>x.props?.id==='home-tab-pending').props.ref.current={focus(){tabFocused=true}};n.find(x=>x.type==='SwipeActivity').props.onPause(state.data.habits[0],true);n=homeView();pauseFrame();assert.equal(tabFocused,true,'Keyboard focus returns to the active tab after pausing');}finally{globalThis.requestAnimationFrame=oldPauseFrame;}
+console.log('Keyboard pause returns focus to the current tab');

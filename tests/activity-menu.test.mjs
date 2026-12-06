@@ -16,7 +16,7 @@ const {SwipeActivity}=await import('../.test-build/activity-menu-test.js');
 const {begin,effects,layouts}=await import('../.test-build/activity-menu-react.mjs');const {app}=await import('../.test-build/activity-menu-store.mjs');
 function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!=='object')return [];return [n,...nodes(n.props?.children)]}
 const habit={id:1,name:'Walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:false};let closed=0;
-const props={habit,complete:false,open:true,onOpen:value=>{if(!value)closed++},onToggle(){},onEdit(){},onDelete(){},onMove(){},onSkip(){},onArchive(){},onChallenge(){}};
+const props={habit,complete:false,open:true,onOpen:value=>{if(!value)closed++},onToggle(){},onEdit(){},onDelete(){},onMove(){},onSkip(){},onPause(){},onChallenge(){}};
 function render(){begin();return SwipeActivity(props)}
 let tree=render(),all=nodes(tree),popup=all.find(n=>n.props?.className==='activity-row-actions floating-actions');
 const list={getBoundingClientRect:()=>({top:300,bottom:500})},buttons=[0,1,2].map(i=>({focus(){globalThis.document.activeElement=this;focused=i}}));let focused=-1;
@@ -28,19 +28,19 @@ layouts[0]();effects.at(-1)();listeners.scroll({target:inside});assert.equal(clo
 let prevented=false;tree.props.onKeyDown({key:'ArrowDown',target:inside,preventDefault(){prevented=true}});assert.equal(focused,0);assert.equal(prevented,true);
 tree.props.onKeyDown({key:'End',target:inside,preventDefault(){}});assert.equal(focused,2);tree.props.onKeyDown({key:'ArrowDown',target:inside,preventDefault(){}});assert.equal(focused,0);
 tree=render();popup=nodes(tree).find(n=>n.props?.className==='activity-row-actions floating-actions');assert.deepEqual(popup.props.style,{top:-146,maxHeight:192,overflowY:'auto',overscrollBehavior:'contain'});
-app.data.challenges=[{linked:true,archived:true,habitId:1,start:'2026-12-01',days:10}];tree=render();assert.ok(!nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Archived challenges do not mark activities as active');
-app.data.challenges[0].archived=false;tree=render();assert.ok(nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Active linked challenges remain visible');
+app.data.challenges=[{linked:true,habitId:1,start:'2026-11-01',days:10}];tree=render();assert.ok(!nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Finished challenges do not mark activities as active');
+app.data.challenges[0].start='2026-12-01';tree=render();assert.ok(nodes(tree).some(n=>n.props?.className==='activity-challenge-marker'),'Active linked challenges remain visible');
 console.log('Activity action menus fit the list, support keyboard/internal scrolling, and show only active challenge markers');
 
 // Every activity action dismisses its menu before invoking the action, including navigation.
-for(const [name,callback] of [['Edit','onEdit'],['Challenge','onChallenge'],['Skip','onSkip'],['Archive','onArchive'],['Delete','onDelete']]){
+for(const [name,callback] of [['Edit','onEdit'],['Challenge','onChallenge'],['Skip','onSkip'],['Pause','onPause'],['Delete','onDelete']]){
  const calls=[];const actionProps={...props,onOpen:value=>calls.push(['open',value]),[callback]:(...args)=>calls.push([callback,...args])};
  begin();const actionTree=nodes(SwipeActivity(actionProps));
  const action=actionTree.find(n=>n.type==='button'&&n.props?.['aria-label']?.startsWith(name+' '));
- assert.ok(action,`${name} action exists`);action.props.onClick();
+ assert.ok(action,`${name} action exists`);action.props.onClick({detail:1});
  assert.deepEqual(calls[0],['open',false],`${name} closes the menu first`);
  assert.equal(calls[1][0],callback,`${name} invokes its original action`);
- if(['Challenge','Skip','Archive'].includes(name))assert.equal(calls[1][1],habit);
+ if(['Challenge','Skip','Pause'].includes(name))assert.equal(calls[1][1],habit);
 }
 const css=await readFile('src/premium-refinements.css','utf8');
 assert.match(css,/activity-row-actions\.floating-actions\{width:154px[^}]*padding:2px[^}]*var\(--theme-surface\)[^}]*0 7px 22px/);
@@ -48,3 +48,5 @@ assert.match(css,/activity-row-actions\.floating-actions>button\{[^}]*gap:7px[^}
 assert.match(css,/activity-row-actions\.floating-actions>button:focus-visible\{outline:0!important;box-shadow:inset 0 0 0 2px var\(--theme-accent\)!important/);
 assert.match(css,/activity-row-actions\.floating-actions>\.row-delete-action\{[^}]*var\(--theme-danger/);
 console.log('Long-press menu uses compact theme-aware styling and closes before every action');
+
+let keyboardPause;begin();const keyboardMenu=nodes(SwipeActivity({...props,onPause:(_habit,keyboard)=>keyboardPause=keyboard}));keyboardMenu.find(n=>n.type==='button'&&n.props?.['aria-label']==='Pause Walk').props.onClick({detail:0});assert.equal(keyboardPause,true,'Keyboard-triggered pause preserves the focus context');

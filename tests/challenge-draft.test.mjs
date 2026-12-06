@@ -64,14 +64,10 @@ find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').p
 find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
 app.data.challenges.push({id:'past-check',name:'Old reading',start:'2026-11-01',days:7,goal:4,checkins:['2026-11-02']});
 tree=render();let opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');
-assert.ok(opts?.props.onRepeat);opts.props.onArchive();tree=render();
-assert.equal(app.data.challenges.find(c=>c.id==='past-check').archived,true);
-opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');assert.equal(opts.props.archived,true);opts.props.onArchive();tree=render();
-assert.equal(app.data.challenges.find(c=>c.id==='past-check').archived,false);
-opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');opts.props.onRepeat();tree=render();
+assert.ok(opts?.props.onRepeat);assert.equal(opts.props.onArchive,undefined,'Past challenges have no archive action');opts.props.onRepeat();tree=render();
 assert.equal(find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.value,'Old reading');
 assert.equal(find(tree,n=>n.type==='input'&&n.props['aria-label']==='Duration in days').props.value,'7');
-console.log('Past challenge archive, restore and repeat draft passed');
+console.log('Past challenge history and repeat draft passed');
 
 find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
 opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Old reading');opts.props.onRename();tree=render();
@@ -82,19 +78,19 @@ modal=find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Extend challenge')
 opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Walk'&&n.props.onSync);opts.props.onSync();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Completion sync').props.onConfirm();tree=render();assert.equal(app.data.challenges.find(c=>c.id===active.id).syncCompletion,true);
 console.log('Challenge rename, extend and sync dialogs save their changes');
 
-app.data.habits.push({id:40,name:'Archived walk',icon:'footprints',days:[1,1,1,1,1,1,1],paused:false,archived:true,created:'2026-11-01'});
+app.data.habits.push({id:40,name:'Paused walk',icon:'footprints',days:[1,1,1,1,1,1,1],paused:true,created:'2026-11-01'});
 app.data.challenges.push({id:'old-linked',name:'Old name',habitId:40,linked:true,syncCompletion:true,start:'2026-11-01',days:7,goal:4,checkins:[]});
-tree=render();opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Archived walk');opts.props.onRepeat();tree=render();
-assert.equal(find(tree,n=>n.type==='select'&&n.props.id==='challenge-activity').props.value,'','Repeating an archived activity does not silently retain a hidden link');
-assert.equal(find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.value,'Archived walk');
-assert.match(find(tree,n=>n.props.role==='alert').props.children,/archived/i);
+tree=render();opts=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ChallengeOptions'&&n.props.name==='Paused walk');opts.props.onRepeat();tree=render();
+assert.equal(find(tree,n=>n.type==='select'&&n.props.id==='challenge-activity').props.value,40,'Repeating retains its link to a paused activity');
+assert.equal(find(tree,n=>n.type==='input'&&n.props.id==='challenge-name').props.value,'Paused walk');
+const beforePaused=app.data.challenges.length;find(tree,n=>n.type==='form').props.onSubmit({preventDefault(){}});tree=render();assert.match(find(tree,n=>n.props.role==='alert').props.children,/scheduled for 0 days/i);assert.equal(app.data.challenges.length,beforePaused,'Paused schedules cannot create an impossible linked challenge');
 find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
 find(tree,n=>n.type==='button'&&n.props.children==='＋ New').props.onClick();tree=render();
 find(tree,n=>n.type==='select'&&n.props.id==='challenge-activity').props.onChange({target:{value:'9'}});tree=render();
-app.data.habits.find(h=>h.id===9).archived=true;const before=app.data.challenges.length;
+app.data.habits=app.data.habits.filter(h=>h.id!==9);const before=app.data.challenges.length;
 find(tree,n=>n.type==='form').props.onSubmit({preventDefault(){}});tree=render();
 assert.match(find(tree,n=>n.props.role==='alert').props.children,/unavailable/i);assert.equal(app.data.challenges.length,before);
-console.log('Repeating or saving a challenge handles archived linked activities safely');
+console.log('Repeating paused and saving deleted linked activities are handled safely');
 find(tree,n=>n.type==='button'&&n.props.className==='challenge-create-cancel').props.onClick();tree=render();find(tree,n=>n.type==='ConfirmDialog'&&n.props.title==='Discard challenge?').props.onConfirm();tree=render();
 app.data.challenges.push({id:'future-check',name:'Future check test',start:'2026-12-04',days:3,goal:1,checkins:['2026-12-04','2026-12-05']});tree=render();
 const progressCard=nodes(tree).find(n=>n.type==='article'&&nodes(n).some(child=>child.type==='h2'&&child.props.children==='Future check test'));assert.ok(progressCard);

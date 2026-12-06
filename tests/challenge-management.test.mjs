@@ -13,9 +13,7 @@ const extended=m.extendChallenge(s,'active',5,key);assert.equal(extended.challen
 assert.throws(()=>m.extendChallenge(s,'active',0,key),/at least one/);
 assert.throws(()=>m.extendChallenge(s,'active',360,key),/365/);
 assert.throws(()=>m.extendChallenge(s,'past',1,key),/active/);
-assert.throws(()=>m.setChallengeArchived(s,'active',true,key),/finished/);
-let archived=m.setChallengeArchived(s,'past',true,key);assert.equal(archived.challenges[1].archived,true);assert.deepEqual(archived.challenges[1].checkins,past.checkins);assert.equal(validateState(archived),true);
-assert.equal(m.setChallengeArchived(archived,'past',false,key).challenges[1].archived,false);
+assert.equal(typeof m.setChallengeArchived,'undefined','Archive is no longer a challenge action');
 assert.equal(m.renameChallenge(s,'past','  Daily reading  ').challenges[1].name,'Daily reading');
 assert.equal(m.renameChallenge(s,'active','Other').challenges[0].name,'Walk','Linked names stay tied to the activity');
 assert.throws(()=>m.renameChallenge(s,'past',' '),/name/);
@@ -25,4 +23,4 @@ const inactive={...s,challenges:[{...current,archived:true}]};
 const changed=m.markComplete(inactive,1,key,true,key);assert.deepEqual(changed.challenges[0].checkins,current.checkins,'Archived challenges do not change when the activity is completed');
 assert.equal(m.markChallengeComplete(inactive,'active',key,true,key),inactive,'Archived challenges cannot be checked in');
 assert.equal(validateState({...s,challenges:[{...past,archived:'yes'}]}),false,'Invalid archive preferences are rejected');
-console.log('Challenge rename, extension, archive, restore and sync behavior passed');
+console.log('Challenge rename, extension, legacy-archive compatibility and sync behavior passed');

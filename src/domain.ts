@@ -58,10 +58,13 @@ export function normalizeState(data:AppState):AppState {
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
   const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'paper',sorbet:'paper',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
   s.theme=retiredThemes[s.theme]??s.theme;
+  // Legacy archives become paused activities while preserving every historical schedule.
+  const migrateArchive=<T extends Schedule>(schedule:T):T=>schedule.archived?{...schedule,paused:true,archived:false}:schedule;
+  const habits=data.habits.map(h=>({...migrateArchive(h),...(h.scheduleHistory?{scheduleHistory:h.scheduleHistory.map(migrateArchive)}:{})}));
   // Older backups can contain duplicate IDs; each challenge must remain independently editable.
   const challengeIds=new Set<string>();
-  const challenges=data.challenges?.map((c,index)=>{let id=c.id;if(!id||challengeIds.has(id)){let suffix=index;do{id=`recovered-challenge-${suffix++}`;}while(challengeIds.has(id)||data.challenges?.some(other=>other.id===id));}challengeIds.add(id);return {...c,...(c.linked&&!data.habits.some(h=>h.id===c.habitId)?{linked:false,habitId:undefined,syncCompletion:false}:{}),id,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)};});
-  return {...data,settings:s,...(challenges?{challenges}:{})};
+  const challenges=data.challenges?.map((c,index)=>{let id=c.id;if(!id||challengeIds.has(id)){let suffix=index;do{id=`recovered-challenge-${suffix++}`;}while(challengeIds.has(id)||data.challenges?.some(other=>other.id===id));}challengeIds.add(id);return {...c,...(c.archived?{archived:false}:{}),...(c.linked&&!data.habits.some(h=>h.id===c.habitId)?{linked:false,habitId:undefined,syncCompletion:false}:{}),id,name:c.name??data.habits.find(h=>h.id===c.habitId)?.name??'Challenge',checkins:c.checkins??Object.entries(data.records).filter(([key,record])=>key>=c.start&&key<=iso(addDays(dateFrom(c.start),c.days-1))&&c.habitId!==undefined&&record[c.habitId]).map(([key])=>key)};});
+  return {...data,habits,settings:s,...(challenges?{challenges}:{})};
 }
 export function loadState(storage:Pick<Storage,'getItem'>):{data:AppState;notice:string}{
   try{const saved=storage.getItem('evola_v1');if(saved===null)return {data:initialState(),notice:''};const parsed:unknown=JSON.parse(saved);if(!validateState(parsed))throw Error();return {data:normalizeState(parsed),notice:''};}
