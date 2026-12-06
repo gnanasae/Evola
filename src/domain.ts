@@ -37,7 +37,9 @@ export function initialState(key=iso(todayDate())):AppState{return {habits:base.
 export function resetProgress(s:AppState,key:string):AppState{return {...s,records:{},skips:{},habits:s.habits.map(h=>({...h,created:h.created&&h.created>key?h.created:key,scheduleHistory:undefined,skips:(h.skips??[]).filter(day=>day>=key)})),...(s.challenges?{challenges:s.challenges.map(c=>({...c,checkins:[]}))}:{})};}
 export function normalizeState(data:AppState):AppState {
   const s={...defaultSettings,...data.settings};
-  if(!['light','dark'].includes(data.settings?.colorMode))s.colorMode=['dusk','ink','orchid','lagoon','mono','noirgold','cobalt'].includes(data.settings?.theme)?'dark':'light';
+  const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'paper',sorbet:'paper',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
+  s.theme=retiredThemes[s.theme]??s.theme;
+  if(!['light','dark'].includes(data.settings?.colorMode))s.colorMode=['dusk','ink','orchid','mono','noirgold','cobalt'].includes(s.theme)?'dark':'light';
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
   for(const key of ['reminderTime','summaryTime'] as const)if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s[key]))s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';
@@ -58,8 +60,6 @@ export function normalizeState(data:AppState):AppState {
   if(!['bloom','vine'].includes(s.botanicalStyle))s.botanicalStyle='vine';
   s.flowerWidth=Math.max(.5,Math.min(3,Number(s.flowerWidth)||.75));
   if(!Object.hasOwn(appIcons,s.appIcon))s.appIcon='sprout';
-  const retiredThemes:Record<string,string>={matcha:'mint',aurora:'lavender',dune:'paper',sorbet:'paper',lagoon:'ink',ember:'noirgold',mulberry:'orchid',moss:'noirgold',oxblood:'orchid'};
-  s.theme=retiredThemes[s.theme]??s.theme;
   // Legacy archives become paused activities while preserving every historical schedule.
   const migrateArchive=<T extends Schedule>(schedule:T):T=>schedule.archived?{...schedule,paused:true,archived:false}:schedule;
   const habits=data.habits.map(h=>({...migrateArchive(h),...(h.scheduleHistory?{scheduleHistory:h.scheduleHistory.map(migrateArchive)}:{})}));

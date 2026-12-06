@@ -853,3 +853,6 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .add-library .library-row:disabled .library-add{color:var(--theme-muted)}
 
 .library-search{position:relative}.library-search:has(.library-search-clear) input{padding-right:48px}.library-search-clear{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;background:transparent;color:var(--theme-muted);border-radius:var(--evola-item-radius,10px)}.library-search-clear svg{width:18px;height:18px}.library-search input::-webkit-search-cancel-button{display:none}
+
+/* Readable text on soft surfaces across all palettes and color modes. */
+:root[data-theme]:not([data-highlight-style=solid]) .library-own-dock .library-own{color:var(--theme-text)}
