@@ -19,13 +19,10 @@ function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!==
 function render(){begin();return nodes(Settings({initialPage:'data',onBack(){},onWelcome(){}}))}
 let tree=render();
 tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();
-tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();
-tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export challenge CSV').props.onClick();
-assert.deepEqual(downloads,['backup','activities','challenges'],'Each export row launches the corresponding download');
+assert.deepEqual(downloads,['backup'],'Export backup starts a download');
+assert.deepEqual(tree.filter(n=>n.type==='button'&&n.props['data-setting-link']).map(n=>n.props['data-setting-link']),['Export backup','Import backup','Reset progress','Reset everything'],'Only the four requested actions appear');
 setFailure(true);tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export backup').props.onClick();tree=render();assert.match(tree.find(n=>n.props?.role==='status').props.children,/Could not start backup download/);setFailure(false);
-app.data.records={'2026-12-05':{'9':true}};tree=render();tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Export progress CSV').props.onClick();tree=render();
-assert.match(tree.find(n=>n.props?.role==='status').props.children,/not included in the CSV/,'Users are warned when orphaned completions cannot be placed in the activity CSV');
-app.data.records={};
+tree=render();tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Reset progress').props.onClick();tree=render();let resetDialog=tree.find(n=>n.type==='ConfirmDialog'&&n.props.title==='Reset progress?');assert.match(JSON.stringify(resetDialog.props.children),/completions, check-ins, skip history and past schedules/);resetDialog.props.onCancel();tree=render();tree.find(n=>n.type==='button'&&n.props['data-setting-link']==='Reset everything').props.onClick();tree=render();resetDialog=tree.find(n=>n.type==='ConfirmDialog'&&n.props.title==='Reset everything?');assert.match(JSON.stringify(resetDialog.props.children),/app PIN and device notification permission stay unchanged/);resetDialog.props.onCancel();tree=render();
 const input=tree.find(n=>n.type==='input'&&n.props['aria-label']==='Import activity backup');await input.props.onChange({target:{files:[{}],value:'file'}});tree=render();
 const dialog=tree.find(n=>n.type==='ConfirmDialog'&&n.props.title==='Import backup?');assert.ok(dialog);
 function textContent(n){return Array.isArray(n)?n.map(textContent).join(''):n&&typeof n==='object'?textContent(n.props?.children):String(n??'')}

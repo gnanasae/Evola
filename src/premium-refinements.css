@@ -744,6 +744,14 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .welcome-panel.welcome-select .welcome-primary{min-height:50px;font-weight:500}
 .welcome-panel.welcome-select .welcome-secondary{min-height:44px;margin:0}
 
+/* Compact notification settings, using the same rows and colors as Settings. */
+:root[data-theme] .notification-preferences .notification-availability{margin:2px 2px 18px!important;font-size:var(--text-caption,13px);line-height:1.45}
+:root[data-theme] .notification-preferences .notification-permission-row{min-height:64px!important;padding:10px 14px!important;gap:12px}
+:root[data-theme] .notification-preferences .notification-copy{min-width:0;font-weight:400}
+:root[data-theme] .notification-preferences .notification-copy small{overflow-wrap:anywhere}
+:root[data-theme] .notification-preferences .notification-enable{flex:none;min-height:44px;padding:8px 12px}
+:root[data-theme] .notification-preferences .notification-help{margin:12px 2px 0!important;font-size:var(--text-caption,13px)}
+
 /* Quiet, centered empty states remain naturally scrollable on short screens. */
 .home-list-viewport .home-empty{height:auto;min-height:0;margin:22px 0 0;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;text-align:center}
 .home-empty-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page));color:var(--theme-accent)}
