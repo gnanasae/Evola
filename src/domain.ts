@@ -15,7 +15,7 @@ export interface Habit extends Schedule {
   time?: string; reminderInterval?: number; iconManual?: boolean; iconAuto?: boolean; scheduleHistory?: ScheduleChange[];
 }
 export interface Settings {
-  reminders: boolean; summary: boolean; reminderTime:string; summaryTime:string; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
+  colorMode:'light'|'dark'; reminders: boolean; summary: boolean; reminderTime:string; summaryTime:string; weekStart: 'monday'|'sunday'; timeFormat: '12'|'24';
   highlightStyle:'soft'|'solid';cardShape:'standard'|'soft';cardStyle:'outlined'|'tonal'|'porcelain'|'frost'; completionStyle:'strike'|'fill'; strikeStyle: 'simple'|'adaptive'|'botanical';botanicalModel:BotanicalModel; iconStyle: 'outline'|'duotone'; strikeWidth:number;
   strikeSparkles:boolean; appIcon:string; theme:string;fontStyle:FontStyle;fontSize:'small'|'standard'|'large'|'extra';flowerWidth:number;flowerSize:number;botanicalStyle:'bloom'|'vine';
 }
@@ -29,7 +29,7 @@ export const dateFrom=(key:string)=>new Date(key+'T12:00:00');
 export const todayDate=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
 export const addDays=(d:Date,n:number)=>{const out=new Date(d);out.setDate(out.getDate()+n);return out;};
 export const weekday=(d:Date)=>(d.getDay()+6)%7;
-export const defaultSettings:Settings={reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',weekStart:'monday',timeFormat:'12',highlightStyle:'soft',cardShape:'standard',cardStyle:'outlined',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
+export const defaultSettings:Settings={colorMode:'light',reminders:true,summary:false,reminderTime:'09:00',summaryTime:'20:00',weekStart:'monday',timeFormat:'12',highlightStyle:'soft',cardShape:'standard',cardStyle:'outlined',completionStyle:'strike',strikeStyle:'simple',botanicalModel:'classicRose',iconStyle:'duotone',strikeWidth:2,strikeSparkles:false,appIcon:'sprout',theme:'mint',fontStyle:'system',fontSize:'standard',flowerWidth:.75,flowerSize:.65,botanicalStyle:'vine'};
 export const base=[['Drink water · 3L','💧'],['Morning walk','🚶'],['Read 10 pages','📖'],['Meditation','🧘'],['Face wash','✨'],['Workout','💪'],['Healthy breakfast','🍎'],['Journal','📝']];
 export function isPresetHabit(h:Habit){return h.origin==='preset'||(h.origin===undefined&&[...base.map(([name])=>name),...starterActivities.map(a=>a.name)].some(name=>activityNameKey(name)===activityNameKey(h.name)));}
 export function initialState(key=iso(todayDate())):AppState{return {habits:base.map(([name,icon],i)=>({id:i+1,name,icon,origin:'preset',days:[1,1,1,1,1,1,1],paused:false,created:key})),records:{},settings:{...defaultSettings},skips:{}};}
@@ -37,6 +37,7 @@ export function initialState(key=iso(todayDate())):AppState{return {habits:base.
 export function resetProgress(s:AppState,key:string):AppState{return {...s,records:{},skips:{},habits:s.habits.map(h=>({...h,created:h.created&&h.created>key?h.created:key,scheduleHistory:undefined,skips:(h.skips??[]).filter(day=>day>=key)})),...(s.challenges?{challenges:s.challenges.map(c=>({...c,checkins:[]}))}:{})};}
 export function normalizeState(data:AppState):AppState {
   const s={...defaultSettings,...data.settings};
+  if(!['light','dark'].includes(data.settings?.colorMode))s.colorMode=['dusk','ink','orchid','lagoon','mono','noirgold','cobalt'].includes(data.settings?.theme)?'dark':'light';
   for(const key of ['reminders','summary','strikeSparkles'] as const) if(typeof s[key]!=='boolean')s[key]=defaultSettings[key];
   for(const key of ['reminderTime','summaryTime'] as const)if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(s[key]))s[key]=defaultSettings[key];
   if(!['monday','sunday'].includes(s.weekStart))s.weekStart='monday';

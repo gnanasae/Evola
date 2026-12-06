@@ -6,6 +6,7 @@ try {
   const theme=retired[settings?.theme]??settings?.theme;
   const root=document.documentElement;
   if(themes.includes(theme))root.dataset.theme=theme;
+  root.dataset.colorMode=['light','dark'].includes(settings?.colorMode)?settings.colorMode:(['dusk','ink','orchid','lagoon','mono','noirgold','cobalt'].includes(theme)?'dark':'light');
   root.dataset.highlightStyle=settings?.highlightStyle==='solid'?'solid':'soft';
   if(['outlined','tonal','porcelain','frost'].includes(settings?.cardStyle))root.dataset.cardStyle=settings.cardStyle;
   const meta=document.querySelector('meta[name=theme-color]');

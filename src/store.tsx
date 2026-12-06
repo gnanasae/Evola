@@ -30,7 +30,7 @@ export function AppProvider({children}:{children:ReactNode}){
   },[data]);
   useLayoutEffect(()=>{
     const root=document.documentElement,s=data.settings;
-    root.dataset.highlightStyle=s.highlightStyle;root.dataset.cardShape=s.cardShape;root.dataset.cardStyle=s.cardStyle;root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.completionStyle=s.completionStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
+    root.dataset.colorMode=s.colorMode;root.dataset.highlightStyle=s.highlightStyle;root.dataset.cardShape=s.cardShape;root.dataset.cardStyle=s.cardStyle;root.dataset.theme=Object.hasOwn(themes,s.theme)?s.theme:'mint';root.dataset.iconStyle=s.iconStyle;root.dataset.completionStyle=s.completionStyle;root.dataset.strikeStyle=s.strikeStyle;root.dataset.strikeSparkles=String(s.strikeSparkles);root.dataset.appIcon=s.appIcon;
     root.style.setProperty('--strike-width',s.strikeWidth+'px');
     root.dataset.fontStyle=s.fontStyle;root.dataset.fontSize=s.fontSize;
     root.style.setProperty('--font-scale',String(fontScales[s.fontSize]));
