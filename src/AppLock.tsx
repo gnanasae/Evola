@@ -15,22 +15,55 @@ export async function verify(password:string,lock:Lock){const actual=await deriv
 export function validPin(value:string){return /^\d{4}$/.test(value);}
 
 function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remove'|'migrate';onSuccess:()=>void;onCancel?:()=>void}){
-
- const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);const dialog=useRef<HTMLDialogElement>(null);
-
- useEffect(()=>{dialog.current?.showModal();return()=>dialog.current?.close();},[]);
-
+ const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState('');
+ const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false);
+ const dialog=useRef<HTMLDialogElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate')previous?.focus?.({preventScroll:true});};},[]);
  const existing=mode==='unlock'||mode==='change'||mode==='remove',creating=mode==='setup'||mode==='change'||mode==='migrate';
-
- const submit=async(e:React.FormEvent)=>{e.preventDefault();setError('');if(creating&&(!validPin(pin)||pin!==confirm)){setError(!validPin(pin)?'Enter a 4-digit PIN.':'PINs do not match.');return;}setBusy(true);try{if(!crypto?.subtle)throw Error();if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setError('Incorrect PIN.');return;}if(mode==='remove')localStorage.removeItem(KEY);}if(creating){const salt=crypto.getRandomValues(new Uint8Array(16)),hash=await derive(pin,salt);localStorage.setItem(KEY,JSON.stringify({kind:'pin',salt:Array.from(salt),hash:Array.from(hash)}));}onSuccess();}catch{setError('Unable to access the lock on this device.');}finally{setBusy(false);}};
-
+ const fail=(field:'current'|'pin'|'confirm'|'form',message:string)=>setError({field,message});
+ useEffect(()=>{if(!error||busy)return;const input=error.field==='current'?currentInput:error.field==='pin'?pinInput:error.field==='confirm'?confirmInput:null;input?.current?.focus({preventScroll:true});},[error,busy]);
+ const submit=async(e:React.FormEvent)=>{
+  e.preventDefault();if(working.current)return;setError(null);
+  if(existing&&!validPin(current)){fail('current',mode==='unlock'?'Enter your 4-digit PIN.':'Enter your current 4-digit PIN.');return;}
+  if(creating&&!validPin(pin)){fail('pin','Enter a 4-digit PIN.');return;}
+  if(creating&&pin!==confirm){fail('confirm','PINs do not match.');return;}
+  working.current=true;setBusy(true);
+  try{
+   if(!crypto?.subtle)throw Error();
+   if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setCurrent('');fail('current','Incorrect PIN. Try again.');return;}if(mode==='remove')localStorage.removeItem(KEY);}
+   if(creating){const salt=crypto.getRandomValues(new Uint8Array(16)),hash=await derive(pin,salt);localStorage.setItem(KEY,JSON.stringify({kind:'pin',salt:Array.from(salt),hash:Array.from(hash)}));}
+   onSuccess();
+  }catch{fail('form','Unable to access the lock on this device. Try again.');}
+  finally{working.current=false;setBusy(false);}
+ };
  const title=mode==='unlock'?'Unlock Evola':mode==='remove'?'Remove app PIN':mode==='change'?'Change app PIN':'Set app PIN';
-
- return <dialog ref={dialog} className="evola-confirm app-lock-dialog" aria-labelledby="lock-title" onCancel={e=>{e.preventDefault();onCancel?.();}}><form onSubmit={submit}><h2 id="lock-title">{title}</h2><p>{mode==='unlock'?'Enter your 4-digit PIN.':mode==='migrate'?'Your password was verified. Set a PIN for this device.':'Your PIN applies only to this browser on this device.'}</p>{existing&&<><label htmlFor="lock-current">{mode==='unlock'?'PIN':'Current PIN'}</label><input id="lock-current" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" autoFocus required value={current} onChange={e=>setCurrent(e.target.value.replace(/\D/g,'').slice(0,4))}/></>}{creating&&<><label htmlFor="lock-pin">{mode==='change'?'New PIN':'PIN'}</label><input id="lock-pin" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" autoFocus={!existing} required value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,4))}/><label htmlFor="lock-confirm">Confirm PIN</label><input id="lock-confirm" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" required value={confirm} onChange={e=>setConfirm(e.target.value.replace(/\D/g,'').slice(0,4))}/></>}{error&&<p role="alert">{error}</p>}<div className="evola-confirm-actions">{onCancel&&<button type="button" className="btn outline" onClick={onCancel}>Cancel</button>}<button className="btn" disabled={busy}>{busy?'Please wait…':mode==='unlock'?'Unlock':mode==='remove'?'Remove':'Save PIN'}</button></div></form></dialog>;
-
+ const inputProps=(field:'current'|'pin'|'confirm')=>({type:'password' as const,inputMode:'numeric' as const,pattern:'[0-9]{4}',maxLength:4,autoComplete:'off',required:true,disabled:busy,'aria-invalid':error?.field===field||undefined,'aria-describedby':error?.field===field?'lock-error':undefined});
+ const digits=(value:string)=>value.replace(/\D/g,'').slice(0,4);
+ const cancel=()=>{if(!working.current)onCancel?.();};
+ return <dialog ref={dialog} className="evola-confirm app-lock-dialog" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>{e.preventDefault();cancel();}}><form onSubmit={submit} aria-busy={busy}>
+  <header className="lock-header"><h2 id="lock-title">{title}</h2><p id="lock-description">{mode==='unlock'?'Enter your 4-digit PIN.':mode==='migrate'?'Your password was verified. Set a PIN for this device.':'Your PIN applies only to this browser on this device.'}</p></header>
+  <div className="lock-fields">
+   {existing&&<div className="lock-field"><label htmlFor="lock-current">{mode==='unlock'?'PIN':'Current PIN'}</label><input {...inputProps('current')} ref={currentInput} id="lock-current" autoFocus value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></div>}
+   {creating&&<><div className="lock-field"><label htmlFor="lock-pin">{mode==='change'?'New PIN':'PIN'}</label><input {...inputProps('pin')} ref={pinInput} id="lock-pin" autoFocus={!existing} value={pin} onChange={e=>{setPin(digits(e.target.value));setError(null);}}/></div><div className="lock-field"><label htmlFor="lock-confirm">Confirm PIN</label><input {...inputProps('confirm')} ref={confirmInput} id="lock-confirm" value={confirm} onChange={e=>{setConfirm(digits(e.target.value));setError(null);}}/></div></>}
+  </div>
+  {error&&<p id="lock-error" className="lock-error" role="alert">{error.message}</p>}
+  <div className="evola-confirm-actions lock-actions">{onCancel&&<button type="button" className="btn outline" disabled={busy} onClick={cancel}>Cancel</button>}<button type="submit" className="btn" disabled={busy}>{busy?'Please wait…':mode==='unlock'?'Unlock':mode==='remove'?'Remove':'Save PIN'}</button></div>
+ </form></dialog>;
 }
 
-function LegacyUnlock({onSuccess}:{onSuccess:()=>void}){const [password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);const ref=useRef<HTMLDialogElement>(null);useEffect(()=>{ref.current?.showModal();return()=>ref.current?.close();},[]);return <dialog ref={ref} className="evola-confirm app-lock-dialog" aria-labelledby="legacy-lock-title" onCancel={e=>e.preventDefault()}><form onSubmit={async e=>{e.preventDefault();setBusy(true);try{const lock=readLock();if(lock&&await verify(password,lock))onSuccess();else setError('Incorrect password.');}catch{setError('Unable to access the lock on this device.');}finally{setBusy(false);}}}><h2 id="legacy-lock-title">Unlock Evola</h2><p>Enter your current password to set a PIN.</p><label htmlFor="legacy-password">Password</label><input id="legacy-password" type="password" autoComplete="current-password" autoFocus required value={password} onChange={e=>setPassword(e.target.value)}/>{error&&<p role="alert">{error}</p>}<div className="evola-confirm-actions"><button className="btn" disabled={busy}>Continue</button></div></form></dialog>;}
+function LegacyUnlock({onSuccess}:{onSuccess:()=>void}){
+ const [password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const ref=useRef<HTMLDialogElement>(null),passwordInput=useRef<HTMLInputElement>(null),working=useRef(false);
+ useEffect(()=>{ref.current?.showModal();return()=>ref.current?.close();},[]);
+ useEffect(()=>{if(error&&!busy)passwordInput.current?.focus({preventScroll:true});},[error,busy]);
+ const submit=async(e:React.FormEvent)=>{e.preventDefault();if(working.current)return;working.current=true;setError('');setBusy(true);try{const lock=readLock();if(lock&&await verify(password,lock))onSuccess();else setError('Incorrect password. Try again.');}catch{setError('Unable to access the lock on this device. Try again.');}finally{working.current=false;setBusy(false);}};
+ return <dialog ref={ref} className="evola-confirm app-lock-dialog" aria-labelledby="legacy-lock-title" aria-describedby="legacy-lock-description" onCancel={e=>e.preventDefault()}><form onSubmit={submit} aria-busy={busy}>
+  <header className="lock-header"><h2 id="legacy-lock-title">Unlock Evola</h2><p id="legacy-lock-description">Enter your current password to set a PIN.</p></header>
+  <div className="lock-fields"><div className="lock-field"><label htmlFor="legacy-password">Password</label><input ref={passwordInput} id="legacy-password" type="password" autoComplete="current-password" autoFocus required disabled={busy} value={password} aria-invalid={error?true:undefined} aria-describedby={error?'legacy-lock-error':undefined} onChange={e=>{setPassword(e.target.value);setError('');}}/></div></div>
+  {error&&<p id="legacy-lock-error" className="lock-error" role="alert">{error}</p>}
+  <div className="evola-confirm-actions lock-actions"><button type="submit" className="btn" disabled={busy}>{busy?'Please wait…':'Continue'}</button></div>
+ </form></dialog>;
+}
 
 export function AppLock({children}:{children:ReactNode}){const [stage,setStage]=useState<'unlocked'|'pin'|'legacy'|'migrate'>(()=>{try{const lock=readLock();return !lock?'unlocked':lock.kind==='pin'?'pin':'legacy';}catch{return 'legacy';}});return stage==='unlocked'?<>{children}</>:stage==='legacy'?<LegacyUnlock onSuccess={()=>setStage('migrate')}/>:<PinForm mode={stage==='migrate'?'migrate':'unlock'} onSuccess={()=>setStage('unlocked')}/>;}
 
