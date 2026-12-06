@@ -13,6 +13,8 @@ const props={data,start:new Date(2026,11,1),end:new Date(2026,11,7),today:new Da
 const html=renderToStaticMarkup(React.createElement(AdvancedProgress,props));
 assert.match(html,/By activity/);
 assert.match(html,/Morning walk/);
+assert.match(html,/class="activity-icon advanced-activity-icon"/,'Activity breakdown uses the shared icon styling');
+assert.match(html,/data-activity-category=/,'Activity icons retain their individual color');
 assert.match(html,/1 \/ 2/);
 assert.match(html,/aria-valuenow="1"/);
 assert.match(html,/aria-valuemax="2"/);

@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 
 const KEY='evola-local-lock-v1';
 
-type Lock={salt:number[];hash:number[];kind?:'pin'};
+type Lock={salt:number[];hash:number[];kind?:'pin';enabled?:boolean};
 
 function readLock():Lock|null {const text=localStorage.getItem(KEY);if(!text)return null;const v=JSON.parse(text);if(!Array.isArray(v.salt)||v.salt.length!==16||!Array.isArray(v.hash)||v.hash.length!==32)throw Error('Lock data is invalid.');return v;}
 
@@ -14,12 +14,12 @@ export async function verify(password:string,lock:Lock){const actual=await deriv
 
 export function validPin(value:string){return /^\d{4}$/.test(value);}
 
-function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remove'|'migrate';onSuccess:()=>void;onCancel?:()=>void}){
+function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remove'|'enable'|'migrate';onSuccess:()=>void;onCancel?:()=>void}){
  const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState('');
  const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false);
- const dialog=useRef<HTMLDialogElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
- const existing=mode==='unlock'||mode==='change'||mode==='remove',creating=mode==='setup'||mode==='change'||mode==='migrate';
+ const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();if(mode!=='unlock')heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
+ const existing=mode==='unlock'||mode==='change'||mode==='remove'||mode==='enable',creating=mode==='setup'||mode==='change'||mode==='migrate';
  const fail=(field:'current'|'pin'|'confirm'|'form',message:string)=>setError({field,message});
  useEffect(()=>{if(!error||busy)return;const input=error.field==='current'?currentInput:error.field==='pin'?pinInput:error.field==='confirm'?confirmInput:null;input?.current?.focus({preventScroll:true});},[error,busy]);
  const submit=async(e:React.FormEvent)=>{
@@ -30,13 +30,13 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
   working.current=true;setBusy(true);
   try{
    if(!crypto?.subtle)throw Error();
-   if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setCurrent('');fail('current','Incorrect PIN. Try again.');return;}if(mode==='remove')localStorage.removeItem(KEY);}
+   if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setCurrent('');fail('current','Incorrect PIN. Try again.');return;}if(mode==='remove'||mode==='enable'){if(lock.kind!=='pin'||(mode==='enable'&&lock.enabled!==false)||(mode==='remove'&&lock.enabled===false))throw Error();localStorage.setItem(KEY,JSON.stringify({...lock,enabled:mode==='enable'}));}}
    if(creating){const salt=crypto.getRandomValues(new Uint8Array(16)),hash=await derive(pin,salt);localStorage.setItem(KEY,JSON.stringify({kind:'pin',salt:Array.from(salt),hash:Array.from(hash)}));}
    onSuccess();
   }catch{fail('form','Unable to access the lock on this device. Try again.');}
   finally{working.current=false;setBusy(false);}
  };
- const title=mode==='unlock'?'Unlock Evola':mode==='remove'?'Remove app PIN':mode==='change'?'Change app PIN':'Set app PIN';
+ const title=mode==='unlock'?'Unlock Evola':mode==='remove'?'Turn off PIN':mode==='enable'?'Turn on PIN':mode==='change'?'Change PIN':'Set app PIN';
  const inputProps=(field:'current'|'pin'|'confirm')=>({type:'password' as const,inputMode:'numeric' as const,pattern:'[0-9]{4}',maxLength:4,autoComplete:'off',required:true,disabled:busy,'aria-invalid':error?.field===field||undefined,'aria-describedby':error?.field===field?'lock-error':undefined});
  const digits=(value:string)=>value.replace(/\D/g,'').slice(0,4);
  const cancel=()=>{if(!working.current)onCancel?.();};
@@ -47,13 +47,13 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
   <button type="submit" className="unlock-submit" disabled={busy}>{busy?'Please wait…':'Unlock'}</button>
  </form></dialog>;
  return <dialog ref={dialog} className="evola-confirm app-lock-dialog" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>{e.preventDefault();cancel();}}><form onSubmit={submit} aria-busy={busy}>
-  <header className="lock-header"><h2 id="lock-title">{title}</h2><p id="lock-description">{mode==='migrate'?'Your password was verified. Set a PIN for this device.':'Your PIN applies only to this browser on this device.'}</p></header>
+  <header className="lock-header"><h2 id="lock-title" ref={heading} tabIndex={-1}>{title}</h2><p id="lock-description">{mode==='migrate'?'Your password was verified. Set a PIN for this device.':mode==='remove'?'Enter your PIN to turn off app lock. You can use it again later.':mode==='enable'?'Enter your existing PIN to turn app lock on.':mode==='change'?'Enter your current PIN and choose a new one.':'Your PIN applies only to this browser on this device.'}</p></header>
   <div className="lock-fields">
-   {existing&&<div className="lock-field"><label htmlFor="lock-current">Current PIN</label><input {...inputProps('current')} ref={currentInput} id="lock-current" autoFocus value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></div>}
-   {creating&&<><div className="lock-field"><label htmlFor="lock-pin">{mode==='change'?'New PIN':'PIN'}</label><input {...inputProps('pin')} ref={pinInput} id="lock-pin" autoFocus={!existing} value={pin} onChange={e=>{setPin(digits(e.target.value));setError(null);}}/></div><div className="lock-field"><label htmlFor="lock-confirm">Confirm PIN</label><input {...inputProps('confirm')} ref={confirmInput} id="lock-confirm" value={confirm} onChange={e=>{setConfirm(digits(e.target.value));setError(null);}}/></div></>}
+   {existing&&<div className="lock-field"><label htmlFor="lock-current">Current PIN</label><input {...inputProps('current')} ref={currentInput} id="lock-current" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></div>}
+   {creating&&<><div className="lock-field"><label htmlFor="lock-pin">{mode==='change'?'New PIN':'PIN'}</label><input {...inputProps('pin')} ref={pinInput} id="lock-pin" value={pin} onChange={e=>{setPin(digits(e.target.value));setError(null);}}/></div><div className="lock-field"><label htmlFor="lock-confirm">Confirm PIN</label><input {...inputProps('confirm')} ref={confirmInput} id="lock-confirm" value={confirm} onChange={e=>{setConfirm(digits(e.target.value));setError(null);}}/></div></>}
   </div>
   {error&&<p id="lock-error" className="lock-error" role="alert">{error.message}</p>}
-  <div className="evola-confirm-actions lock-actions">{onCancel&&<button type="button" className="btn outline" disabled={busy} onClick={cancel}>Cancel</button>}<button type="submit" className="btn" disabled={busy}>{busy?'Please wait…':mode==='remove'?'Remove':'Save PIN'}</button></div>
+  <div className="evola-confirm-actions lock-actions">{onCancel&&<button type="button" className="btn outline" disabled={busy} onClick={cancel}>Cancel</button>}<button type="submit" className="btn" disabled={busy}>{busy?'Please wait…':mode==='remove'?'Turn off':mode==='enable'?'Turn on':'Save PIN'}</button></div>
  </form></dialog>;
 }
 
@@ -71,7 +71,7 @@ function LegacyUnlock({onSuccess}:{onSuccess:()=>void}){
  </form></dialog>;
 }
 
-export function AppLock({children}:{children:ReactNode}){const [stage,setStage]=useState<'unlocked'|'pin'|'legacy'|'migrate'>(()=>{try{const lock=readLock();return !lock?'unlocked':lock.kind==='pin'?'pin':'legacy';}catch{return 'legacy';}});return stage==='unlocked'?<>{children}</>:stage==='legacy'?<LegacyUnlock onSuccess={()=>setStage('migrate')}/>:<PinForm mode={stage==='migrate'?'migrate':'unlock'} onSuccess={()=>setStage('unlocked')}/>;}
+export function AppLock({children}:{children:ReactNode}){const [stage,setStage]=useState<'unlocked'|'pin'|'legacy'|'migrate'>(()=>{try{const lock=readLock();return !lock||(lock.kind==='pin'&&lock.enabled===false)?'unlocked':lock.kind==='pin'?'pin':'legacy';}catch{return 'legacy';}});return stage==='unlocked'?<>{children}</>:stage==='legacy'?<LegacyUnlock onSuccess={()=>setStage('migrate')}/>:<PinForm mode={stage==='migrate'?'migrate':'unlock'} onSuccess={()=>setStage('unlocked')}/>;}
 
 function PinOptions({onChoose,onClose}:{onChoose:(mode:'change'|'remove')=>void;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),transitioning=useRef(false);
@@ -79,4 +79,4 @@ function PinOptions({onChoose,onClose}:{onChoose:(mode:'change'|'remove')=>void;
  const choose=(mode:'change'|'remove')=>{transitioning.current=true;onChoose(mode);};
  return <dialog ref={dialog} className="evola-confirm pin-options" aria-labelledby="pin-options-title" onCancel={e=>{e.preventDefault();onClose();}}><div className="pin-options-header"><h2 id="pin-options-title" ref={heading} tabIndex={-1}>App PIN</h2><span>On</span></div><p>Protect Evola on this device.</p><div className="pin-options-list"><button type="button" onClick={()=>choose('change')}>Change PIN <span aria-hidden="true">›</span></button><button type="button" onClick={()=>choose('remove')}>Turn off PIN <span aria-hidden="true">›</span></button></div><button type="button" className="pin-options-close" onClick={onClose}>Cancel</button></dialog>;
 }
-export function LockSettings(){const [enabled,setEnabled]=useState(()=>{try{return !!readLock();}catch{return true;}}),[mode,setMode]=useState<'options'|'setup'|'change'|'remove'|null>(null);const trigger=useRef<HTMLButtonElement>(null),opened=useRef(false);useEffect(()=>{if(!mode&&opened.current){trigger.current?.focus({preventScroll:true});opened.current=false;}},[mode]);return <><button ref={trigger} type="button" className="settings-link" onClick={()=>{opened.current=true;setMode(enabled?'options':'setup');}}><span className="settings-row-label">App PIN</span><span className="settings-link-value">{enabled?'On':'Off'}</span><span className="svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>{mode==='options'?<PinOptions onChoose={setMode} onClose={()=>setMode(null)}/>:mode&&<PinForm key={mode} mode={mode} onCancel={()=>setMode(null)} onSuccess={()=>{setEnabled(mode!=='remove');setMode(null);}}/>}</>;}
+export function LockSettings(){const [enabled,setEnabled]=useState(()=>{try{const lock=readLock();return !!lock&&!(lock.kind==='pin'&&lock.enabled===false);}catch{return true;}}),[mode,setMode]=useState<'options'|'setup'|'change'|'remove'|'enable'|null>(null);const trigger=useRef<HTMLButtonElement>(null),opened=useRef(false);useEffect(()=>{if(!mode&&opened.current){trigger.current?.focus({preventScroll:true});opened.current=false;}},[mode]);return <><button ref={trigger} type="button" className="settings-link" onClick={()=>{opened.current=true;if(enabled){setMode('options');return;}try{const lock=readLock();setMode(lock?.kind==='pin'&&lock.enabled===false?'enable':'setup');}catch{setMode('setup');}}}><span className="settings-row-label">App PIN</span><span className="settings-link-value">{enabled?'On':'Off'}</span><span className="svg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></button>{mode==='options'?<PinOptions onChoose={setMode} onClose={()=>setMode(null)}/>:mode&&<PinForm key={mode} mode={mode} onCancel={()=>setMode(null)} onSuccess={()=>{setEnabled(mode!=='remove');setMode(null);}}/>}</>;}

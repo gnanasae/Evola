@@ -752,6 +752,23 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-theme] .notification-preferences .notification-enable{flex:none;min-height:44px;padding:8px 12px}
 :root[data-theme] .notification-preferences .notification-help{margin:12px 2px 0!important;font-size:var(--text-caption,13px)}
 
+/* PIN settings share the compact, theme-aware card and input treatment. */
+.app-lock-dialog .lock-header h2:focus{outline:none;box-shadow:none}
+:root[data-theme] .app-lock-dialog .lock-header h2:focus-visible{outline:none!important;box-shadow:none!important}
+.app-lock-dialog .lock-fields{gap:12px;margin-top:20px}
+.app-lock-dialog .lock-field{justify-items:stretch;gap:6px;text-align:left}
+.app-lock-dialog .lock-field input{width:100%;min-height:48px;border-radius:var(--evola-item-radius,10px)}
+.app-lock-dialog .lock-actions{gap:8px;margin-top:20px}
+.app-lock-dialog .lock-actions .btn{font-weight:500}
+
+/* The activity breakdown follows the selected card and activity icon styles. */
+:root[data-theme][data-card-style=outlined] .advanced-progress .advanced-chart-card{background:transparent;border:1px solid var(--theme-line)}
+:root[data-theme][data-card-style]:not([data-card-style=outlined]) .advanced-progress .advanced-chart-card{background:var(--card-role-fill,var(--theme-surface));border:0}
+:root[data-theme][data-card-style=frost] .advanced-progress .advanced-chart-card{background:var(--evola-glass-fill);border:1px solid var(--evola-glass-edge);box-shadow:inset 0 1px 0 var(--evola-glass-shine),inset 0 -1px 0 var(--evola-glass-shine)}
+.advanced-progress .advanced-activity-heading{min-width:0}
+.advanced-progress .advanced-activity-heading .advanced-activity-icon{width:32px;height:32px;flex:0 0 32px}
+.advanced-progress .advanced-activity-track{margin-left:42px}
+
 /* Quiet, centered empty states remain naturally scrollable on short screens. */
 .home-list-viewport .home-empty{height:auto;min-height:0;margin:22px 0 0;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;text-align:center}
 .home-empty-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page));color:var(--theme-accent)}
