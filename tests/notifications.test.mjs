@@ -23,7 +23,7 @@ assert.equal(dueNotices(d,new Date(2026,10,23,9,15)).length,0);
 d.records[iso(now)]=Object.fromEntries(d.habits.map(h=>[h.id,true]));assert.equal(dueNotices(d,now).length,0);
 d.settings.summary=true;assert.equal(dueNotices(d,new Date(2026,10,23,20,0)).length,1);
 d.records={};d.settings.reminders=false;assert.equal(dueNotices(d,now).length,0);
-d.settings.reminders=true;d.settings.reminderTime='10:00';d.habits[0].reminder=true;d.habits[0].time='09:00';assert.equal(dueNotices(d,now)[0].id,iso(now)+':habit:1');
+d.settings.reminders=true;d.settings.reminderTime='10:00';d.habits[0].reminder=true;d.habits[0].time='09:00';assert.equal(dueNotices(d,now)[0].id,iso(now)+':habit:1');assert.equal(dueNotices(d,now)[0].title,d.habits[0].name);assert.equal(dueNotices(d,now)[0].body,'','Activity reminders contain only the activity name');
 d.habits[0].paused=true;assert.equal(dueNotices(d,now).length,0);
 d.habits[0].paused=false;d.habits[0].reminderInterval=5;
 assert.equal(dueNotices(d,new Date(2026,10,23,9,5))[0].id,iso(now)+':habit:1:1');
@@ -45,11 +45,12 @@ const duplicateChallenges=normalizeState({...d,challenges:[{id:'same',name:'Firs
 
 const batch=[{id:'a',title:'Walk',body:'Time for your activity.'},{id:'b',title:'Read',body:'Time for your activity.'}];
 assert.equal(summarizeNotices([]),'');assert.equal(summarizeNotices(batch.slice(0,1)),batch[0].body);
-assert.equal(summarizeNotices([{id:'2026-12-05:habit:1',title:'Walk',body:'Time for your activity.'}]),'Walk: Time for your activity.');
+assert.equal(summarizeNotices([{id:'2026-12-05:habit:1',title:'Walk',body:''}]),'Walk');
 assert.equal(summarizeNotices(batch),'2 reminders: Walk, Read.');
 assert.match(summarizeNotices([...batch,...batch]),/and 1 more/);
 Notification.permission='granted';await deviceNotification('Walk','Ready',{id:'2026-12-05:habit:1',icon:'/app-icons/sunrise/icon-192.png'});
 assert.equal(received.at(-1)[1].tag,'evola-2026-12-05:habit:1');assert.equal(received.at(-1)[1].icon,'/app-icons/sunrise/icon-192.png');
+await deviceNotification('Walk','',{id:'2026-12-05:habit:1',icon:'/app-icons/sunrise/icon-192.png'});assert.equal(received.at(-1)[0],'Walk');assert.ok(!Object.hasOwn(received.at(-1)[1],'body'),'A task-only notification has no extra body');
 console.log('Simultaneous reminders are summarized and notifications retain unique IDs and the selected icon');
 let stateHandler,removed=0;const worker={state:'installing',addEventListener(type,fn){assert.equal(type,'statechange');stateHandler=fn;},removeEventListener(type,fn){assert.equal(type,'statechange');assert.equal(fn,stateHandler);removed++;}};
 Object.defineProperty(globalThis,'navigator',{value:{serviceWorker:{register:async()=>({installing:worker,showNotification:async(...args)=>received.push(args)})}},configurable:true});

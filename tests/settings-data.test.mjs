@@ -34,7 +34,7 @@ reset();app.data.settings={appIcon:'sunrise',reminders:true,summary:false,remind
 begin();let notificationPage=nodes(Settings({initialPage:'notifications',onBack(){},onWelcome(){}}));
 const component=notificationPage.find(n=>typeof n.type==='function'&&n.type.name==='NotificationPreferences');assert.ok(component);
 reset();begin();const controls=nodes(component.type(component.props));const testButton=controls.find(n=>n.type==='button'&&n.props.children==='Test');assert.ok(testButton);await testButton.props.onClick();
-const {sent}=await import('../.test-build/data-notifications.mjs');assert.equal(sent.at(-1)[2].icon,'app-icons/sunrise/icon-192.png','Test notifications use the selected app icon');
+const {sent}=await import('../.test-build/data-notifications.mjs');assert.equal(sent.at(-1)[0],'Test notification');assert.equal(sent.at(-1)[1],'');assert.equal(sent.at(-1)[2].icon,'app-icons/sunrise/icon-192.png','Test notifications use the selected app icon');
 console.log('Settings test notifications use the selected app icon');
 
 reset();app.data={habits:[],records:{},settings:{appIcon:'sprout'},challenges:[]};const oldBackup={data:{habits:[{id:5,name:'Old walk',icon:'🚶',days:[1,1,1,1,1,1,1],paused:false,archived:true}],records:{'2026-12-05':{'5':true}},settings:{appIcon:'sunrise'},challenges:[{id:'old',name:'Previous goal',start:'2026-11-01',days:5,goal:1,checkins:['2026-11-01'],archived:true}]},version:1,exportedAt:null};
