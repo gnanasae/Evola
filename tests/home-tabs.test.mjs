@@ -33,13 +33,14 @@ assert.ok(!n.some(x=>x.props?.className==='home-paused-link'));
 begin();page=nodes(PausedActivities({onBack(){},onEdit(){}}));assert.ok(page.some(x=>x.props?.className==='paused-empty'));
 console.log('Paused activity discovery, edit and resume passed');
 
-reset();const libraryProps={session:{category:'Wellbeing',selected:new Set()},onSession(){},onBack(){},onOwn(){},onPick(){}};
+reset();let customOpened=0;const libraryProps={session:{category:'Wellbeing',selected:new Set()},onSession(){},onBack(){},onOwn(){customOpened++},onPick(){}};
 function library(){begin();return nodes(ActivityLibrary(libraryProps));}
 let items=library();const search=items.find(x=>x.type==='input'&&x.props.type==='search');assert.ok(search);
 search.props.onChange({target:{value:'study'}});items=library();
 assert.ok(items.some(x=>x.props?.className==='library-name'&&nodes(x).some(y=>y.props?.children?.includes?.('Study'))),'Search finds activities across categories');
 items.find(x=>x.type==='input'&&x.props.type==='search').props.onChange({target:{value:'not-a-real-activity'}});items=library();
 assert.ok(items.some(x=>x.props?.className==='library-no-results'));
+const custom=items.find(x=>x.type==='button'&&x.props.className==='library-own');assert.ok(custom);assert.ok(custom.props.children.includes(' Add custom activity'));custom.props.onClick();assert.equal(customOpened,1,'Custom activity remains available when search has no matches');
 console.log('Activity library searches across categories and shows an empty result');
 
 reset();let opened=null;const editorProps={habit:null,onBack(){},onDone(){},backLabel:'Back',onExisting(h){opened=h.id}};
