@@ -117,15 +117,15 @@ console.log('Selection supports select all, clear and safe deletion of currently
 
 reset();let addCalls=0;state.data.habits=[];state.data.records={};
 function emptyHome(){begin();return nodes(Home({onAdd(){addCalls++},onEdit(){},onPaused(){},onArchived(){}}))}
-n=emptyHome();assert.ok(n.some(x=>x.type==='strong'&&x.props.children==='Start your routine'));
+n=emptyHome();assert.ok(n.some(x=>x.type==='strong'&&x.props.children==='A fresh start'));
 n.find(x=>x.type==='button'&&x.props.className==='home-empty-add').props.onClick();assert.equal(addCalls,1,'Empty Home provides an add action');
 assert.equal(n.find(x=>x.props?.role==='progressbar').props['aria-valuetext'],'0 of 0 activities complete');
 state.data.habits=[{id:41,name:'Walk',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={41:true};n=emptyHome();
 assert.ok(n.some(x=>x.type==='strong'&&x.props.children==='You’re done for today'));
 n.find(x=>x.type==='button'&&x.props.children==='View completed').props.onClick({detail:1});n=emptyHome();
 assert.equal(n.find(x=>x.props?.id==='home-tab-completed').props['aria-selected'],true,'The empty state can open completed activities');
-state.data.records={};n=emptyHome();assert.ok(n.some(x=>x.type==='span'&&x.props.children==='No completed activities yet.'));
-n.find(x=>x.type==='button'&&x.props.children==='View activities').props.onClick({detail:1});n=emptyHome();
+state.data.records={};n=emptyHome();assert.ok(n.some(x=>x.type==='strong'&&x.props.children==='Nothing completed yet'));
+n.find(x=>x.type==='button'&&JSON.stringify(x.props.children).includes('View My Day')).props.onClick({detail:1});n=emptyHome();
 assert.equal(n.find(x=>x.props?.id==='home-tab-pending').props['aria-selected'],true);
 n.find(x=>x.type==='HomeBulkActions').props.onSelect();n=emptyHome();let escapePrevented=false;
 n.find(x=>x.type==='section'&&x.props.className.includes('home-stream')).props.onKeyDown({key:'Escape',preventDefault(){escapePrevented=true}});n=emptyHome();
@@ -167,3 +167,10 @@ console.log('Soft capsule follows pointer and keyboard tab selection without cha
 
 reset();state.data.habits=[{id:72,name:'Focus walk',days:[1,1,1,1,1,1,1],paused:false}];state.data.records={};let pauseFrame,tabFocused=false;const oldPauseFrame=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=fn=>{pauseFrame=fn;return 1};try{n=homeView();n.find(x=>x.props?.id==='home-tab-pending').props.ref.current={focus(){tabFocused=true}};n.find(x=>x.type==='SwipeActivity').props.onPause(state.data.habits[0],true);n=homeView();pauseFrame();assert.equal(tabFocused,true,'Keyboard focus returns to the active tab after pausing');}finally{globalThis.requestAnimationFrame=oldPauseFrame;}
 console.log('Keyboard pause returns focus to the current tab');
+
+// Quiet center supports both tabs even when the routine has no activities.
+reset();state.data.habits=[];state.data.records={};n=emptyHome();const myDayTab=n.find(x=>x.props?.id==='home-tab-pending');assert.ok(JSON.stringify(myDayTab.props.children).includes('My Day'));assert.equal(n.find(x=>x.props?.className==='home-list-viewport home-accordion-viewport').props['aria-label'],'My Day');let blank=n.find(x=>x.props?.className==='home-empty');assert.ok(nodes(blank).some(x=>x.props?.className==='home-empty-icon'&&x.props['aria-hidden']==='true'));assert.ok(nodes(blank).some(x=>x.type==='strong'&&x.props.children==='A fresh start'));
+n.find(x=>x.props?.id==='home-tab-completed').props.onClick();n=emptyHome();assert.equal(n.find(x=>x.props?.className==='home-list-viewport home-accordion-viewport').props['aria-label'],'Completed activities');const panel=n.find(x=>x.props?.id==='completedActivities');assert.equal(panel.props.hidden,false);assert.ok(nodes(panel).some(x=>x.type==='strong'&&x.props.children==='Nothing completed yet'));assert.ok(nodes(panel).some(x=>x.props?.role==='status'&&x.props.children==='Your completed activities will appear here.'));
+const backToDay=nodes(panel).find(x=>x.type==='button'&&JSON.stringify(x.props.children).includes('View My Day'));assert.ok(backToDay);let returnedFocus=false;n.find(x=>x.props?.id==='home-tab-pending').props.ref.current={focus(){returnedFocus=true}};backToDay.props.onClick({detail:0});n=emptyHome();assert.equal(returnedFocus,true);assert.equal(n.find(x=>x.props?.id==='home-tab-pending').props['aria-selected'],true);
+reset();state.data.habits=[{id:90,name:'Rest',days:[1,1,1,1,1,1,1],paused:true}];state.data.records={};n=emptyHome();assert.ok(n.some(x=>x.type==='strong'&&x.props.children==='Your activities are paused'));assert.ok(n.some(x=>x.props?.className==='home-paused-link'),'Paused activities stay accessible below the empty state');
+console.log('Quiet empty states, My Day labels, completed return action and paused access passed');
