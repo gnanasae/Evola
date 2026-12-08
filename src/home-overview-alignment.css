@@ -1,0 +1,16 @@
+/* The numbers share a baseline and the caption row follows naturally at any font size. */
+:root[data-theme] .home-scroll-stage .home-summary {
+  align-items: baseline;
+  min-height: 0;
+  margin-bottom: 4px;
+}
+:root[data-theme] .home-scroll-stage .home-summary .today-count,
+:root[data-theme] .home-scroll-stage .home-summary .home-rate {
+  line-height: 1.2;
+}
+.home-overview-caption {
+  align-items: baseline;
+  margin: 0 0 6px;
+}
+.home-overview-caption > * { min-width: 0; }
+.home-overview-caption time { overflow-wrap: anywhere; }

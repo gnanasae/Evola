@@ -638,6 +638,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .editor-duplicate button{min-height:44px;padding:0 4px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 .home-inactive-completion{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--theme-text) 16%,transparent);border-radius:12px;color:var(--theme-text)}
 .home-inactive-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.home-inactive-label{position:relative;display:inline-block;max-width:100%}
+:root[data-completion-style=strike] .home-inactive-label{text-decoration:line-through;text-decoration-color:var(--theme-accent);text-decoration-thickness:2px}
+:root[data-completion-style=strike][data-strike-style=botanical] .home-inactive-label{text-decoration:none}
 .home-inactive-name small{display:block;color:var(--theme-muted);font-size:var(--text-small,12px)}
 .home-inactive-completion button{min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 .add-library .library-status{display:block;color:var(--theme-muted);font-size:var(--text-small,12px);line-height:1.25}

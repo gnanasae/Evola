@@ -83,13 +83,16 @@
 
 /* Fire 2.0: a textured silhouette, bright core and small theme-colored embers. */
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] :is(.activity-search-name.is-completed,.home-inactive-label),
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label{position:relative;text-decoration:none!important}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] :is(.activity-search-name.is-completed,.home-inactive-label):after,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);clip-path:none;pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .home-stream :is(.done,.completion-transition) .label:before,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] :is(.activity-search-name.is-completed,.home-inactive-label):before,
 :root[data-theme][data-strike-style=adaptive][data-strike-sparkles=true] .strike-sample .label:before{content:'';position:absolute;left:12%;right:auto;top:40%;width:1px;height:3px;border-radius:0;transform:rotate(22deg);background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none;animation:fire-embers .9s ease-out both}
 @keyframes fire-embers{0%{transform:translateY(2px);opacity:.2}40%{opacity:.9}100%{transform:translateY(-3px);opacity:.5}}
-@media(prefers-reduced-motion:reduce){.home-stream :is(.done,.completion-transition) .label:before,.strike-sample .label:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.home-stream :is(.done,.completion-transition) .label:before,.activity-search-name.is-completed:before,.home-inactive-label:before,.strike-sample .label:before{animation:none!important}}
 
 .home-stream .completion-transition .label{position:relative;flex:0 1 auto}
 .home-stream :is(.done,.completion-transition) .label{overflow:visible;text-overflow:clip}
@@ -103,6 +106,7 @@
 
 /* Soft tapered ends keep the flame from looking like a clipped rectangle. */
 :root[data-theme][data-completion-style=strike][data-strike-style=adaptive] .home-stream :is(.done,.completion-transition) .label:after,
+:root[data-theme][data-completion-style=strike][data-strike-style=adaptive] :is(.activity-search-name.is-completed,.home-inactive-label):after,
 :root[data-theme][data-strike-style=adaptive] .strike-sample .label:after{
   left:-12px;right:-12px;clip-path:polygon(0 50%,3% 24%,5% 0,95% 0,97% 24%,100% 50%,97% 76%,95% 100%,5% 100%,3% 76%);
   -webkit-mask-image:url('./fire-strike.svg'),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);
@@ -269,10 +273,11 @@ html,body,.page-stage,.settings-sheet,.scroll,.progress-legend{scrollbar-width:n
 .settings-sheet-content{display:flow-root}
 .sheet-save{margin-top:16px;min-height:44px}
 /* Draft strike preview is independent from the saved global strike setting. */
-:root[data-theme] .strike-sample[data-preview-style=simple] .label{text-decoration:line-through!important}
+:root[data-theme] .strike-sample[data-preview-style=simple] .label{text-decoration:line-through!important;text-decoration-color:var(--theme-accent)!important;text-decoration-thickness:2px!important}
 :root[data-theme] .strike-sample[data-preview-style=simple] .label:before,:root[data-theme] .strike-sample[data-preview-style=simple] .label:after{display:none!important}
 :root[data-theme] .strike-sample[data-preview-style=adaptive] .label{position:relative;text-decoration:none!important;overflow:visible}
 :root[data-theme] .strike-sample[data-preview-style=adaptive] .label:after{display:block!important;content:'';position:absolute;left:-12px;right:-12px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent));clip-path:polygon(0 50%,3% 24%,5% 0,95% 0,97% 24%,100% 50%,97% 76%,95% 100%,5% 100%,3% 76%)}
+:root[data-theme] .strike-sample[data-preview-style=adaptive] .label:after{-webkit-mask-image:url('./fire-strike.svg'),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:url('./fire-strike.svg'),linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-size:100% 100%,100% 100%;mask-size:100% 100%,100% 100%;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:source-in;mask-composite:intersect}
 :root[data-theme] .strike-sample[data-preview-sparks=false] .label:before{display:none!important}
 :root[data-theme] .strike-sample[data-preview-style=adaptive][data-preview-sparks=true] .label:before{display:block!important;content:'';position:absolute;left:12%;top:40%;width:1px;height:3px;background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.75;pointer-events:none}
 /* One tap fills the card, then reveals a tick before the row moves. */
