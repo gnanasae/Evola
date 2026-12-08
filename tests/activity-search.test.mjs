@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+await mkdir('.test-build/search',{recursive:true});
+await writeFile('.test-build/search/react.mjs',`export function useRef(){return {current:null}} export function useEffect(){}`);
+await writeFile('.test-build/search/jsx.mjs',`export function jsx(type,props,key){return {type,props:props||{},key}}export const jsxs=jsx;`);
+await writeFile('.test-build/search/store.mjs',`export const state={today:new Date(2026,11,8,12),dayKey:'2026-12-08',data:{habits:[{id:1,name:'Morning walk',icon:'footprints',days:[1,1,1,1,1,1,1],created:'2026-12-01'},{id:2,name:'Custom yoga',icon:'sparkles',days:[1,1,1,1,1,1,1],paused:true,created:'2026-12-01'},{id:3,name:'Future reading',icon:'book',days:[1,1,1,1,1,1,1],created:'2026-12-09'},{id:4,name:'Drink water',icon:'droplet',days:[1,1,1,1,1,1,1],created:'2026-12-01'}],records:{'2026-12-08':{'4':true}},skips:{}}};export function useApp(){return state}`);
+await writeFile('.test-build/search/ui.mjs',`export const Icon='Icon',PageHeader='PageHeader'`);
+const m={react:'react.mjs','react/jsx-runtime':'jsx.mjs','./store':'store.mjs','./ui':'ui.mjs'};
+await build({entryPoints:['src/ActivitySearch.tsx'],bundle:true,platform:'node',format:'esm',outfile:'.test-build/search/search.js',plugins:[{name:'stubs',setup(b){b.onResolve({filter:/^(react|react\/jsx-runtime|\.\/store|\.\/ui)$/},a=>({path:pathToFileURL(resolve('.test-build/search',m[a.path])).href,external:true}));b.onResolve({filter:/activity-search\.css$/},()=>({path:'empty',namespace:'empty'}));b.onLoad({filter:/.*/,namespace:'empty'},()=>({contents:'',loader:'js'}))}}]});
+const {ActivitySearch}=await import('../.test-build/search/search.js');
+const {state}=await import('../.test-build/search/store.mjs');
+function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!=='object')return [];return [n,...nodes(n.props?.children)]}
+let query='',edited=null,added=0,back=0;const render=()=>nodes(ActivitySearch({query,onQuery:v=>query=v,onBack:()=>back++,onEdit:h=>edited=h.id,onAdd:()=>added++}));
+let n=render();assert.equal(n.filter(x=>x.type==='li').length,4);
+for(const label of ['Morning walk, Scheduled today. Edit activity','Custom yoga, Paused. Edit activity','Future reading, Not scheduled today. Edit activity','Drink water, Completed today. Edit activity'])assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']===label),label);
+const before=JSON.stringify(state.data.records);n.find(x=>x.props?.['aria-label']==='Custom yoga, Paused. Edit activity').props.onClick();assert.equal(edited,2);assert.equal(JSON.stringify(state.data.records),before);
+query='  CUSTOM   YOGA  ';n=render();assert.equal(n.filter(x=>x.type==='li').length,1);assert.ok(n.some(x=>x.props?.['aria-label']==='Custom yoga, Paused. Edit activity'));
+n.find(x=>x.props?.['aria-label']==='Clear search').props.onClick();assert.equal(query,'');
+query='not found';n=render();assert.ok(n.some(x=>x.props?.children==='No matching activities.'));n.find(x=>x.type==='button'&&Array.isArray(x.props.children)&&x.props.children.includes(' Add activity')).props.onClick();assert.equal(added,1);
+let prevented=false; n.find(x=>x.type==='input').props.onKeyDown({key:'Escape',preventDefault(){prevented=true},stopPropagation(){}});assert.ok(prevented);assert.equal(query,'');
+state.data.habits=[];n=render();assert.ok(n.some(x=>x.props?.children==='No activities yet.'));n.find(x=>x.type==='PageHeader').props.onBack();assert.equal(back,1);
+console.log('Home search finds saved, custom, paused, future and completed activities without changing progress');

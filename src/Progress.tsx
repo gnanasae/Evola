@@ -1,5 +1,5 @@
 import {FixedPageHeader} from './ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent } from 'react';
 import type { Period } from './domain';
 import { calendarStatusFromStats, countedActivity, dateFrom, dayStatus, iso, longDate, range, stats, totalStats } from './domain';
@@ -20,7 +20,7 @@ export function Progress({active,calendarRequest=0}:{active:boolean;calendarRequ
   const previousDay=useRef(dayKey),dateEntry=useRef<HTMLInputElement>(null),calendarLabel=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(previousDay.current!==dayKey){const before=previousDay.current;setSelected(old=>old===before?dayKey:old);setCalendarOffset(old=>rolloverCalendarOffset(dateFrom(before),dateFrom(dayKey),old));previousDay.current=dayKey;}},[dayKey]);
   useEffect(()=>{if(!active){setExpanded(false);setPicker(false);}},[active]);
-  useEffect(()=>{if(!active||!calendarRequest||calendarRequest===handledCalendarRequest.current)return;handledCalendarRequest.current=calendarRequest;setAdvanced(false);setPeriod('week');setSelectionMode('day');setSelected(dayKey);setCalendarOffset(0);setChartActive(true);setExpanded(false);setPicker(false);requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('progress-calendar')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})));},[active,calendarRequest,dayKey]);
+  useLayoutEffect(()=>{if(!active||!calendarRequest||calendarRequest===handledCalendarRequest.current)return;const ready=!advanced&&period==='week'&&selectionMode==='day'&&selected===dayKey&&calendarOffset===0&&chartActive&&!expanded&&!picker;if(!ready){setAdvanced(false);setPeriod('week');setSelectionMode('day');setSelected(dayKey);setCalendarOffset(0);setChartActive(true);setExpanded(false);setPicker(false);return;}const calendar=document.getElementById('progress-calendar');if(!calendar)return;handledCalendarRequest.current=calendarRequest;calendar.scrollIntoView({block:'start',behavior:'instant'});},[active,calendarRequest,dayKey,advanced,period,selectionMode,selected,calendarOffset,chartActive,expanded,picker]);
   const selectedDay=dateFrom(selected);
   const r=range(selectedDay,period,0,data.settings.weekStart);
   const current=useMemo(()=>active&&!advanced?totalStats(data,r.start,r.end,today):{total:0,done:0,rate:null},[active,advanced,data,r.start.getTime(),r.end.getTime(),today]);
