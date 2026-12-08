@@ -12,13 +12,15 @@ import { AdvancedProgress } from './AdvancedProgress';
 
 const compactDay=(date:Date)=>date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 
-export function Progress({active}:{active:boolean}){
+export function Progress({active,calendarRequest=0}:{active:boolean;calendarRequest?:number}){
   const {data,today,dayKey}=useApp();
   const [period,setPeriod]=useState<Period>('week'),[selectionMode,setSelectionMode]=useState<'day'|'range'>('day'),[selected,setSelected]=useState(dayKey),[chartActive,setChartActive]=useState(true),[calendarOffset,setCalendarOffset]=useState(0),[expanded,setExpanded]=useState(false),[picker,setPicker]=useState(false);
   const [advanced,setAdvanced]=useState(false);
+  const handledCalendarRequest=useRef(0);
   const previousDay=useRef(dayKey),dateEntry=useRef<HTMLInputElement>(null),calendarLabel=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(previousDay.current!==dayKey){const before=previousDay.current;setSelected(old=>old===before?dayKey:old);setCalendarOffset(old=>rolloverCalendarOffset(dateFrom(before),dateFrom(dayKey),old));previousDay.current=dayKey;}},[dayKey]);
   useEffect(()=>{if(!active){setExpanded(false);setPicker(false);}},[active]);
+  useEffect(()=>{if(!active||!calendarRequest||calendarRequest===handledCalendarRequest.current)return;handledCalendarRequest.current=calendarRequest;setAdvanced(false);setPeriod('week');setSelectionMode('day');setSelected(dayKey);setCalendarOffset(0);setChartActive(true);setExpanded(false);setPicker(false);requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('progress-calendar')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})));},[active,calendarRequest,dayKey]);
   const selectedDay=dateFrom(selected);
   const r=range(selectedDay,period,0,data.settings.weekStart);
   const current=useMemo(()=>active&&!advanced?totalStats(data,r.start,r.end,today):{total:0,done:0,rate:null},[active,advanced,data,r.start.getTime(),r.end.getTime(),today]);
@@ -67,7 +69,7 @@ export function Progress({active}:{active:boolean}){
       </section>
       <div className="rhythm-summary" aria-live="polite"><span>{current.total?`${current.done} of ${current.total} complete`:'No check-ins scheduled'}</span>{current.total>0&&<><span aria-hidden="true">·</span><strong>{current.rate+'%'}</strong></>}</div>
     </section>
-    <section className="activity-calendar-card" aria-label={"Activity calendar, "+calendarStart.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}>
+    <section id="progress-calendar" className="activity-calendar-card" aria-label={"Activity calendar, "+calendarStart.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}>
       <div className="calendar-month-nav">
         <button className="calendar-month-arrow" type="button" aria-label="Previous month" onClick={()=>moveCalendar(-1)}><Icon name="chevron-left"/></button>
         <button ref={calendarLabel} className="calendar-month-label" type="button" aria-label="Choose calendar date" aria-expanded={picker} aria-controls="calendarDatePickerPanel" onClick={()=>setPicker(v=>!v)}><strong>{calendarStart.toLocaleDateString('en-GB',{month:'long'})}</strong><span>{calendarStart.getFullYear()}</span></button>
