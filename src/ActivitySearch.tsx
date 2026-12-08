@@ -5,6 +5,8 @@ import {activityNameKey} from './activity-names';
 import {activityCategory} from './activity-appearance';
 import {useApp} from './store';
 import {Icon,PageHeader} from './ui';
+import {BotanicalStrike} from './BotanicalStrike';
+import {flowerForActivity} from './botanical-models';
 import './activity-search.css';
 
 export function ActivitySearch({query,onQuery,onBack,onEdit,onAdd,autoFocus=true}:{autoFocus?:boolean;query:string;onQuery:(query:string)=>void;onBack:()=>void;onEdit:(habit:Habit)=>void;onAdd:()=>void}){
@@ -19,6 +21,6 @@ export function ActivitySearch({query,onQuery,onBack,onEdit,onAdd,autoFocus=true
     <PageHeader title="Search activities" onBack={onBack} backLabel="Back to Home"/>
     <div className="activity-search-field"><label className="sr-only" htmlFor="activity-search">Search your activities</label><input ref={search} id="activity-search" type="search" value={query} placeholder="Search your activities" onChange={e=>onQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'&&query){e.preventDefault();e.stopPropagation();clear();}}}/>{query&&<button type="button" aria-label="Clear search" onClick={clear}><Icon name="x"/></button>}</div>
     <p className="sr-only" role="status">{matches.length?`${matches.length} ${matches.length===1?'activity':'activities'} found.`:'No activities found.'}</p>
-    {matches.length?<ul className="activity-search-results">{matches.map(h=><li key={h.id} data-activity-category={activityCategory(h.name)}><button type="button" onClick={()=>onEdit(h)} aria-label={`${h.name}, ${status(h)}. Edit activity`}><span className="activity-icon"><Icon name={h.icon}/></span><span className="activity-search-copy"><span className={'activity-search-name'+(completed(data,h,dayKey)?' is-completed':'')}>{h.name}</span><small>{status(h)}</small></span><Icon name="chevron-right"/></button></li>)}</ul>:<div className="activity-search-empty"><p>{key?'No matching activities.':'No activities yet.'}</p><button type="button" onClick={onAdd}><Icon name="plus"/> Add activity</button></div>}
+    {matches.length?<ul className="activity-search-results">{matches.map(h=><li key={h.id} data-activity-category={activityCategory(h.name)}><button type="button" className={completed(data,h,dayKey)?"is-completed":undefined} onClick={()=>onEdit(h)} aria-label={`${h.name}, ${status(h)}. Edit activity`}><span className="activity-icon"><Icon name={h.icon}/></span><span className="activity-search-copy"><span className={'activity-search-name'+(completed(data,h,dayKey)?' is-completed':'')}>{h.name}{completed(data,h,dayKey)&&data.settings.completionStyle==='strike'&&data.settings.strikeStyle==='botanical'&&<BotanicalStrike model={flowerForActivity(h.id)} size={data.settings.flowerSize} botanicalStyle={data.settings.botanicalStyle}/>}</span><small>{status(h)}</small></span>{completed(data,h,dayKey)&&data.settings.completionStyle==='fill'&&<span className="activity-search-check" aria-hidden="true"><Icon name="check"/></span>}<Icon name="chevron-right"/></button></li>)}</ul>:<div className="activity-search-empty"><p>{key?'No matching activities.':'No activities yet.'}</p><button type="button" onClick={onAdd}><Icon name="plus"/> Add activity</button></div>}
   </section>;
 }

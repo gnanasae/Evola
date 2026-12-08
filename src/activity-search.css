@@ -14,4 +14,12 @@
 .activity-search-empty button{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 .activity-search-empty svg{width:18px;height:18px}
 
-.activity-search-name.is-completed{text-decoration-line:line-through;text-decoration-thickness:1.5px;text-decoration-color:currentColor}
+.activity-search-name{position:relative;width:fit-content;max-width:100%}
+:root[data-completion-style=strike] .activity-search-name.is-completed{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--theme-accent)}
+:root[data-completion-style=strike][data-strike-style=adaptive] .activity-search-name.is-completed,:root[data-completion-style=strike][data-strike-style=botanical] .activity-search-name.is-completed{text-decoration:none}
+:root[data-completion-style=strike][data-strike-style=adaptive] .activity-search-name.is-completed::after{content:'';position:absolute;left:-12px;right:-12px;top:50%;height:calc(var(--strike-width,2px) * 6 + 8px);transform:translateY(-50%);pointer-events:none;background:linear-gradient(0deg,transparent 15%,var(--theme-accent) 35%,color-mix(in srgb,var(--theme-accent) 25%,#fff) 50%,var(--theme-accent) 65%,transparent 85%);-webkit-mask:url('./fire-strike.svg') center/100% 100% no-repeat;mask:url('./fire-strike.svg') center/100% 100% no-repeat;filter:drop-shadow(0 0 2px var(--theme-accent))}
+:root[data-completion-style=fill] .activity-search-results button.is-completed{background:var(--theme-picked)}
+.activity-search-check{display:grid;place-items:center;color:var(--theme-accent);flex:none}.activity-search-check svg{width:18px;height:18px}
+
+
+:root[data-completion-style=strike][data-strike-style=adaptive][data-strike-sparkles=true] .activity-search-name.is-completed::before{content:"";position:absolute;left:12%;top:40%;width:1px;height:3px;transform:rotate(22deg);background:var(--theme-accent);box-shadow:13px -5px var(--theme-accent),28px 5px var(--theme-accent),45px -7px var(--theme-accent),63px 4px var(--theme-accent),82px -4px var(--theme-accent);opacity:.5;pointer-events:none}
