@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 await mkdir('.test-build/search',{recursive:true});
@@ -16,10 +16,13 @@ function nodes(n){if(Array.isArray(n))return n.flatMap(nodes);if(!n||typeof n!==
 let query='',edited=null,added=0,back=0;const render=()=>nodes(ActivitySearch({query,onQuery:v=>query=v,onBack:()=>back++,onEdit:h=>edited=h.id,onAdd:()=>added++}));
 let n=render();assert.equal(n.filter(x=>x.type==='li').length,4);
 for(const label of ['Morning walk, Scheduled today. Edit activity','Custom yoga, Paused. Edit activity','Future reading, Not scheduled today. Edit activity','Drink water, Completed today. Edit activity'])assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']===label),label);
+let completedName=n.find(x=>x.props?.className==='activity-search-name is-completed'&&x.props.children==='Drink water');assert.ok(completedName,'A completed activity has a struck-through name');assert.ok(n.some(x=>x.props?.className==='activity-search-name'&&x.props.children==='Morning walk'),'An incomplete activity is not struck through');
+state.data.records['2026-12-08']['2']=true;n=render();assert.ok(n.some(x=>x.type==='button'&&x.props['aria-label']==='Custom yoga, Paused · completed today. Edit activity'),'Paused and completed status are both available to assistive technology');assert.ok(n.some(x=>x.props?.className==='activity-search-name is-completed'&&x.props.children==='Custom yoga'),'A paused completed activity is struck through');delete state.data.records['2026-12-08']['2'];n=render();
 const before=JSON.stringify(state.data.records);n.find(x=>x.props?.['aria-label']==='Custom yoga, Paused. Edit activity').props.onClick();assert.equal(edited,2);assert.equal(JSON.stringify(state.data.records),before);
 query='  CUSTOM   YOGA  ';n=render();assert.equal(n.filter(x=>x.type==='li').length,1);assert.ok(n.some(x=>x.props?.['aria-label']==='Custom yoga, Paused. Edit activity'));
 n.find(x=>x.props?.['aria-label']==='Clear search').props.onClick();assert.equal(query,'');
 query='not found';n=render();assert.ok(n.some(x=>x.props?.children==='No matching activities.'));n.find(x=>x.type==='button'&&Array.isArray(x.props.children)&&x.props.children.includes(' Add activity')).props.onClick();assert.equal(added,1);
 let prevented=false; n.find(x=>x.type==='input').props.onKeyDown({key:'Escape',preventDefault(){prevented=true},stopPropagation(){}});assert.ok(prevented);assert.equal(query,'');
 state.data.habits=[];n=render();assert.ok(n.some(x=>x.props?.children==='No activities yet.'));n.find(x=>x.type==='PageHeader').props.onBack();assert.equal(back,1);
+assert.match(await readFile('src/activity-search.css','utf8'),/activity-search-name\.is-completed\{text-decoration-line:line-through/,'Completed name receives a line through');
 console.log('Home search finds saved, custom, paused, future and completed activities without changing progress');

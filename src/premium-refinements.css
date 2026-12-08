@@ -900,3 +900,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* Keep the first Progress card close to its pinned tabs. */
 :root[data-theme] .page-stage[data-scroll-page=progress] .unified-progress-card.progress-dashboard{padding-top:8px!important}
+
+/* A more compact Home progress summary, while allowing larger text to wrap. */
+:root[data-theme][data-card-style] .home-scroll-stage .home-overview{padding:12px 16px}
+:root[data-theme] .home-scroll-stage .home-summary{margin-bottom:8px}
+.home-overview-caption{margin-top:-4px;margin-bottom:6px}

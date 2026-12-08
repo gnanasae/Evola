@@ -13,3 +13,5 @@
 .activity-search-empty{text-align:center;color:var(--theme-muted);padding:24px 0}
 .activity-search-empty button{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
 .activity-search-empty svg{width:18px;height:18px}
+
+.activity-search-name.is-completed{text-decoration-line:line-through;text-decoration-thickness:1.5px;text-decoration-color:currentColor}
