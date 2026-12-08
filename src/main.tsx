@@ -7,6 +7,7 @@ import './lightweight.css';
 import './liquid-navigation.css';
 import './premium-refinements.css';
 import './home-overview-alignment.css';
+import './navigation-transition.css';
 import { waitForStartupFont } from './startup-font.js';
 
 const root=document.getElementById('root');
