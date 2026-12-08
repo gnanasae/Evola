@@ -42,7 +42,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const cancel=()=>{if(!working.current)onCancel?.();};
  if(mode==='unlock')return <dialog ref={dialog} className="evola-unlock-screen" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>e.preventDefault()}><form className="unlock-content" onSubmit={submit} aria-busy={busy}>
   <h1 id="lock-title" ref={heading} tabIndex={-1}>Unlock Evola</h1><p id="lock-description">Enter your 4-digit PIN</p>
-  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
+  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':i===current.length?'next':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
   {error&&<p id="lock-error" className="unlock-error" role="alert">{error.message}</p>}
   <button type="submit" className="unlock-submit" disabled={busy}>{busy?'Please wait…':'Unlock'}</button>
  </form></dialog>;
