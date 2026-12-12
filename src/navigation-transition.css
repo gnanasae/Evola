@@ -38,9 +38,10 @@
   :root[data-theme][data-screen] .liquid-navigation .nav-add-slot .nav-add-action { transition: none; }
 }
 
-/* Let the page show around the floating surfaces; keep their edges soft. */
+/* Match the page behind the floating controls and leave room for their shadow. */
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation {
-  background: transparent !important;
+  background: var(--theme-page) !important;
+  padding-bottom: 10px !important;
 }
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner {
   background: color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent)) !important;

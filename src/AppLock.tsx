@@ -71,7 +71,19 @@ function LegacyUnlock({onSuccess}:{onSuccess:()=>void}){
  </form></dialog>;
 }
 
-export function AppLock({children}:{children:ReactNode}){const [stage,setStage]=useState<'unlocked'|'pin'|'legacy'|'migrate'>(()=>{try{const lock=readLock();return !lock||(lock.kind==='pin'&&lock.enabled===false)?'unlocked':lock.kind==='pin'?'pin':'legacy';}catch{return 'legacy';}});return stage==='unlocked'?<>{children}</>:stage==='legacy'?<LegacyUnlock onSuccess={()=>setStage('migrate')}/>:<PinForm mode={stage==='migrate'?'migrate':'unlock'} onSuccess={()=>setStage('unlocked')}/>;}
+function lockStage(): 'unlocked'|'pin'|'legacy'{try{const lock=readLock();return !lock||(lock.kind==='pin'&&lock.enabled===false)?'unlocked':lock.kind==='pin'?'pin':'legacy';}catch{return 'legacy';}}
+export function AppLock({children}:{children:ReactNode}){
+ const [stage,setStage]=useState<'unlocked'|'pin'|'legacy'|'migrate'>(lockStage),stageRef=useRef(stage),hasOpened=useRef(stage==='unlocked');
+ stageRef.current=stage;if(stage==='unlocked')hasOpened.current=true;
+ useEffect(()=>{
+  const lockOnLeave=()=>{if(stageRef.current!=='unlocked')return;const next=lockStage();if(next!=='unlocked')setStage(next);};
+  const visibility=()=>{if(document.visibilityState==='hidden')lockOnLeave();};
+  const pageShow=(event:PageTransitionEvent)=>{if(event.persisted)lockOnLeave();};
+  document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',lockOnLeave);window.addEventListener('pageshow',pageShow);
+  return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',lockOnLeave);window.removeEventListener('pageshow',pageShow);};
+ },[]);
+ return <>{hasOpened.current&&<div hidden={stage!=='unlocked'} inert={stage!=='unlocked'} style={stage==='unlocked'?{display:'contents'}:undefined}>{children}</div>}{stage==='legacy'?<LegacyUnlock onSuccess={()=>setStage('migrate')}/>:stage==='pin'||stage==='migrate'?<PinForm mode={stage==='migrate'?'migrate':'unlock'} onSuccess={()=>setStage('unlocked')}/>:null}</>;
+}
 
 function PinOptions({onChoose,onClose}:{onChoose:(mode:'change'|'remove')=>void;onClose:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),transitioning=useRef(false);

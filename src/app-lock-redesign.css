@@ -41,9 +41,9 @@
 /* Show the entry point even when a mobile browser defers input focus. */
 .evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next { position: relative; border-color: transparent; }
 .evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next::after {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 2px; height: 18px;
-  border-radius: 999px; background: var(--theme-text); transform: translate(-50%,-50%);
-  animation: evola-pin-caret-blink 1.1s step-end infinite;
+  content: ''; position: absolute; left: 50%; top: 50%; width: 2px; height: 20px;
+  border-radius: 999px; background: var(--theme-accent); transform: translate(-50%,-50%);
+  animation: evola-pin-caret-blink 1.2s ease-in-out infinite;
 }
 
 .evola-unlock-screen .unlock-dots .caret-before { position: relative; }
@@ -78,14 +78,15 @@
 .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .caret-before::before,
 .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .unlock-end-caret.active {
   width: 2px;
-  height: 18px;
+  height: 20px;
   border-radius: 999px;
-  animation: evola-pin-caret-blink 1.1s step-end infinite;
+  background: var(--theme-accent);
+  animation: evola-pin-caret-blink 1.2s ease-in-out infinite;
 }
 
 @keyframes evola-pin-caret-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+  0%, 40%, 100% { opacity: 1; }
+  65%, 80% { opacity: .12; }
 }
 
 @media (prefers-reduced-motion: reduce) {

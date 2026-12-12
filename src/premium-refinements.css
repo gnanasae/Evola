@@ -944,6 +944,9 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-inactive-check{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--theme-accent);color:var(--theme-on-accent)}
 .home-inactive-check :is(svg,.svg-icon){width:18px;height:18px}
 
+/* The scrolling viewport follows the capsule's corners instead of clipping them. */
+:root[data-theme] .home-tabs{border-radius:17px}
+
 /* Activity cards share the Home surface in the library and search. */
 :root[data-theme][data-card-style=outlined] .app .add-library .library-catalog .library-row,
 :root[data-theme][data-card-style=outlined] .app .activity-search-results button:not(.is-completed),
