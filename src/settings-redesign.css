@@ -1,0 +1,153 @@
+/* Settings uses the same theme and chosen card treatment as the rest of Evola. */
+:root[data-theme] .settings-card.settings-minimal {
+  padding-inline: clamp(6px, 2vw, 12px);
+}
+
+:root[data-theme] .settings-card.settings-minimal > .section,
+:root[data-theme] .settings-card .notification-preferences > .section {
+  color: var(--theme-muted);
+  font-size: max(11px, calc(12px * var(--font-scale, 1))) !important;
+  font-weight: 500;
+  letter-spacing: .075em;
+  line-height: 1.4;
+  margin: 24px 3px 9px !important;
+}
+
+:root[data-theme] .settings-card.settings-minimal > .section:first-of-type {
+  margin-top: 14px !important;
+}
+
+:root[data-theme] .settings-card .settings-group {
+  margin-bottom: 0;
+  border-color: var(--theme-line);
+}
+
+/* Values and chevrons share stable columns, even on narrow screens. */
+:root[data-theme] .settings-card .settings-group > .settings-link {
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) 18px;
+  gap: 10px;
+  min-height: 58px;
+  padding: 11px 15px;
+}
+
+:root[data-theme] .settings-card .settings-group > .settings-link--no-value {
+  grid-template-columns: minmax(0, 1fr) 18px;
+}
+
+:root[data-theme] .settings-card .settings-row-label {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+:root[data-theme] .settings-card .settings-link-value {
+  max-width: min(40vw, 12rem);
+  line-height: 1.35;
+}
+
+:root[data-theme] .settings-card .settings-group > .settings-link:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--theme-accent) !important;
+}
+
+.settings-card .settings-storage-note {
+  margin: 0 3px 10px;
+  color: var(--theme-muted);
+  font-size: var(--text-caption);
+  line-height: 1.45;
+}
+
+/* The selected icon has a quiet surface and a visible check, not a large ring. */
+:root[data-theme] .settings-card .settings-group > .settings-icon-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+}
+
+:root[data-theme] .settings-card .settings-icon-choices button {
+  min-width: 84px;
+  min-height: 96px;
+  padding: 8px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--evola-item-radius, 12px);
+  color: var(--theme-text);
+}
+
+:root[data-theme] .settings-card .settings-icon-choices button[aria-pressed=true] {
+  border-color: color-mix(in srgb, var(--theme-accent) 36%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 8%, var(--theme-page));
+}
+
+.settings-card .settings-icon-choices img {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+
+.settings-card .settings-icon-choices .icon-selected {
+  top: 4px;
+  right: 4px;
+}
+
+.settings-card .settings-icon-save {
+  padding: 0 12px 12px;
+}
+
+/* Keep the nested settings pages visually aligned with the main settings. */
+:root[data-theme] .settings-card[data-settings-page=notifications] .notification-permission-row {
+  min-height: 66px !important;
+  padding: 12px 15px !important;
+}
+
+:root[data-theme] .settings-card .notification-preferences .notification-reminders .setting-row,
+:root[data-theme] .settings-card .notification-preferences .notification-time {
+  min-height: 58px !important;
+  padding-inline: 15px !important;
+}
+
+:root[data-theme] .settings-card .notification-preferences .notification-availability {
+  margin: 8px 3px 12px !important;
+  line-height: 1.5;
+}
+
+.settings-card .notification-help,
+.settings-card .notification-feedback {
+  line-height: 1.5;
+}
+
+:root[data-theme] .settings-card .strike-preview-box {
+  margin: 8px 0 18px;
+  padding: 14px 16px 8px;
+}
+
+.settings-card .strike-section-label {
+  margin: 18px 3px 8px;
+}
+
+.settings-card .strike-save-bar {
+  padding-top: 18px;
+}
+
+@media (max-width: 360px) {
+  :root[data-theme] .settings-card .settings-group > .settings-link {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  :root[data-theme] .settings-card .settings-link-value {
+    max-width: 38vw;
+  }
+}
+
+/* In forced colors, inset shadows may disappear; keep keyboard focus visible. */
+@media (forced-colors: active) {
+  :root[data-theme] .settings-card .settings-group > .settings-link:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px;
+    box-shadow: none !important;
+  }
+  :root[data-theme] .settings-card .settings-icon-choices button[aria-pressed=true] {
+    border-color: Highlight;
+  }
+}
