@@ -44,7 +44,7 @@
   padding-bottom: 10px !important;
 }
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner {
-  background: color-mix(in srgb,var(--theme-page) 94%,var(--theme-accent)) !important;
+  background: var(--theme-surface) !important;
 }
 :root[data-challenge-mode=true] .app[data-challenge-mode=true] .app-navigation.bottom-navigation.liquid-navigation .navinner {
   background: var(--theme-surface) !important;
@@ -59,8 +59,13 @@
 }
 :root[data-theme][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
 :root[data-theme][data-screen] .liquid-navigation .nav-add-action {
-  border: 1.5px solid color-mix(in srgb,var(--theme-text) 22%,transparent) !important;
+  border: 1px solid color-mix(in srgb,var(--theme-text) 15%,transparent) !important;
   box-shadow: none !important;
+}
+:root[data-theme][data-screen] .liquid-navigation .nav-add-action {
+  background: var(--theme-accent) !important;
+  border-color: var(--theme-accent) !important;
+  color: var(--theme-on-accent) !important;
 }
 :root[data-color-mode=dark][data-screen] .app-navigation.bottom-navigation.liquid-navigation .navinner,
 :root[data-color-mode=dark][data-screen] .liquid-navigation .nav-add-action,
@@ -68,4 +73,8 @@
 :root[data-challenge-mode=true] .app[data-challenge-mode=true] .liquid-navigation .nav-add-action {
   border-color: color-mix(in srgb,var(--theme-text) 26%,transparent) !important;
   box-shadow: none !important;
+}
+:root[data-color-mode=dark][data-screen] .liquid-navigation .nav-add-action,
+:root[data-challenge-mode=true] .app[data-challenge-mode=true] .liquid-navigation .nav-add-action {
+  border-color: var(--theme-accent) !important;
 }
