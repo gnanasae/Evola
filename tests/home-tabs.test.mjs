@@ -172,6 +172,11 @@ reset();state.dayKey='2026-12-04';state.data.habits=[{id:70,name:'Walk',days:[1,
 n=emptyHome();let capsule=n.find(x=>x.props?.className==='home-tab-track');assert.equal(capsule.props['data-active'],'pending');assert.equal(capsule.props.role,'presentation');
 let pendingTab=n.find(x=>x.props?.id==='home-tab-pending'),completedTab=n.find(x=>x.props?.id==='home-tab-completed');assert.equal(pendingTab.props['aria-selected'],true);assert.equal(completedTab.props['aria-selected'],false);
 completedTab.props.onClick();n=emptyHome();capsule=n.find(x=>x.props?.className==='home-tab-track');assert.equal(capsule.props['data-active'],'completed');assert.equal(n.find(x=>x.props?.id==='home-tab-completed').props['aria-selected'],true);
+// A clipped selected tab is revealed inside the strip without moving the page.
+let stripRight=220,resizeHandler;const strip={scrollLeft:0,getBoundingClientRect:()=>({left:0,right:stripRight})};
+n.find(x=>x.props?.id==='home-tab-completed').props.ref.current={closest:()=>strip,getBoundingClientRect:()=>({left:155-strip.scrollLeft,right:280-strip.scrollLeft})};
+const revealEffect=effects.find(effect=>effect.deps?.length===4&&effect.deps[0]==='completed'&&effect.deps[1]===false);assert.ok(revealEffect);
+const oldWindow=globalThis.window;globalThis.window={addEventListener:(name,fn)=>{if(name==='resize')resizeHandler=fn},removeEventListener(){}};try{const cleanup=revealEffect.fn();assert.equal(strip.scrollLeft,64,'The tab strip reveals the selected segment');stripRight=200;resizeHandler();assert.equal(strip.scrollLeft,84,'A narrower viewport keeps the selected segment visible');cleanup();}finally{globalThis.window=oldWindow}
 let keyHandled=false;n.find(x=>x.props?.id==='home-tab-completed').props.onKeyDown({key:'ArrowLeft',preventDefault(){keyHandled=true}});n=emptyHome();assert.equal(keyHandled,true);assert.equal(n.find(x=>x.props?.className==='home-tab-track').props['data-active'],'pending');assert.equal(n.find(x=>x.props?.id==='home-tab-pending').props['aria-selected'],true);
 console.log('Soft capsule follows pointer and keyboard tab selection without changing counts');
 

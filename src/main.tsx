@@ -9,6 +9,7 @@ import './premium-refinements.css';
 import './home-overview-alignment.css';
 import './navigation-transition.css';
 import './settings-redesign.css';
+import './app-lock-redesign.css';
 import { waitForStartupFont } from './startup-font.js';
 
 const root=document.getElementById('root');

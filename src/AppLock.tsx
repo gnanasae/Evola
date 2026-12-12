@@ -16,7 +16,7 @@ export function validPin(value:string){return /^\d{4}$/.test(value);}
 
 function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remove'|'enable'|'migrate';onSuccess:()=>void;onCancel?:()=>void}){
  const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState('');
- const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false);
+ const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false),[caret,setCaret]=useState(0);
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
  const existing=mode==='unlock'||mode==='change'||mode==='remove'||mode==='enable',creating=mode==='setup'||mode==='change'||mode==='migrate';
@@ -30,7 +30,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
   working.current=true;setBusy(true);
   try{
    if(!crypto?.subtle)throw Error();
-   if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setCurrent('');fail('current','Incorrect PIN. Try again.');return;}if(mode==='remove'||mode==='enable'){if(lock.kind!=='pin'||(mode==='enable'&&lock.enabled!==false)||(mode==='remove'&&lock.enabled===false))throw Error();localStorage.setItem(KEY,JSON.stringify({...lock,enabled:mode==='enable'}));}}
+   if(existing){const lock=readLock();if(!lock||!await verify(current,lock)){setCurrent('');setCaret(0);fail('current','Incorrect PIN. Try again.');return;}if(mode==='remove'||mode==='enable'){if(lock.kind!=='pin'||(mode==='enable'&&lock.enabled!==false)||(mode==='remove'&&lock.enabled===false))throw Error();localStorage.setItem(KEY,JSON.stringify({...lock,enabled:mode==='enable'}));}}
    if(creating){const salt=crypto.getRandomValues(new Uint8Array(16)),hash=await derive(pin,salt);localStorage.setItem(KEY,JSON.stringify({kind:'pin',salt:Array.from(salt),hash:Array.from(hash)}));}
    onSuccess();
   }catch{fail('form','Unable to access the lock on this device. Try again.');}
@@ -42,7 +42,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const cancel=()=>{if(!working.current)onCancel?.();};
  if(mode==='unlock')return <dialog ref={dialog} className="evola-unlock-screen" aria-labelledby="lock-title" aria-describedby="lock-description" onCancel={e=>e.preventDefault()}><form className="unlock-content" onSubmit={submit} aria-busy={busy}>
   <h1 id="lock-title" ref={heading} tabIndex={-1}>Unlock Evola</h1><p id="lock-description">Enter your 4-digit PIN</p>
-  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled':i===current.length?'next':''}/>)}</span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{setCurrent(digits(e.target.value));setError(null);}}/></label>
+  <label className="unlock-entry" htmlFor="lock-current"><span className="unlock-dots" aria-hidden="true">{[0,1,2,3].map(i=><span key={i} className={i<current.length?'filled'+(i===caret?' caret-before':''):i===caret?'next':''}/>)}<span className={'unlock-end-caret'+(caret===4?' active':'')}/></span><input {...inputProps('current')} ref={currentInput} id="lock-current" aria-label="PIN" value={current} onChange={e=>{const input=e.target,value=input.value,next=digits(value),at=input.selectionStart,position=typeof at==='number'?digits(value.slice(0,at)).length:next.length;if(value!==next){input.value=next;input.setSelectionRange?.(position,position);}setCurrent(next);setCaret(position);setError(null);}} onSelect={e=>{const input=e.currentTarget;setCaret(input.selectionDirection==='backward'?(input.selectionStart??input.value.length):(input.selectionEnd??input.value.length));}}/></label>
   {error&&<p id="lock-error" className="unlock-error" role="alert">{error.message}</p>}
   <button type="submit" className="unlock-submit" disabled={busy}>{busy?'Please wait…':'Unlock'}</button>
  </form></dialog>;
