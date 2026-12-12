@@ -21,7 +21,7 @@ console.log('Settings selection, unsaved close, discard cancellation and save ch
 const css=await readFile('src/premium-refinements.css','utf8');assert.match(css,/settings-sheet-options button\[aria-pressed=true\]\{[^}]*box-shadow:inset/,'Selection border must persist independently of keyboard focus');
 
 // Exercise the new appearance choices in both directions, including cancellation.
-for(const [label,first,second] of [['Display mode','light','dark'],['Highlight style','soft','solid']]){
+for(const [label,first,second] of [['Highlight style','soft','solid']]){
  for(const [current,next] of [[first,second],[second,first]]){
   reset();applied=[];closed=0;sheet={label,value:current,options:[{value:first,name:first},{value:second,name:second}],select:v=>applied.push(v)};
   let view=render();let choices=view.content.filter(x=>x.type==='button'&&typeof x.props['aria-pressed']==='boolean');

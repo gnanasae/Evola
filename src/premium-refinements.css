@@ -938,3 +938,8 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
   .home-tab-track{outline:1px solid CanvasText;outline-offset:-1px}
   :root[data-theme] .home-tabs .home-tab[aria-selected=true]{outline:2px solid Highlight;outline-offset:-2px}
 }
+
+/* Paused completions use the same fill and tick as other completed activities. */
+:root[data-completion-style=fill] .home-inactive-completion{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
+.home-inactive-check{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--theme-accent);color:var(--theme-on-accent)}
+.home-inactive-check :is(svg,.svg-icon){width:18px;height:18px}
