@@ -5,5 +5,10 @@ const pending=waitForStartupFont({load:()=>new Promise(resolve=>{finish=resolve}
 await Promise.resolve();assert.equal(ready,false);finish([]);await pending;assert.equal(ready,true);
 await waitForStartupFont({load:()=>Promise.reject(Error('offline'))},100);
 await waitForStartupFont({load:()=>new Promise(()=>{})},10);
+let loads=0;
+await waitForStartupFont({check:()=>true,load:()=>{loads++;return Promise.resolve([])}});
+assert.equal(loads,0,'An already available font does not delay startup');
+await waitForStartupFont({check:()=>{throw Error('unsupported')},load:()=>{loads++;return Promise.resolve([])}});
+assert.equal(loads,1,'A failed font check falls back to loading');
 await waitForStartupFont(undefined);
 console.log('Startup font readiness, error and timeout checks passed');
