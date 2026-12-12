@@ -18,7 +18,7 @@ function PinForm({mode,onSuccess,onCancel}:{mode:'unlock'|'setup'|'change'|'remo
  const [current,setCurrent]=useState(''),[pin,setPin]=useState(''),[confirm,setConfirm]=useState('');
  const [error,setError]=useState<{field:'current'|'pin'|'confirm'|'form';message:string}|null>(null),[busy,setBusy]=useState(false),[caret,setCaret]=useState(0);
  const dialog=useRef<HTMLDialogElement>(null),heading=useRef<HTMLHeadingElement>(null),currentInput=useRef<HTMLInputElement>(null),pinInput=useRef<HTMLInputElement>(null),confirmInput=useRef<HTMLInputElement>(null),working=useRef(false);
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;dialog.current?.showModal();if(mode==='unlock')currentInput.current?.focus({preventScroll:true});else heading.current?.focus({preventScroll:true});return()=>{dialog.current?.close();if(mode!=='unlock'&&mode!=='migrate'&&previous?.isConnected)previous.focus({preventScroll:true});};},[]);
  const existing=mode==='unlock'||mode==='change'||mode==='remove'||mode==='enable',creating=mode==='setup'||mode==='change'||mode==='migrate';
  const fail=(field:'current'|'pin'|'confirm'|'form',message:string)=>setError({field,message});
  useEffect(()=>{if(!error||busy)return;const input=error.field==='current'?currentInput:error.field==='pin'?pinInput:error.field==='confirm'?confirmInput:null;input?.current?.focus({preventScroll:true});},[error,busy]);

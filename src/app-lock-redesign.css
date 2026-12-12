@@ -38,6 +38,14 @@
   gap: 18px;
 }
 
+/* Show the entry point even when a mobile browser defers input focus. */
+.evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next { position: relative; border-color: transparent; }
+.evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 2px; height: 18px;
+  border-radius: 999px; background: var(--theme-text); transform: translate(-50%,-50%);
+  animation: evola-pin-caret-blink 1.1s step-end infinite;
+}
+
 .evola-unlock-screen .unlock-dots .caret-before { position: relative; }
 .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .caret-before::before {
   content: '';
@@ -81,6 +89,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next::after,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .next::after,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .caret-before::before,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .unlock-end-caret.active {
@@ -109,6 +118,7 @@
   .evola-unlock-screen .unlock-entry { border: 1px solid CanvasText; }
   .evola-unlock-screen .unlock-entry:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
   .evola-unlock-screen .unlock-dots .filled,
+  .evola-unlock-screen .unlock-entry:not(:focus-within) .unlock-dots .next::after,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .next::after,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .caret-before::before,
   .evola-unlock-screen .unlock-entry:focus-within .unlock-dots .unlock-end-caret.active { background: CanvasText; }

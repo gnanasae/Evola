@@ -639,7 +639,7 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 .home-inactive-completion{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--theme-text) 16%,transparent);border-radius:12px;color:var(--theme-text)}
 .home-inactive-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .home-inactive-label{position:relative;display:inline-block;max-width:100%}
-:root[data-completion-style=strike] .home-inactive-label{text-decoration:line-through;text-decoration-color:var(--theme-accent);text-decoration-thickness:2px}
+:root[data-completion-style=strike][data-strike-style=simple] .home-inactive-label{text-decoration:line-through;text-decoration-color:var(--theme-accent);text-decoration-thickness:2px}
 :root[data-completion-style=strike][data-strike-style=botanical] .home-inactive-label{text-decoration:none}
 .home-inactive-name small{display:block;color:var(--theme-muted);font-size:var(--text-small,12px)}
 .home-inactive-completion button{min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--theme-accent);font:inherit}
@@ -927,12 +927,12 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 
 /* A shallow, even recess gives the slider depth without a heavy rim. */
 :root[data-theme] .home-tab-track{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 7%,var(--theme-page)));
-  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--theme-text) 6%,transparent),inset 0 -1px 0 color-mix(in srgb,var(--theme-page) 35%,transparent);
+  background:color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page));
+  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--theme-text) 4%,transparent);
 }
 :root[data-theme][data-color-mode=dark] .home-tab-track{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--theme-accent) 11%,var(--theme-page)),color-mix(in srgb,var(--theme-accent) 8%,var(--theme-page)));
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.14),inset 0 -1px 0 rgba(255,255,255,.035);
+  background:color-mix(in srgb,var(--theme-accent) 10%,var(--theme-page));
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.10);
 }
 @media(forced-colors:active){
   .home-tab-track{outline:1px solid CanvasText;outline-offset:-1px}
@@ -943,3 +943,26 @@ body{font-family:var(--app-font,'Evola Inter',-apple-system,BlinkMacSystemFont,s
 :root[data-completion-style=fill] .home-inactive-completion{background:color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page))}
 .home-inactive-check{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--theme-accent);color:var(--theme-on-accent)}
 .home-inactive-check :is(svg,.svg-icon){width:18px;height:18px}
+
+/* Activity cards share the Home surface in the library and search. */
+:root[data-theme][data-card-style=outlined] .app .add-library .library-catalog .library-row,
+:root[data-theme][data-card-style=outlined] .app .activity-search-results button:not(.is-completed),
+:root[data-theme][data-card-style=outlined][data-completion-style=strike] .app .activity-search-results button.is-completed {
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb,var(--theme-accent) 12%,var(--theme-page)) !important;
+  box-shadow: none !important;
+}
+:root[data-theme]:is([data-card-style=tonal],[data-card-style=porcelain]) .app .add-library .library-catalog .library-row,
+:root[data-theme]:is([data-card-style=tonal],[data-card-style=porcelain]) .app .activity-search-results button:not(.is-completed),
+:root[data-theme]:is([data-card-style=tonal],[data-card-style=porcelain])[data-completion-style=strike] .app .activity-search-results button.is-completed {
+  background: var(--card-role-fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-theme][data-card-style=frost] .app .add-library .library-catalog .library-row,
+:root[data-theme][data-card-style=frost] .app .activity-search-results button:not(.is-completed),
+:root[data-theme][data-card-style=frost][data-completion-style=strike] .app .activity-search-results button.is-completed {
+  background: var(--evola-glass-fill) !important;
+  border: 1px solid var(--evola-glass-edge) !important;
+  box-shadow: inset 0 1px 0 var(--evola-glass-shine), inset 0 -1px 0 var(--evola-glass-shine), inset 0 4px 5px -4px var(--evola-glass-depth), inset 0 -4px 5px -4px var(--evola-glass-depth) !important;
+}
